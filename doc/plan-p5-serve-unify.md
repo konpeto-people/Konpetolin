@@ -80,3 +80,8 @@ KP の `:webServer`（Ktor 2 本 + logback + OSV 除外抱え）と KM の `:dev
 - 依存の増減: konpetolin の網に ktor 3.5.0 / logback 1.5.34 が入った（KP の実証済み版本・
   audit は No issues）。coroutines は **JVM ツールの推移依存**であり、アプリの klib 網には
   一度も載らない（AGENTS の「ライブラリは coroutines を引かない」は klib の約束・適用外と明記）。
+- **結末（2026-12-29 実機 OK）**: Ktor 版 serveProd・新版本 `4980363f3897` を tailscale 経由の
+  home screen PWA で開き、「新しいアプリが配信されています」バー→リロード成功。アクセスログで
+  install 系列（`/sw.js` → precache 19 本 → navigation）を確認。P5 実機チェック完了。
+  前回の「何も出ません」は**前版本が黙って飲み込まれていた**疑い（race・未確定）。
+  教訓は `doc/kb-pwa-shell.md` §7。JDK 自作サーバは正式退役。

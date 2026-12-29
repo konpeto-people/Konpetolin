@@ -140,9 +140,11 @@ fun Application.konpetolinModule(staticDir: Path, dev: Boolean) {
     val safeStaticDir = staticDir.toAbsolutePath().normalize()
 
     intercept(ApplicationCallPipeline.Plugins) {
-        // アクセスログ: 「ブラウザが何を見に来たか」を現地で確認できるようにする
-        // （P5 実機回帰の切り分けで「sw.js の再取得が来ているか」が読めなかった教訓）
-        call.application.environment.log.info("[serve] ${call.request.local.uri}")
+        // アクセスログ: 「どの端末が何を見に来たか」を現地で確認できるようにする
+        // （P5 実機回帰の切り分け・2026-12-29。remoteHost が 127.0.0.1 なら Mac ローカル、
+        //  100.x.x.x なら tailscale 経由の実機。sw.js 再取得后有効な更新だったかは
+        //  precache のアセット取得が続けて並ぶかで判る）
+        call.application.environment.log.info("[serve] ${call.request.local.remoteHost} ${call.request.local.uri}")
         // クロスオリジン分離（Wasm の SharedArrayBuffer 利用などに備える・KP 継承）
         call.response.headers.append("Cross-Origin-Opener-Policy", "same-origin")
         call.response.headers.append("Cross-Origin-Embedder-Policy", "require-corp")

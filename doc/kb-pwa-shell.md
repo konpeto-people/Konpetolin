@@ -68,3 +68,21 @@ tasks.matching { it.name == "wasmJsBrowserDistribution" }.configureEach {
 ```
 
 index.html は `<script src="./sw-client.js" defer></script>` 1 行だけ。inline の SW 登録を書かない。
+
+
+## 7. 更新バー回帰の実機切り分け（出典: P5・2026-12-29・KP tailscale 実機）
+
+- **決め手は precache の連なり**: アクセスログで `GET /sw.js` 単発の後続に
+  **precache アセットの一括取得（19 本）が続かない = 新 SW はインストールされていない**
+  （スマホが「変更なし」と判定、または**既に黙って取り込み済み**）。
+  続けば install 成功。`/sw.js` が来ているかだけ見ても誤診する。
+- **tailscale serve は発信元を flatten する**: リバースプロキシが Mac ローカルで立つため
+  remoteHost は実機経由でも常に `localhost`。発信元アドレスではスマホ/Mac を区別できない。
+  区別はリクエスト系列（navigation + precache バースト）で読む。
+- **「バーが出ない」の最有力メカニズム（未確定・要注意）**: `skipWaiting=true` の冷起動で、
+  sw-client が listener を付ける前に新 SW が install→activate すると版本が**黙って飲み込まれ**、
+  以後同じ版本ではバーが出ない。更新バーの実機検証は必ず**全新版本を焼いてから**開くこと
+  （同一版本で開き直しても「出ない」が正しい）。
+- **結果**: Ktor 版 serveProd・新版本 `4980363f3897` で home screen PWA 実機確認 OK。
+  ログ系列 `/sw.js → / → precache 19 本 → /（リロード）→ /sw.js（変化なし）` を目視。
+  JDK 自作サーバは正式に退役（plan-p5 §6）。
