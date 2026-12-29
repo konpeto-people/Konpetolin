@@ -92,7 +92,7 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
   `checkEmbeddedDist` OK（4 文件）・`check-api` **180/0**・`check-browser` **51/0**。
   初回の「参加 QR」FAIL 1 件は再実行緑 + curl 200 + CDP で `naturalWidth=150` 実測 →
   **非再現（一時的）・本切替起因でなし**と切り分け記録（konpetools plan「実測」節）
-- 残: ユーザー実機 10 項目（F-KJS §5-5）→ ここで P8-③ ✅
+- 残: ユーザー実機 10 項目（F-KJS §5-5）→ **✅ 2026-12-29 ユーザー実機 OK → P8-③ 完了**
 
 ### P8-④ 終結（P6.7 と合同可）
 
