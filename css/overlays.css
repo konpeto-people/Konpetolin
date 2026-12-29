@@ -1,0 +1,47 @@
+/*
+ * konpetolin オーバーレイ（メニュー・シート・パネル）のスキン（P6.6・2026-12-29）。
+ *
+ * 「タップで出るメニュー類」の**見た目**（面板の透け・枠・暗幕・押下状態）をアプリから預かる 1 本。
+ * 位置・寸法・重なり順（z-index）などの**配置はアプリ側**が持つ（画面構造に依存するため）。
+ *
+ * 読む順: `tokens.css` →（`base.css`/`components.css`）→ アプリ本体 → **このファイル** →
+ * アプリ個別。アプリ本体の面板スタイルを**後から上書きする**位置に置くこと
+ * （KM の `.sheet` / `.insert-menu` の地は本体 styles.css に残っており、それを覆すのがここの役割）。
+ *
+ * クラス語彙（KM 系のアプリ用。KP 系は `components.css` の `.sheet`/`.dialog-card` が同じ
+ * `--kl-sheet` を読む別経路。どちらもちょうど 1 箇所から透明度を操れる）:
+ * - `.insert-menu` / `.layer-panel` / `.sheet` … 面板（`--kl-sheet` + ink alpha の細縁）
+ * - `.sheet-backdrop` / `.layer-backdrop` … 暗幕。薄め（25%）なのは「面板ごしのキャンバス確認」
+ *   設計（KM E-10 の scrub）。`.is-scrubbing` でさらに薄くする
+ * - `.sheet-actions` … シート操作行の下地（面板の地を継承して黒帯を防ぐ）
+ * - `.insert-menu-item:active` … 行の押下（iOS は `:active` が残るので淡い 1 色に抑える）
+ */
+
+.insert-menu,
+.layer-panel,
+.sheet {
+  background: var(--kl-sheet);
+  /* 縁: ink alpha の細縁 1 本。面板が透けると輪郭が消えて「どこまでが UI か」が
+     分からなくなるので縁だけ残す（KP の ink 2px 枠に対する明色ガラス側の割り切り） */
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+.sheet-backdrop,
+.layer-backdrop {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* スクラブ中は一層薄く（選択枠が暗幕ごしで読めないため。E-10） */
+.layer-backdrop.is-scrubbing {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+/* 操作行の下地は面板の computed 背景をそのまま継承（シート内スクロール内容隠しの黒帯防止） */
+.sheet-actions {
+  background: inherit;
+}
+
+/* メニュー行の押下状態。iOS はタップ後も `:active` が残るので淡いハイライト 1 色に抑える */
+.insert-menu-item:active {
+  background: rgba(0, 0, 0, 0.08);
+}
