@@ -14,6 +14,7 @@
 ./gradlew publishToMavenLocal  # ~/.m2 へ配る（読む側は mavenLocal() で引く）
 ./gradlew -p pwa-gradle build  # convention plugin `app.konpetolin.pwa`（別ビルド）
 ./gradlew -p serve-gradle build  # convention plugin `app.konpetolin.serve`（別ビルド・P5）
+./gradlew -p embed-gradle build  # convention plugin `app.konpetolin.embed`（別ビルド・P8 内蔵配り方）
 ```
 
 ## 依存ロックと OSV 監査
@@ -44,6 +45,9 @@
 - **`konpetolin-serve`（P5・dev/prod 配信サーバ）は JVM 1 本**（Ktor CIO・KP `:webServer` の実機証明済み移植。
   JDK 自作は Safari 更新バー回帰で撤回・plan-p5 §6）。coroutines は JVM ツール側の推移依存で klib 網に載らない。
   読む側は `app.konpetolin.serve` プラグイン（`serve-gradle/`）経由で `serveDev` / `serveProd` を使う。
+- **内蔵（embed）配り方**（P8・SW なしでホスト同梱）は `app.konpetolin.embed` プラグイン（`embed-gradle/`）。
+  契約は `doc/kb-embed-mode.md`（mime/配信はホスト責務・決定的ビルド・SOURCE.txt 来歴）。
+  3 プラグインとも **includeBuild 配給**（publish 不要・隣リポジトリ前提の D-U4 前提同じ）。
 - **ライブラリは `binaries.executable()` を呼ばない**（呼ぶのは読む側 1 個だけ・wasm-dom の約束）。
 
 ## コードの約束（既存リポジトリの教訓を継承）

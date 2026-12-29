@@ -28,7 +28,7 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
   `Resources/PresentationWeb` は**コミット済み成果物**（SOURCE.txt 来歴・決定的ビルド実測済）。
   SW・manifest・konpetolin-serve なし。mime（`wasm → application/wasm`）はホスト側で対応済
 - 版本: konpetools kotlin **2.4.21** = konpetolin と同じ（AGENTS「上げる日は全部同じ日」網に合流）。
-  konpetolin-dom 0.2.4 に橋は既に入っている（**0.2.5 は embed プラグインのみの公開で足りる**）
+  konpetolin-dom 0.2.4 に橋は既に入っている（embed プラグインは includeBuild 配給で **klib の版本据え置き 0.2.4 がそのまま使える**）
 - 検査台: `:contract` golden・`check-web-artifact.sh`・`scripts/lt-check`（check-api/check-start/
   check-browser）・実機 F-KJS §5-5 の 10 項目（M26 P3 でユーザー通過済）
 
@@ -43,18 +43,22 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 
 ## 4. 手順（ stages は P6 と同じ鉄則: 土台 → 移行 → 実機。アプリを壊さない ）
 
-### P8-① konpetolin: embed モード追加（0.2.5）
+### P8-① konpetolin: embed モード追加（**完了 2026-12-29**）
 
 1. `embed-gradle/` に規約プラグイン `app.konpetolin.embed` を新設（pwa-gradle の型を流用）。
-   DSL: `konpetolinEmbed { outputDir.set(<ホストの同梱先>); assetsDir.set("assets") }`
+   DSL: `konpetolinEmbed { distDir/outputDir/provenance/excludes }`
    （既定: `outputDir` 必須・assets は "assets"）。タスク `syncEmbeddedDist`:
    `wasmJsBrowserDistribution` → 正規化コピー + SOURCE.txt 生成。`checkEmbeddedDist`:
    同一内容なら上書きせず差分を検出したら非 0（konpetools の check-web-artifact が照合専用に痩せる）
 2. ドキュメント: `doc/kb-embed-mode.md`（内蔵モード契約: SW なし・mime/配信はホスト責務・
    アセット名は wasm モジュール名由来で安定・決定的ビルド・SOURCE.txt 来歴）+ 親計画 P8 行 +
    AGENTS コマンド欄に `./gradlew -p embed-gradle build`
-3. 版本 0.2.5 に上げて `publishToMavenLocal`（3 本揃え locking・教訓 B-1）+ `audit`
-- **完了条件**: `./gradlew -p embed-gradle build` 緑・~/.m2 に 0.2.5 のプラグイン・audit 緑
+3. ~~版本 0.2.5 に上げて publishToMavenLocal~~ → **実装で不要と判明**: プラグインは serve/pwa と同じ
+   **includeBuild 配給**（publish しない）で、klib 変更ゼロなので konpetolin 版本は 0.2.4 のまま。
+   konpetools は `konpetolin-dom 0.2.4`（公開済・橋を含む）で足ります
+- **完了条件と実績**: `./gradlew -p embed-gradle build` 緑・STRICT ロック・audit 緑。
+  **konpetools 実データのスモーク通過**（sync→手作業コピーと SOURCE.txt 以外完全一致 /
+  check→OK 4 files / 改竄注入→内容差で FAILED・E-1〜E-3 を kb に記録）
 
 ### P8-② konpetolin: 橋パリティの記録（実作業ゼロ・記録だけ）
 
@@ -64,12 +68,12 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 
 ### P8-③ konpetools: :web を konpetolin へ切替（実機ゲート）
 
-1. catalog: `wasm-dom = "0.3.0"` 削除 → `konpetolin = "0.2.5"`（dom klib + embed プラグイン）。
+1. catalog: `wasm-dom = "0.3.0"` 削除 → `konpetolin = "0.2.4"`（dom klib）。embed プラグインは includeBuild（版本参照なし）。
    settings の pluginManagement に konpetolin プラグインの mavenLocal 経路（KP/KM と同じ書式）
 2. `:web` の import 読替 `app.konpeto.konpetomoide.webapp.{async,dom,js}.*` →
    `app.konpetolin.{async,dom,js}.*`（機械的・契約不変）。`PresentationServe.contentType()` は不変
 3. `app.konpetolin.embed` を適用し、`syncEmbeddedDist` で `Resources/PresentationWeb` 再生成 →
-   SOURCE.txt 来歴を「konpetolin-dom 0.2.5・kotlin 2.4.21・生成コマンド」へ更新。
+   SOURCE.txt 来歴を「konpetolin-dom 0.2.4・kotlin 2.4.21・生成コマンド」へ更新。
    `check-web-artifact.sh` は照合専用へ更新（手コピー手順を廃止）
 4. ゲート: `:contract`/`:core` テスト緑 → `check-web-artifact` 一致（橋バイト一致のはず＝
    成果物 diff は SOURCE.txt のみ）→ lt-check 一式 → **ユーザー実機 10 項目**（F-KJS §5-5）
