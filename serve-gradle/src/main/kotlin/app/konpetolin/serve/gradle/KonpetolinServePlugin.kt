@@ -35,6 +35,16 @@ abstract class KonpetolinServeExtension {
     /** dist ビルドタスクのパス（`serveDev` / `serveProd` が dependsOn する）。必須 */
     abstract val distTask: Property<String>
 
+    /**
+     * dev 専用の dist ディレクトリ（既定は [distDir]）。
+     * dev を最適化前の速い組で回したいアプリ（KM・D-105「最適化は組み直しを 19 s 遅くする」）が
+     * dev 集積タスクの出力をここへ向ける。未設定なら prod と同じ dist を配る（KP 型）。
+     */
+    abstract val devDistDir: DirectoryProperty
+
+    /** dev が dependsOn する dist 集積タスク（既定は [distTask]）。 */
+    abstract val devDistTask: Property<String>
+
     /** dev の待ち受けポート。起動ログに出る実ポートの起点（使用中なら +1 され、その値がログに出る） */
     abstract val devPort: Property<Int>
 
@@ -49,10 +59,14 @@ class KonpetolinServePlugin : Plugin<Project> {
     override fun apply(target: Project) {
         val ext = target.extensions.create("konpetolinServe", KonpetolinServeExtension::class.java)
         ext.serveVersion.convention(DEFAULT_SERVE_VERSION)
-        register(target, ext, "serveDev", "--dev", ext.devPort, "dev モード配信（全 no-store + 更新通知注入）")
-        register(target, ext, "serveProd", "--prod", ext.prodPort, "本番相当配信（index.html / sw.js のみ no-cache）")
+        register(target, ext, "serveDev", "--dev", ext.devPort, "dev モード配信（全 no-store + 更新通知注入）", devVariant = true)
+        register(target, ext, "serveProd", "--prod", ext.prodPort, "本番相当配信（index.html / sw.js のみ no-cache）", devVariant = false)
     }
 
+    /**
+     * `serveDev` / `serveProd` を 1 本登録する。[devVariant] のときだけ dist の参照が
+     * `devDistDir` / `devDistTask` に切り替わる（未設定なら `distDir` / `distTask` にフォールバック）。
+     */
     private fun register(
         project: Project,
         ext: KonpetolinServeExtension,
@@ -60,17 +74,20 @@ class KonpetolinServePlugin : Plugin<Project> {
         modeFlag: String,
         port: Property<Int>,
         description: String,
+        devVariant: Boolean,
     ) {
+        val distTask = if (devVariant) ext.devDistTask.orElse(ext.distTask) else ext.distTask
+        val distDir = if (devVariant) ext.devDistDir.orElse(ext.distDir) else ext.distDir
         project.tasks.register(name, JavaExec::class.java) {
             group = "web"
             this.description = "$description（konpetolin-serve）"
             val task = this
             task.dependsOn(
                 project.provider {
-                    if (!ext.distTask.isPresent) {
+                    if (!distTask.isPresent) {
                         throw GradleException("konpetolinServe { distTask.set(\":webDom:wasmJsBrowserDistribution\") … } が未設定です（$name）")
                     }
-                    ext.distTask.get()
+                    distTask.get()
                 },
             )
             // konpetolin-serve を読む側のリポジトリ（mavenLocal）から解決して JavaExec する。
@@ -79,7 +96,6 @@ class KonpetolinServePlugin : Plugin<Project> {
                 project.dependencies.create("app.konpeto.konpetolin:konpetolin-serve:${ext.serveVersion.get()}"),
             )
             task.mainClass.set("app.konpetolin.serve.MainKt")
-            val distDir = ext.distDir
             task.argumentProviders.add {
                 if (!distDir.isPresent) {
                     throw GradleException("konpetolinServe { distDir.set(...) } が未設定です（$name）")
