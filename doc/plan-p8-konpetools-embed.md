@@ -38,7 +38,7 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 |---|---|---|
 | D-P8a | 橋の置き所 | 新モジュールを作らず **konpetolin-dom `app.konpetolin.js` のまま**（吸収済。§2 の一致が根拠） |
 | D-P8b | embed モードの実装形 | `embed-gradle/` 規約プラグイン **`app.konpetolin.embed`**（pwa-gradle/serve-gradle と同格の別ビルド）。仕事は 2 つだけ: ① flat dist を「index.html 直下 + assets/**」へ正規化して**ホスト指定ディレクトリへ Sync** ② **SOURCE.txt 来歴自動生成**（座標・版本・kotlin・生成コマンド）。serve/PWA/css は一切絡ませない |
-| D-P8c | プレゼンフロントの UI 部品 | **DOM 出力契約（konpetools `doc/web-dom-contract.md`）凍結優先**。konpetolin-ui 部品への載せ替えはしない（検査台がクラス名・要素種別契約なので、崩す価値のある変更ではない）。`:web` の場所・モジュール名も不変 |
+| D-P8c | プレゼンフロントの UI 部品 | **P8 本体は DOM 出力契約（konpetools `doc/web-dom-contract.md`）完全不変**（基盤切替の回帰網として）。konpetolin-ui 部品への載せ替えは**否定せず段階移行** ―― 洗い出し表からユーザー選別で `plan-p9-konpetools-ui-cutover.md` が担う（2026-12-29 ユーザー方針「まず konpetolin 使用、その後 UI 段階移行」）。`:web` の場所・モジュール名は不変 |
 | D-P8d | 配給 | konpetools の mavenLocal は維持し、供給元を **wasm-dom → konpetolin** に切替（konpetools DESIGN の D-26 改訂として記録） |
 
 ## 4. 手順（ stages は P6 と同じ鉄則: 土台 → 移行 → 実機。アプリを壊さない ）

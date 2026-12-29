@@ -42,6 +42,8 @@ Konpetomoide / Konpainter に重複実在する「Kotlin/Wasm + 実 DOM + Servic
 | P6 | KM 移行（大物での汎用性確認）＋土台吸収（package を app.konpetolin.* へ） | 全 D | KM が konpetolin 座標で立ち、wasm-dom リポジトリはアーカイブ。両アプリ実機確認 |
 | P7 | 宿題（CI 配給・semver・版本突合自動化） | D10 | 各宿題の子計画で定義 |
 | P8 | konpetools 参入（内蔵=embed モード）・プレゼンの konpetolin 化 | 2026-12-29 ユーザー依頼 | `plan-p8-konpetools-embed.md`。`Kmp/web` が konpetolin 座標で立ち、`app.konpetolin.embed` プラグインで内蔵成果物。実機 10 項目 OK。wasm-dom 退役の完了条件がここで閉じる |
+| P9 | プレゼンフロント UI の段階載せ替え（流用部品洗い出し表からユーザー選別） | 2026-12-29 ユーザー依頼 | `plan-p9-konpetools-ui-cutover.md`。P8 が入口。載せ替えごとに DOM 契約検査＋実機 |
+| P10 | konpetolin テーマ体系: ダークモード相当トークン 1 枚＋適用ヘルパ | 2026-12-29 ユーザー依頼 | `plan-p10-dark-theme.md`。パレット目視ゲート→tokens.css→追随（KP/KM 既定はライト維持） |
 
 移行の順序（決定 D-U3）: **Konpainter で検証 → Konpetomoide 追随**。
 
