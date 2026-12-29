@@ -141,6 +141,22 @@ class GestureMathTest {
         assertTrue(!rotatedRectContains(100.0, 100.0, 100.0, 100.0, 20.0, 10.0, 0.0, 0.0))
     }
 
+    @Test
+    fun rotatedPointToLocalGivesLocalCoordsAndGuardsScale() {
+        // 回転 45°・scale 2 の箱中心から画面 (10+2·√2/2·10, ...) の局所座標を検算で回す
+        val c = Pair(100.0, 100.0)
+        val angle = 45.0
+        val scale = 2.0
+        val rad = angle * PI / 180.0
+        // 局所 (30, -12) を正相似へ回した画面点を自分で作り、逆写像が復元することを見る
+        val sx = c.first + scale * (cos(rad) * 30.0 - sin(rad) * (-12.0))
+        val sy = c.second + scale * (sin(rad) * 30.0 + cos(rad) * (-12.0))
+        val (lx, ly) = rotatedPointToLocal(sx, sy, c.first, c.second, angle, scale)!!
+        assertEquals(30.0, lx, 1e-9)
+        assertEquals(-12.0, ly, 1e-9)
+        assertNull(rotatedPointToLocal(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+    }
+
     // ---- helpers ----
 
     private fun atanOf(

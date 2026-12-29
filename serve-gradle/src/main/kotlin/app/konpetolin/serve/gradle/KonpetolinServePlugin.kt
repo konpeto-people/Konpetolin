@@ -107,6 +107,6 @@ class KonpetolinServePlugin : Plugin<Project> {
 
     private companion object {
         /** konpetolin `gradle.properties` の version と対（上げる日は同じ commit で両方）。 */
-        const val DEFAULT_SERVE_VERSION = "0.2.3"
+        const val DEFAULT_SERVE_VERSION = "0.2.4"
     }
 }

@@ -167,6 +167,36 @@ fun pivotTranslateAfterPinch(
 }
 
 /**
+ * 画面点 を逆相似（回転・拡縮込みの箱の変換）で**箱の局所連続座標**へ落とす。
+ * 入ったかどうかの境界判定は持たず、座標を出すだけ（境界の形は呼び出し側の単位知識）。
+ *
+ * 「箱に入ってそうだから次はピクセルを見る」実在判定（透過 hole・lasso の外側）の出所
+ * （2026-12-29 実機指摘: bbox 判定だと穴の中を拾う）。
+ *
+ * @param px 測る点 x @param py 測る点 y
+ * @param centerX 箱（変換）の中心 x @param centerY 同 y
+ * @param angleDeg 絶対回転角（度） @param scale 拡大率（>0）
+ * @return 箱中心基準の局所座標（箱内の単位）。scale<=0 なら `null`
+ */
+fun rotatedPointToLocal(
+    px: Double,
+    py: Double,
+    centerX: Double,
+    centerY: Double,
+    angleDeg: Double,
+    scale: Double,
+): Pair<Double, Double>? {
+    if (scale <= 0.0) return null
+    val rad = angleDeg * PI / 180.0
+    val dx = px - centerX
+    val dy = py - centerY
+    return Pair(
+        (cos(rad) * dx + sin(rad) * dy) / scale,
+        (-sin(rad) * dx + cos(rad) * dy) / scale,
+    )
+}
+
+/**
  * 回転・拡縮済みの長方形（中心基準・度）に点が入るか。逆相似で軸揃い座標へ落として測る
  * （KM `ItemRect.containsPoint` / KP `snippetContains` の共通形）。
  *
@@ -185,12 +215,8 @@ fun rotatedRectContains(
     angleDeg: Double,
     scale: Double,
 ): Boolean {
-    if (scale <= 0.0 || halfW <= 0.0 || halfH <= 0.0) return false
-    val rad = angleDeg * PI / 180.0
-    val dx = px - centerX
-    val dy = py - centerY
-    val lx = (cos(rad) * dx + sin(rad) * dy) / scale
-    val ly = (-sin(rad) * dx + cos(rad) * dy) / scale
+    if (halfW <= 0.0 || halfH <= 0.0) return false
+    val (lx, ly) = rotatedPointToLocal(px, py, centerX, centerY, angleDeg, scale) ?: return false
     return lx >= -halfW && lx <= halfW && ly >= -halfH && ly <= halfH
 }
 
