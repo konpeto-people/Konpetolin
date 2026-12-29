@@ -1,0 +1,28 @@
+# konpetolin バージョンカタログ（**このリポジトリ専用の 1 本**）。
+#
+# **`kotlin` は読む側（Konpetomoide / Konpainter）と土台（wasm-dom）と同じ値が命**。
+# ここでビルドした klib を向こうのコンパイラが読むので、新しい Kotlin で作ると
+# メタデータ版本で弾かれる。機械の突合は無い（P7 の宿題）。**上げる日は全部同じ日に**。
+# 参照: doc/plan-konpetolin.md §5・wasm-dom `docs/kb-wasm-bridge.md`
+
+[versions]
+kotlin = "2.4.21"
+spotless = "8.7.0"
+# 整形エンジンのピン。spotless の既定解決に任せず、上げたときに整形結果が静かに変わるのを防ぐ
+ktlint = "1.8.0"
+
+[libraries]
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+
+# --- ビルドツール（OSV 監査用）---
+# spotless は ktlint を実行時に独自解決して `gradle.lockfile` を通さないため、`./gradlew audit`
+# の網から外れる。同じ座標を `buildTooling` 設定に置いてロックに載せる（wasm-dom と同じ作法）
+spotless-plugin-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
+ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
+
+# --- P4 以降で足す（今は API が DOM 型を返さないので引かない）---
+# kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "kotlinx-browser" }
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

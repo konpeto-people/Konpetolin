@@ -1,0 +1,59 @@
+# agents.md — konpetolin で働くときの約束
+
+親計画: `doc/plan-konpetolin.md`。進捗: `doc/PROGRESS.md`（**進捗はここにしか書かない**）。
+知見はトピック別 `doc/kb-*.md`（append-only・出典タスク ID 付き）。計画は機能ごとに
+`doc/plan-*.md` へ**実装前**に書く（progress-flow 準拠）。✅ はユーザー確認 OK を受けてから。
+
+## コマンド
+
+```sh
+./gradlew build                # spotless 検査 + コンパイル + jvmTest
+./gradlew spotlessApply        # 整形
+./gradlew clean                # **clean と build は分けて打つ**（1 行で繋ぐと spotless が落ちる）
+./gradlew audit                # OSV 監査（osv-scanner 必須・check には絡げない）
+./gradlew publishToMavenLocal  # ~/.m2 へ配る（読む側は mavenLocal() で引く）
+```
+
+## 依存ロックと OSV 監査
+
+- `dependencyLocking` は **STRICT**（「ロックが無い」も落ちる）。生成・更新は 3 本を揃えて打つ
+  （**publish 経路の解決は別網**・教訓 B-1 を `doc/kb-build-locking.md` に実測記録）:
+  ```sh
+  ./gradlew build --write-locks
+  ./gradlew dependencies --configuration buildTooling --write-locks   # ルートのビルドツール分
+  ./gradlew publishToMavenLocal --write-locks                          # POM 書き換えが解決する runtime 網
+  ```
+  すべての `gradle.lockfile`（ルートと module）を必ずコミットする。
+- 脆弱性が出たら 1 件ずつ**konpetolin の使い方で到達するか**を確認し、除外は
+  `osv-scanner.toml` に理由 + `effectiveUntil` 付きで書く。
+
+## 版本の約束（klib 互換）
+
+- **`kotlin` 版本は wasm-dom・Konpetomoide・Konpainter と同じ値が命**（現在 2.4.21）。
+  klib のメタデータ版本が合わないと読む側のコンパイラが弾く。機械突合は無い（P7 の宿題）。
+  **上げる日は全部同じ日**に。
+- 配給の更新手順: ここで `publishToMavenLocal`（`gradle.properties` の `version` を上げる）→
+  読む側の `libs.versions.toml` を更新 → 読む側で `--write-locks`。
+
+## 配給
+
+- **mavenLocal のみ**（決定 D-U4・2026-12-29）。CI 配給（GitHub Packages）は P7 の宿題。
+  座標 `app.konpeto.konpetolin:konpetolin-shell`（target ごとに `-jvm` / `-wasm-js`）。
+- **ライブラリは `binaries.executable()` を呼ばない**（呼ぶのは読む側 1 個だけ・wasm-dom の約束）。
+
+## コードの約束（既存リポジトリの教訓を継承）
+
+- **ライブラリは `kotlinx-coroutines` / `kotlinx-serialization` を引かない**。
+  必要な層で必要なとき親計画に判断を残してから。JSON をまたぐときは生 JSON `String` を返す。
+- **アプリの型を知らない**のが境界（ドメイン・保存・`.konpe` を呼ばない）。
+- package は `app.konpetolin.*`（決定 D-U1=C・rename 前提の新層命名）。
+- 純ロジックは `commonMain` に置き **jvmTest で緑を出す**（wasm にテスト実行の口が無い・D-12）。
+  wasmJs の browser test は無効化し続ける。
+- ktlint ルール値は**ルートの `extra` と `.editorconfig` の 2 箇所**（揃える。編集時の手順:
+  ルート `build.gradle.kts` のコメント）。
+- **バンドルも minify もしない**（CSS は `<link>` の素ファイル・SW はテンプレ＋生成 1 行差し替え）。
+
+## 移行の約束
+
+- アプリを壊さない: 各抽出は **Konpainter へ移行 → 実機確認 → Konpetomoide** の順（D-U3）。
+- dist を配った実機（iOS ホーム画面追加込み）で SW 挙動を目視できる段階しか進めない。
