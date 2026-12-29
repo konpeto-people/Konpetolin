@@ -21,7 +21,9 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
-        // P2 で wasm-dom を引くときに `mavenLocal()` をここに足す（アプリと同じ運用法）
+        // **土台 wasm-dom は Maven Local 配給**（決定 D-U1=C: P2〜P5 は依存、P6 で吸収）。
+        // `../wasm-dom` で `./gradlew publishToMavenLocal` すると `~/.m2` に入る（アプリと同じ運用法）
+        mavenLocal()
         google()
         mavenCentral()
     }
@@ -30,3 +32,4 @@ dependencyResolutionManagement {
 rootProject.name = "konpetolin"
 
 include(":konpetolin-shell")
+include(":konpetolin-ui")

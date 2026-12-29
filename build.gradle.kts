@@ -92,9 +92,10 @@ val audit by tasks.registering(Exec::class) {
     val scanRoot = layout.projectDirectory.asFile
     val scannerConfig = File(scanRoot, "osv-scanner.toml")
     val lockfiles = listOf(
-        // ルート（buildTooling 解決分）と module と pwa-gradle。無いと監査が素通りするので explicit に並べる
+        // ルート（buildTooling 解決分）と module 1 個ずつと pwa-gradle。無いと監査が素通りするので explicit に並べる
         File(scanRoot, "gradle.lockfile"),
         File(scanRoot, "konpetolin-shell/gradle.lockfile"),
+        File(scanRoot, "konpetolin-ui/gradle.lockfile"),
         File(scanRoot, "pwa-gradle/gradle.lockfile"),
     )
     // osv-scanner の候補: PATH → Homebrew → ~/.local/bin。PATH は設定時に読む（設定キャッシュが

@@ -7,6 +7,9 @@
 
 [versions]
 kotlin = "2.4.21"
+# 土台とアプリと同じ klib 実測済み組（wasm-dom / KP / KM と一致）
+wasm-dom = "0.2.1"
+kotlinx-browser = "0.5.0"
 spotless = "8.7.0"
 # 整形エンジンのピン。spotless の既定解決に任せず、上げたときに整形結果が静かに変わるのを防ぐ
 ktlint = "1.8.0"
@@ -14,14 +17,21 @@ ktlint = "1.8.0"
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 
+# --- 実 DOM 土台（Maven Local 配給・決定 D-U1=C）---
+# **KP / KM が現在引いている 0.2.1 に揃える**（同じ ~/.m2 の klib で版本ズレを起こさない）。
+# 土台を上げる日はアプリ 2 個と konpetolin の 3 箇所同じ日に（機械突合なし・P7 宿題）
+wasm-dom = { module = "app.konpeto.konpetomoide:wasm-dom", version.ref = "wasm-dom" }
+# DOM / browser API の型宣言。土台が api で出すが「使うものは自分で宣言」（D-96）
+kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "kotlinx-browser" }
+
 # --- ビルドツール（OSV 監査用）---
 # spotless は ktlint を実行時に独自解決して `gradle.lockfile` を通さないため、`./gradlew audit`
 # の網から外れる。同じ座標を `buildTooling` 設定に置いてロックに載せる（wasm-dom と同じ作法）
 spotless-plugin-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
 
-# --- P4 以降で足す（今は API が DOM 型を返さないので引かない）---
-# kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "kotlinx-browser" }
+# --- P4 以降で足す ---
+# （kotlinx-browser / wasm-dom は P4 で追加済。UI 部品の DOM 橋が使う）
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
