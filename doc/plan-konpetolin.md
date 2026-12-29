@@ -41,6 +41,7 @@ Konpetomoide / Konpainter に重複実在する「Kotlin/Wasm + 実 DOM + Servic
 | P5 | dev/prod サーバ統一 `konpetolin-serve` | D6 | KP の `:webServer` が消え、同一機能を konpetolin-serve が担う（port 退避・dev 注入・dist 配信） |
 | P6 | KM 移行（大物での汎用性確認）＋土台吸収（package を app.konpetolin.* へ） | 全 D | KM が konpetolin 座標で立ち、wasm-dom リポジトリはアーカイブ。両アプリ実機確認 |
 | P7 | 宿題（CI 配給・semver・版本突合自動化） | D10 | 各宿題の子計画で定義 |
+| P8 | konpetools 参入（内蔵=embed モード）・プレゼンの konpetolin 化 | 2026-12-29 ユーザー依頼 | `plan-p8-konpetools-embed.md`。`Kmp/web` が konpetolin 座標で立ち、`app.konpetolin.embed` プラグインで内蔵成果物。実機 10 項目 OK。wasm-dom 退役の完了条件がここで閉じる |
 
 移行の順序（決定 D-U3）: **Konpainter で検証 → Konpetomoide 追随**。
 
