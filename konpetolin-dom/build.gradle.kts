@@ -13,9 +13,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
  * - `async/` … 画面イベントから `suspend` を始める `launch`（`kotlinx-coroutines` は入れない）
  * - `dom/` + `js/` … 実 DOM とブラウザ API の橋（`kotlinx-browser` が宣言していないものを自分で宣言）
  *
- * package は吸収段では `app.konpeto.konpetomoide.webapp.*` のまま（**import ゼロで座標だけ
- * 差替えるため**・D-P6c 第一段階）。P6.5 で `app.konpetolin.*` へ rename する（独立 commit・
- * 射程は土台のみ・D-P6j）。
+ * package は **`app.konpetolin.{reactive,async,dom,js}`**（P6.5・D-P6j の rename 完了済。吸収直後は
+ * 旧 `app.konpeto.konpetomoide.webapp.*` のまま import ゼロで配線し、機構移行と rename を分離した）。
  *
  * 教訓は `doc/kb-wasm-bridge.md`（wasm-dom から移管・append-only・出典は同文内の採番どおり）。
  * **アプリの型を知らない**のが境界（ドメイン・保存・画面を知らない）。

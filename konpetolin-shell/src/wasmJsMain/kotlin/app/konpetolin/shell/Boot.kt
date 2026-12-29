@@ -1,7 +1,7 @@
 package app.konpetolin.shell
 
-import app.konpeto.konpetomoide.webapp.dom.appendPre
-import app.konpeto.konpetomoide.webapp.dom.elementById
+import app.konpetolin.dom.appendPre
+import app.konpetolin.dom.elementById
 import org.w3c.dom.HTMLElement
 
 /**

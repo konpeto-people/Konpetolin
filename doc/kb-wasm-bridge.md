@@ -203,3 +203,15 @@ B-7 の「コンストラクタを呼ぶ手が無い」への答え。**グロ�
   §13（klib 宣言の穴・リスナ lambda の同一性）、§14（`org.w3c.files`）、§16（`querySelectorAll`）、
   §18（`ByteArray`↔`Blob` 橋・Base64・`Blob.size`）。**この文書の番号は append-only なので、
   移設は B-14 以降に足す**
+
+
+---
+
+## 出典: konpetolin P6.5（2026-12-29）— package rename の記録
+
+- 以上条目中的 package `app.konpeto.konpetomoide.webapp.{reactive,async,dom,js}` は
+  **`app.konpetolin.{reactive,async,dom,js}` へ改名した**（決定 D-P6j・射程は土台のみ。
+  アプリ本体の同名空間（例 Konpetomoide の `app.konpeto.konpetomoide.webapp.screens.*`）は
+  アプリ固有型の住処としてそのまま）。条目本文の旧 package 表記は**歴史事実として書き換えない**。
+- 改名はソース移動 + import 一括置換のみ（API の増減なし）。版本は 0.2.0 → **0.2.1**
+  （読む側 KP / KM と同じ日に上げる・`serve-gradle` の既定版本も対）。

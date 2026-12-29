@@ -1,7 +1,7 @@
 package app.konpetolin.ui.router
 
-import app.konpeto.konpetomoide.webapp.reactive.MutableSignal
-import app.konpeto.konpetomoide.webapp.reactive.signalOf
+import app.konpetolin.reactive.MutableSignal
+import app.konpetolin.reactive.signalOf
 import kotlinx.browser.window
 
 /*

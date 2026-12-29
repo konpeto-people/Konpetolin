@@ -12,7 +12,7 @@
 | P3 | CSS 統一基盤（token・reset・部品 style・統一パレット） | ✅（2026-12-29 実機確認 OK・レビュー反映込み） | doc/plan-p3-css-unify.md | 語彙辞書: doc/kb-css-vocabulary.md（§4 に実機レビュー反映と cascade 教訓） |
 | P4 | Kotlin 層（shell 起動足場・UI 部品）※ルータは実機検証可能な P6 へ移動 | ✅（2026-12-29 実機確認 OK・レビュー 3 件反映込み） | doc/plan-p4-kotlin-layers.md | 反映: 編集面板行間・全文字茶・button-danger（教訓は kb-css-vocabulary §4 / kb-theme-palette 変更3・4） |
 | P5 | dev/prod サーバ統一 konpetolin-serve | ✅ | doc/plan-p5-serve-unify.md | Ktor 回帰後（§6）、iOS tailscale 実機で更新バー→リロード確認済（2026-12-29 ユーザー OK）。教訓 kb-pwa-shell §7 |
-| P6 | KM 移行＋土台 wasm-dom 吸収（package を app.konpetolin.* へ） | 🚧 | doc/plan-p6-km-migrate-absorb.md | P6.1 吸収済（konpetolin-dom 0.2.0・KP 追随・dist 同一旁証）。P6.2 KM 配線実装済（serve plugin に devDist 追加）。P6.2 KM 8080 実機 OK（2026-12-29 ユーザー確認）。未決 2 件は決定済（D-P6i: 明色化は P6.6 で一并み・D-P6j: rename は土台のみ） |
+| P6 | KM 移行＋土台 wasm-dom 吸収（package を app.konpetolin.* へ） | 🚧 | doc/plan-p6-km-migrate-absorb.md | P6.1 吸収済（konpetolin-dom 0.2.0・KP 追随・dist 同一旁証）。P6.2 KM 配線実装済（serve plugin に devDist 追加）。P6.2 KM 8080 実機 OK（2026-12-29 ユーザー確認）。P6.3 文書・P6.4 HashRouter・P6.5 rename（0.2.1・両アプリ追随）実装済。**両アプリ実機確認待ち**。未決 2 件は決定済（D-P6i: 明色化は P6.6 で一并み・D-P6j: rename は土台のみ） |
 | P7 | 宿題（CI 配給・semver・kotlin 版本突合自動化） | ⬜ | 着手前に作成 | wasm-dom の GitHub Packages 撤退経緯を先に再確認 |
 
 ## 関連ドキュメント

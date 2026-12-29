@@ -1,11 +1,11 @@
 package app.konpetolin.ui
 
-import app.konpeto.konpetomoide.webapp.dom.appendButton
-import app.konpeto.konpetomoide.webapp.dom.appendDiv
-import app.konpeto.konpetomoide.webapp.dom.appendHeader
-import app.konpeto.konpetomoide.webapp.dom.appendHeading
-import app.konpeto.konpetomoide.webapp.dom.appendParagraph
-import app.konpeto.konpetomoide.webapp.dom.appendSection
+import app.konpetolin.dom.appendButton
+import app.konpetolin.dom.appendDiv
+import app.konpetolin.dom.appendHeader
+import app.konpetolin.dom.appendHeading
+import app.konpetolin.dom.appendParagraph
+import app.konpetolin.dom.appendSection
 import org.w3c.dom.HTMLButtonElement
 import org.w3c.dom.HTMLElement
 

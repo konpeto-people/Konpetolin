@@ -1,8 +1,8 @@
 package app.konpetolin.ui
 
-import app.konpeto.konpetomoide.webapp.dom.appendButton
-import app.konpeto.konpetomoide.webapp.dom.appendDiv
-import app.konpeto.konpetomoide.webapp.js.asPointer
+import app.konpetolin.dom.appendButton
+import app.konpetolin.dom.appendDiv
+import app.konpetolin.js.asPointer
 import org.w3c.dom.HTMLElement
 
 /**
