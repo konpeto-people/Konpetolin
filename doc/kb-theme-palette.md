@@ -35,6 +35,9 @@
 | `--kl-muted` | `#D8B098` | 補助・装飾（クリップのタン） |
 | `--kl-text` | `= --kl-ink` | 本文 |
 | `--kl-text-dim` | ink の alpha 派生（`rgba(0,0,0,.62)`） | 新色を増やさないため ink から作る |
+| `--kl-surface-float` | `rgba(255,255,255,.88)` | （P3 追加）プレビュー等に浮かせるカード地＝surface の半透明 |
+| `--kl-scrim` / `--kl-scrim-strong` | `rgba(0,0,0,.4)` / `.55` | （P3 追加）シート / ダイアログの裏暗転＝ink 半透明 |
+| `--kl-font` | `"M PLUS Rounded 1c", システム follow` | （P3 追加）font 約定。フォント同梱と `@font-face` はアプリ側 |
 
 原則:
 

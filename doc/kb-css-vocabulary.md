@@ -1,0 +1,50 @@
+# kb-css-vocabulary — クラス語彙辞書と KP→KL 写像
+
+出典タスク: P3（2026-12-29）。進捗は `doc/PROGRESS.md`。正書は `css/components.css`（konpetolin）。
+P4 以降、アプリの inline 部品をこの語彙へ置換してゆく**基準表**として使う。
+
+## 1. 語彙の由来
+
+`doc/kb-inventory-3repos.md` D7 で実測した両アプリ共通語彙（9 個）を出発点に、
+KP 実 DOM 版（DOM-3/4 の skiko 1:1 翻訳）が持つ部品を正書として取り込んだ。
+クラス名は**変えない方向**で集約する（アプリの Kotlin を動かさないため）。
+
+| クラス | 出典 | 備考 |
+|---|---|---|
+| `button-primary` / `button-ghost` / `wide` | KM・KP 共通 | primary=黄緑地+ink 文字・2px ink 輪郭 |
+| `sheet-scrim` / `sheet` / `sheet-header` / `sheet-title` / `sheet-hint` / `sheet-actions` / `is-open` | KP（KM にも sheet 系あり） | 下から出るシート |
+| `dialog-overlay` / `dialog-card` / `dialog-title` / `dialog-message` | KP | 中央ダイアログ |
+| `toggle-row` / `toggle-thumb` / `toggle` / `is-selected` | KP（SegmentedToggle・DOM-9） | ピルが動くセグメント |
+| `layer-row` / `layer-name` / `layer-chip` | KM・KP 共通（`layer-row` は共通 9 語彙のひとつ） | 選択は ink 縁 + 黄緑地 |
+| `slider` | KP | `--slider-accent` で行ごと色を上書き可 |
+| `booting` / `boot-error` | KP（KM は `state-error`） | 起動中/失敗の 1 行（base.css） |
+| `is-active` / `is-hidden` | KM / KP | 状態接頭辞は `is-*` で統一 |
+
+未集約（P4 で語彙化する）: KM の `pill-group` / `choice-sheet` / `color-sheet` / `text-sheet` /
+`done-dialog` / `page-surface` / `insert-menu` / `item-menu` / `trim-layer` / `paste-catcher`・
+KP の `tool-bar` / `palette-row` / `palette-chip` / `color-swatch` / `history-row` / `import-row` /
+`project-row` / `sel-actions-btns`・キャンバス幾何（`zoom-layer` / `preview-*` / `*-overlay` 等）。
+
+## 2. KP→KL 変数写像（P3 手術で使った対応・**foreground と surface を混同しない**）
+
+| 旧（KP・暗地前提） | 新 | 意味の変化 |
+|---|---|---|
+| `--kp-paper`（明るい文字色） | `var(--kl-text)` | 明地化したので文字は ink |
+| `--kp-card`（カード地…だが**文字色としても使用されていた**） | `var(--kl-text)` | KP の使用箇所はすべて文字色役だった |
+| `--kp-mist`（dim 文字） | `var(--kl-text-dim)` | |
+| `--kp-accent` | `var(--kl-accent)` | 柿 → 黄緑 |
+| `--kp-card-float`（`#172126` の alpha） | `var(--kl-surface-float)` | 暗浮き → 白浮き |
+| `--kp-ink`（地。dialog-card の background のみ） | `var(--kl-surface)` | |
+| `rgba(23,33,38,α)` / `rgba(16,22,24,α)` | `rgba(0,0,0,α)`（影・shade）または scrim トークン | 影は黒由来で統一 |
+
+**温存した変数（色ではない）**: `--kp-top-card-h`（JS が計測高さを流す幾何変数・P4 で `--kl-` へ rename）、
+`--slider-accent`（パラメータごとの機能色・Kotlin がセット）。
+
+## 3. 既知の弱点（実機目視で確認する項目）
+
+- `--kl-accent`（黄緑）は**白地でのコントラストが低い**。文字色・選択枠など「情報を出す色」として
+  使う箇所（`layer-frame` 破線枠・`palette-chip.is-active`・`tool-label`・spinner）は実機で確認し、
+  見づらければ**機能用トークン**（例: 境界は ink、強調は `--kl-danger`）を P4 で追加する。
+- `--kl-danger` 白地 約 3.6:1（AA 4.5:1 未達）→ 枠・アイコン・大文字専用。本文文字に使わない。
+- シマ（checkerboard）は空色由来 `rgba(168,216,248,α)` に寄せたが、紙 artwork の色確認の基準になる
+  ため**無彩色に戻すか**は P4 の判断（KP の用途は線画処理）。

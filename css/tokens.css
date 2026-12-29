@@ -1,0 +1,32 @@
+/*
+ * konpetolin design tokens（P3）。
+ *
+ * 配色源は `doc/mascot.png` のピクセル実測（教訓と表: `doc/kb-theme-palette.md`）。
+ * **色相は画像の 6 色から増やさない** ―― 状態色・浮き・影は元色の明度 / alpha 派生だけ。
+ * `<link>` で素読み（バンドル禁止）。読む順は tokens → base → components → アプリ固有。
+ */
+:root {
+    /* 画像の 6 色（実測） */
+    --kl-bg: #a8d8f8;            /* 空（アプリ地）。theme-color / 初期描画 background も同源 */
+    --kl-surface: #ffffff;        /* 白いシャツ（カード・シート・ダイアログ） */
+    --kl-ink: #000000;            /* 輪郭線（文字 + 部品の 2px 境界。cartoon の骨格） */
+    --kl-accent: #d0e898;         /* 黄緑・主役（primary 地・選択・フォーカス） */
+    --kl-highlight: #f8f088;      /* 星（注意・通知） */
+    --kl-danger: #d06868;         /* 口（エラー。白地で約 3.6:1 ―― 枠・アイコン・大文字用） */
+    --kl-muted: #d8b098;          /* クリップのタン（補助・装飾） */
+
+    /* 派生（明度・alpha のみで新色を作らない） */
+    --kl-accent-press: #b4d97b;   /* 黄緑の押下 */
+    --kl-text: var(--kl-ink);
+    --kl-text-dim: rgba(0, 0, 0, 0.62);
+    --kl-surface-float: rgba(255, 255, 255, 0.88); /* プレビュー等に浮かせるカード地（surface の半透明） */
+    --kl-scrim: rgba(0, 0, 0, 0.4);                /* シートの裏暗転（ink 半透明） */
+    --kl-scrim-strong: rgba(0, 0, 0, 0.55);        /* ダイアログの裏暗転 */
+
+    /* 字の約定: M PLUS Rounded 1c（OFL・フォントファイルの同梱と @font-face はアプリ側）。
+       無い環境はシステム font へ自然に落ちる */
+    --kl-font: "M PLUS Rounded 1c", -apple-system, BlinkMacSystemFont, "Hiragino Sans",
+        "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+
+    color-scheme: light;
+}

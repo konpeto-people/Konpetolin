@@ -7,9 +7,9 @@
 | ID | タスク | 状況 | 計画 md | 補足（要約のみ） |
 |---|---|---|---|---|
 | INV-0 | 3 リポジトリ現状棚卸し | ✅（2026-12-29 ユーザー確認 OK） | doc/plan-konpetolin.md | 詳細: doc/kb-inventory-3repos.md |
-| P1 | konpetolin 骨格（KMP・spotless・locking・audit・mavenLocal 配給） | 🚧（実装完了・ユーザー確認待ち） | doc/plan-p1-repo-skeleton.md | 0.0.1 が ~/.m2 に出る・build/audit 緑。教訓 B-1: doc/kb-build-locking.md |
-| P2 | PWA の殻抽出（SW・版本焼き Gradle・index 殻）を KP へ移行 | 🚧（ビルド検証済・**実機確認待ち**） | doc/plan-p2-pwa-shell.md | dist 焼き・node --check 緑。KP ブランチ `feat/konpetolin-pwa-shell`。詳細: doc/kb-pwa-shell.md |
-| P3 | CSS 統一基盤（token・reset・部品 style・統一パレット） | ⬜ | doc/plan-p3-css-unify.md（着手前に作成） | パレット決定済・詳細: doc/kb-theme-palette.md |
+| P1 | konpetolin 骨格（KMP・spotless・locking・audit・mavenLocal 配給） | ✅（2026-12-29 ユーザー確認 OK・P2 実働で包含） | doc/plan-p1-repo-skeleton.md | 0.0.1 が ~/.m2 に出る・build/audit 緑。教訓 B-1: doc/kb-build-locking.md |
+| P2 | PWA の殻抽出（SW・版本焼き Gradle・index 殻）を KP へ移行 | ✅（2026-12-29 実機確認 OK） | doc/plan-p2-pwa-shell.md | KP ブランチ `feat/konpetolin-pwa-shell`。詳細: doc/kb-pwa-shell.md |
+| P3 | CSS 統一基盤（token・reset・部品 style・統一パレット） | 🚧 | doc/plan-p3-css-unify.md | 実機目視待ち。語彙辞書: doc/kb-css-vocabulary.md |
 | P4 | Kotlin 層（shell・hash ルータ・UI 部品） | ⬜ | doc/plan-p4-kotlin-layers.md（着手前に作成） | |
 | P5 | dev/prod サーバ統一 konpetolin-serve | ⬜ | doc/plan-p5-serve-unify.md（着手前に作成） | |
 | P6 | KM 移行＋土台 wasm-dom 吸収（package を app.konpetolin.* へ） | ⬜ | doc/plan-p6-km-migrate-absorb.md（着手前に作成） | |
@@ -22,6 +22,7 @@
 - doc/kb-theme-palette.md（統一テーマ配色の決定記録・D-U5）
 - doc/kb-build-locking.md（依存ロックと publish の落とし穴・P1）
 - doc/kb-pwa-shell.md（PWA の殻の統合判断と教訓・P2）
+- doc/kb-css-vocabulary.md（クラス語彙辞書と KP→KL 写像・P3）
 
 ## 状態記号
 
