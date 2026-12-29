@@ -31,6 +31,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "konpetolin"
 
+include(":konpetolin-dom")
 include(":konpetolin-shell")
 include(":konpetolin-ui")
 include(":konpetolin-serve")

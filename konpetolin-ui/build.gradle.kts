@@ -69,8 +69,9 @@ kotlin {
 
     sourceSets {
         wasmJsMain.dependencies {
-            // 実 DOM 土台（要素生成のヘルパ）。公開 API が `HTMLElement` を扱うので api で出す
-            api(libs.wasm.dom)
+            // 実 DOM 土台（P6.1 で吸収した同ビルドの `:konpetolin-dom`）。公開 API が
+            // `HTMLElement` を扱うので api で出す
+            api(project(":konpetolin-dom"))
             // 「使うものは自分で宣言」（D-96）
             implementation(libs.kotlinx.browser)
         }

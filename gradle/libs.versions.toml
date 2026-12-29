@@ -7,8 +7,7 @@
 
 [versions]
 kotlin = "2.4.21"
-# 土台とアプリと同じ klib 実測済み組（wasm-dom / KP / KM と一致）
-wasm-dom = "0.2.1"
+# 土台とアプリと同じ klib 実測済み組（KP / KM と一致）
 kotlinx-browser = "0.5.0"
 # `:konpetolin-serve`（dev/prod 配信・P5）。KP `:webServer` の実機証明済み組をそのまま載せ替える
 # （2026-12-29 決定変更: 自作 JDK サーバは Safari の更新チェックで更新バー回帰 → Ktor 式へ）
@@ -22,9 +21,6 @@ ktlint = "1.8.0"
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 
 # --- 実 DOM 土台（Maven Local 配給・決定 D-U1=C）---
-# **KP / KM が現在引いている 0.2.1 に揃える**（同じ ~/.m2 の klib で版本ズレを起こさない）。
-# 土台を上げる日はアプリ 2 個と konpetolin の 3 箇所同じ日に（機械突合なし・P7 宿題）
-wasm-dom = { module = "app.konpeto.konpetomoide:wasm-dom", version.ref = "wasm-dom" }
 # DOM / browser API の型宣言。土台が api で出すが「使うものは自分で宣言」（D-96）
 kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "kotlinx-browser" }
 
@@ -43,7 +39,8 @@ spotless-plugin-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradl
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
 
 # --- P4 以降で足す ---
-# （kotlinx-browser / wasm-dom は P4 で追加済。UI 部品の DOM 橋が使う）
+# （kotlinx-browser は P4 で追加済。UI 部品の DOM 橋が使う。wasm-dom は P6.1 で
+#  :konpetolin-dom として吸収済・外部座標は消えた）
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

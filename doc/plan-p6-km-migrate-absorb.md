@@ -93,11 +93,10 @@ wasm-dom（`~/github/wasm-dom`）。親計画 `doc/plan-konpetolin.md` §3 P6・
 - **rename commit**: 履歴が粗くなるのは織り込み（分離済み）。
 - **dev ループの手間増**（D-P6d）: 運用が重ければ watch タスク化は事後判断（今のところ入れない）。
 
-## 6. 未決（2026-12-29・ユーザー判断待ち）
+## 6. 未決 → 決定（2026-12-29 ユーザー判断）
 
-- **U-P6-1**: KM のダーク→明色（統一パレット）化は D-U2 の文字どおりなら実施。ただし影響は
-  styles.css 1,338 行 + 印刷系で KP の比でなく、**見た目の印象が大きく変わる**。
-  「P6.6 として実施」か「色統一は別ブランチ/別 PR に切り出し P6 は機構だけで完了とする」か。
-- **U-P6-2**: D-U1 の「package 統一 app.konpetolin.*」の射程。推奨は**吸収した土台のみ** rename
-  （KM アプリ本体の `app.konpeto.konpetomoide.webapp.*` はアプリ固有型の住処として残す＝
-  「土台はアプリの型を知らない」境界と整合）。アプリ本体まで rename するか。
+- **D-P6i（旧 U-P6-1）= P6.6 として一并みに実施**: KM のダーク→明色（統一パレット）化を P6 内でやる。
+  実機レビュー（全画面 + 印刷プレビュー/@media print）は P6.6 の完了条件。
+- **D-P6j（旧 U-P6-2）= rename 射程は吸収した土台のみ**: `konpetolin-dom`（と shell/ui）を
+  `app.konpetolin.*` へ。KM アプリ本体の package `app.konpeto.konpetomoide.webapp.*` は
+  アプリ固有型の住処として残す（「土台はアプリの型を知らない」境界と整合）。
