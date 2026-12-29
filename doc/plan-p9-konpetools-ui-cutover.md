@@ -46,3 +46,45 @@
 - konpetolin-ui は PWA アプリ（KP/KM）前提の部品（safe-area・キーボード inset・SW 更新バー連動）が
   混在する。プレゼンは WebView/ブラウザ全屏・ホストサーバ配信なので、依存する CSS 変数
   （`--keyboard-inset` 等）が無い環境でも壊れないことの確認が流用評価の基準になる
+
+## 5. P9-0 流用部品洗い出し表（2026-12-29・実装ゼロ・ユーザーが番号を選ぶまでが完了）
+
+棚卸しの出典: konpetools 側 5 画面の実コード + `doc/web-dom-contract.md`（★=check-browser が
+アサート）+ `scripts/lt-check/check-browser.ts` の検査行。konpetolin 側は `css/` 4 本
+（tokens/base/components/overlays）と `app.konpetolin.ui` の部品（BottomSheet/Dialog/SegmentedToggle）。
+
+分類記号: **①そのまま流用可 / ②橋渡しで流用可（DOM・契約は触らず肌だけ寄せる）/
+③契約が先（DOM 出力を変えると検査台が落ちる。契約+検査台更新+ユーザー承認が先）/ ④プレゼン固有**
+
+前提として **DOM ヘルパ・Signal・async は P8-③ で流用済み**（`app.konpetolin.*` import 化済み・
+表外）。以下は CSS 肌と UI 部品の行。
+
+| # | パターン | 現 DOM（契約セレクタ） | 載せ替え先（konpetolin） | 分類 | 検査台 | リスク・備考 |
+|---|---|---|---|---|---|---|
+| 1 | **配色トークン 2 枚** | `styles.css` の `:root`（dark 既定）+ `html.light`（`--bg --fg --accent…` 13+13 変数）。Theme.kt は `html.light` 付け外しのみ | `css/tokens.css` の `--kl-*`（既定=ライト）。プレゼン dark は P10 の `data-theme=dark` 1 枚と同機構に寄せる | ② | テーマ検査なし（契約外） | **P10 と同一の土台**。先にやると P10 が楽。`state.theme`（SSE）追随は維持 |
+| 2 | **フォント** | `--font` = システムスタック | `--kl-font`（M PLUS Rounded 1c→フォールバック。@font-face はアプリ側） | ② | なし | KP/KM と見た目統一の主役。バンドル禁止・`<link>` 素読み前提を embed 側に合わせる |
+| 3 | **標準ボタン** | `button.btn`（`.mini .primary .warn .down`）＝契約 §4/§4.1・検査 :114,:141,:163,:238 | `.button-primary/.button-ghost/.wide/.button-danger`（components.css） | 肌だけ **②**（`.btn` の地を `--kl-accent` 等に）。クラス置換は **③** | :114-115,141,163-171,238 | `.btn` は契約 frozen。フル置換は「btn 追放」契約改訂として承認必須 |
+| 4 | **大ボタン** | `button.pad-send`（★§2）・`button.mic-toggle.on`（★§3）・`.host-burger.down`（§4） | 同上（`.button-primary.wide` の肌） | 肌だけ **②**。ラベル・クラス名は frozen | :314,325,341-350 | ラベル文言も契約。肌寄せだけなら安全 |
+| 5 | **セグメントトグル** | `div.mode[role=group]>button`（active=`on`+`aria-pressed`）＝★§2・:322-329。狭窓 `.host-tabs` も同系 | `SegmentedToggle.kt` + `.toggle-row/.toggle/.toggle-thumb`（動くピル） | DOM 載せ替えは **③**。色だけ ② | :322-329 | konpetolin 版は DOM が別物（ピル・is-selected）。載せ替えるなら契約 §2 書き換え+実機 |
+| 6 | **モーダル（URL/QR）** | `dialog.urls`（native `<dialog>`・`showModal`・`:modal`・★§4.1）+ `::backdrop` | `Dialog.kt`（`.dialog-overlay/.dialog-card`・native でなく div オーバーレイ） | DOM 載せ替えは **③**。肌だけ **②**（地=`--kl-surface`・backdrop=`--kl-scrim-strong`） | :121-122,211-213,217-227 | **native dialog + Esc/backdrop 挙動が契約そのもの**。载せ替えると Esc 衝突検査の設計が変わる。非推奨寄り |
+| 7 | **スクリム・面板の肌** | `.host-scrim`（黒35%）・`dialog::backdrop`（黒62%）・面板地 `--surface` | `--kl-scrim/--kl-scrim-strong/--kl-sheet`（85% fix 済み）+ `overlays.css` の面板縁 | ② | :217-227（背景閉じは挙動検査・色無関係） | 透明度の唯一のツマミ `--kl-sheet` にプレゼンも乗せる。KP/KM と menu 透明度統一 |
+| 8 | **一覧行・リスト** | `ul.rows[role=listbox]`・`li.row(.sel/.is-onair/.quiet/.is-hidden)[data-sel="true"]`・`.row-text/.row-sub/.fresh`＝§4/§7・check-dom-diff | `.layer-row/.layer-name/.layer-chip`（components.css） | 肌だけ **②**。行 DOM 載せ替えは **③** | check-dom-diff・:124-137 | `data-sel="true"` と ↑↓+Enter ピッカーが契約。行 markup の載せ替えは副作用大 |
+| 9 | **バッジ・件数・接続灯** | `.badge.{kind}`（★§1）・`.n` pill・`.dot.up/.down`（★§1）・`.share-tag/.share-bad/.idle-tag/.mic-engine` | 色は `--kl-accent/--kl-danger/--kl-chip` 等に。専用クラス語彙は konpetolin に無し | 色だけ **②** | :271,292 | 形（pill/灯）はプレゼン固有。流用実体は色トークン |
+| 10 | **入力欄** | `textarea#text.pad-input`（★§2）・`#nick`・`.url-text`（★§4.1 value マスク）・`.note-input`・`.host-add input` | **konpetolin に対応部品なし**（components.css にフォーム無し） | **④（ギャップ）** | :301,312,134-137,237-243 | やるなら konpetolin に「入力欄部品」を**新設**してから（`.field` 語彙の創案＝新契約）。今回は見送りが妥当 |
+| 11 | **空状態・トースト代替** | `p.pane-empty`・`p.mic-old`・`p.onair-detail`。トーストは無く footer 1 行形式（`.host-foot/.pad-foot/.urls-err`） | 対応なし | **④** | :303,351 | 文言と 1 行形式がプレゼンの作法 |
+| 12 | **QR 表示** | `img.qr(.huge)`（★§1）・`img.qr-img`（★§4.1） | 対応なし（サーバ生成 SVG） | **④** | :274,139 | 契約 frozen。触る理由なし |
+| 13 | **弾幕・字幕・共有レイヤー** | `.danmaku-area/-stage/-item/-nick`・`.subtitle-band/-final/-interim`・`.share-layer>video.share-video`＋`--travel` style | 対応なし | **④** | :280-288 | 契約 §1 の核。載せ替え対象外 |
+| 14 | **起動行・ローダ** | `RES/index.html` の起動行・`p.no-wasmgc`（§5・検査未配＝宿題）・`p.no-page` | base.css `.booting/.boot-error` + `Boot.kt`（色は `--kl-*`） | ②（小） | §5 は検査なし | embed の index.html 正規化と合わせる。no-wasmgc 検査追加は P9 の隙間で可 |
+| 15 | **ルーティング** | path ベース `/p /d /h /m/<token>`（ホストサーバ契約） | `HashRouter.kt`（hash ベース） | **④** | サーバルーティング（check-api） | hash にするとサーバ URL 契約が壊れる。不採用 |
+| 16 | **Sheet（下シート）** | プレゼンに下シート無し（モーダルのみ） | `BottomSheet.kt`+`.sheet` 語彙 | ①（ただし**新規導入**は契約表追記が先） | 新 markup＝検査台に無い | 载せ替えではなく新 UI 追加。やるなら契約 §追記＋検査追加→実機 |
+
+### ギャップ記録（流用先が無くて見えた konpetolin の空き）
+
+- フォーム入力欄部品なし（#10）・`.sr-only` ユーティリティなし（base.css に無い）
+- dark 既定テーマなし（#1 と P10 で解消予定）
+
+### 選び方
+
+- 番号を複数指定（例「1,2,3,7 から」「5 はやらない」）。**②の行は DOM 不変=検査台無傷**なので
+  実機ゲートは見た目確認のみ。③の行は「契約改訂の承認」が別途必要な重作業
+- 完了条件（P9-0）: この表 → ユーザーが番号を選ぶ → 選われた行だけ P9-n として着手
