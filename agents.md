@@ -53,6 +53,13 @@
   ルート `build.gradle.kts` のコメント）。
 - **バンドルも minify もしない**（CSS は `<link>` の素ファイル・SW はテンプレ＋生成 1 行差し替え）。
 
+## PWA の殻（アプリ接続・`app.konpetolin.pwa`）
+
+- 統合 SW テンプレは `pwa/sw/sw.js.template`（1 本）。**アプリに SW 焼きコード・テンプレのコピペを復活させない**。
+- アプリ配線と焼きの約束は `doc/kb-pwa-shell.md` §4/§6（実装済み実例: Konpainter `feat/konpetolin-pwa-shell`）。
+- 触ったら `pwa-gradle` 単体でも緑を確認: `./gradlew -p pwa-gradle build`（別ビルド。konpetolin の `build` では組まれない）。
+- ページ側は `pwa/shell/sw-client.js` 1 本。**自動 reload しない**（KP 12-28 実バグ）を崩す変更は禁止。
+
 ## 移行の約束
 
 - アプリを壊さない: 各抽出は **Konpainter へ移行 → 実機確認 → Konpetomoide** の順（D-U3）。

@@ -1,0 +1,166 @@
+/*
+ * konpetolin 統一 Service Worker テンプレ（P2・`doc/plan-p2-pwa-shell.md`）。
+ * Konpetomoide `webapp/sw/sw.js` と Konpainter `webDom/sw/sw.js.template` の統合 1 本。
+ * 採用判断と教訓の出典は `doc/kb-pwa-shell.md`。
+ *
+ * **何をキャッシュするか**: 静的な殻（配布 dist の全ファイル）。アプリデータ
+ * （IndexedDB・`blob:` URL・メモリ）には一切関与しない。SW が触るネットワークは配布物だけ。
+ *
+ * **版本**: 下のマーカー 1 行を `app.konpetolin.pwa` プラグインの `generateServiceWorker` が
+ * dist 全ファイルの SHA-256 から焼き替える（`const BUILD = { version, cachePrefix, skipWaiting, assets };`）。
+ * 版本は cache 名なので、中身が 1 バイトでも変われば**別の cache 世代**になり、
+ * `activate` で古い世代が捨てられる。**ファイル名は変えない** ―― 生成された wasm ローダが
+ * `.wasm` / `.mjs` を実名で結んでいるので、リネームは生成物の patch になる（KM D-140）。
+ *
+ * **版本をこのファイルに置く理由**: ブラウザが navigation 時に読み直してバイト比較するのは
+ * `sw.js` だけ。版本を manifest 等に分離すると新しい SW がインストールされず、
+ * 古い殻を配り続ける（KM D-141）。
+ *
+ * **このファイルはテンプレ**。配布されるのは dist に焼かれた `sw.js` だけ。
+ * dev で `sw.js` が無い環境では登録が 404 で黙る（sw-client.js 側でも http(s) 限定）。
+ */
+
+// ↓ この 1 行を `generateServiceWorker` が `const BUILD = { version, cachePrefix, skipWaiting,
+// assets … };` に差し替える。テンプレ単体では動かない（`BUILD` が無い）が、テンプレは誰も配らない。
+// __PRECACHE__
+
+/** cache 名＝接頭辞＋版本。ここが世代を分ける（同じ URL でも版本がちがえば別 cache） */
+const CACHE = BUILD.cachePrefix + "-" + BUILD.version;
+
+/** オフラインのときに戻る 1 本（SPA なので `/` も `/index.html` も同じ shell） */
+const SHELL = "./index.html";
+
+self.addEventListener("install", (event) => {
+  // precache 1 本でも落ちれば install 失敗＝**旧版で動き続ける**（次回読み込みで再試行）。
+  // 半分だけ入った cache は「動かない」より「化ける」方が悪い
+  event.waitUntil(
+    precache().then(() => {
+      // `skipWaiting` は設定（BUILD）次第。KM 系は false のまま（自動で新旧を勝手に混ぜない・D-144）、
+      // KP 系は true（更新を開いているページにも次の reload で即反映する運用要件）
+      if (BUILD.skipWaiting) {
+        return self.skipWaiting();
+      }
+    }),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  // 版本違いの cache を捨ててからページを取りに来る
+  event.waitUntil(
+    caches
+      .keys()
+      .then((names) =>
+        Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name))),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+/**
+ * ページからの合図は `SKIP_WAITING` の 1 語だけ（KM K23・D-168）。
+ * `skipWaiting: false` の設定で、**ユーザーが「リロード」を押したときだけ**新しい SW が踏み込む。
+ * 踏み込むと `activate` → `clients.claim()` → ページ側は `controllerchange` を見て 1 回だけ reload する
+ * （`sw-client.js`）
+ */
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") {
+    return;
+  }
+  // 同一 origin の http(s) だけ。`blob:`・自前 scheme（`konpe://`）・外部 URL は触らない
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || !url.protocol.startsWith("http")) {
+    return;
+  }
+  // 画面（html）は network-first ―― **新しい `sw.js` を指す html を cache で止めない**（D-142）
+  event.respondWith(
+    request.mode === "navigate" ? fromNetworkThenShell(event) : fromCacheThenNetwork(event),
+  );
+});
+
+/**
+ * precache 一覧（`BUILD.assets` の鍵）を今の世代の cache へ入れる。
+ * ponytail: 版本が変わると**全ファイルを再取得**する。転送が文句を言い出したら、
+ * 前の cache からハッシュの同じものを写す（一覧にハッシュが載っているので足せる）。
+ */
+async function precache() {
+  const cache = await caches.open(CACHE);
+  await Promise.all(
+    Object.keys(BUILD.assets).map(async (url) => {
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error("precache 失敗: " + url + " → " + response.status);
+      }
+      await cache.put(url, response);
+    }),
+  );
+}
+
+/**
+ * 画面: network-first。ネットワークが死んでから cache の shell に戻る（それも無ければ 504 を正直に出す）。
+ *
+ * **死に方が 2 通りある**（KM 実測 2026-12-06・D-150）:
+ *  ①機内モードなど → `fetch` が **reject** する
+ *  ②プロキシ（Tailscale Serve 等）の backend が死んでいる → プロキシが
+ *    **502 を「正常な応答」として返す**ので `fetch` は **resolve** する
+ *
+ * `catch` だけだと ① しか拾わず、② は空ボディの 502 がそのまま画面に出る。よって
+ * **`ok` でない応答も「死んでいる」扱い**で cache の shell に落とす。
+ */
+async function fromNetworkThenShell(event) {
+  const response = await fetch(event.request).catch(() => null);
+  if (response?.ok) {
+    // online の応答も shell として cache に書き戻す。iOS は **Cache Storage だけ消して SW 登録は
+    // 生存**させることがあり（KP 実機事故 2026-12-23）、そのとき precache（install 時）だけが shell の
+    // 供給源だと、版本が変わって再 install が走るまで shell が永久に空 → offline 起動が治らない。
+    // 検索は常に `SHELL` キーなので **navigation のリクエスト URL ではなく `SHELL` に書く**のが要点。
+    // ponytail: navigation 応答は無条件で shell 扱い（1 ページ構成が前提）。マルチページ化したら content-type で絞る
+    event.waitUntil(keepForOffline(SHELL, response));
+    return response;
+  }
+  const cached = await caches.match(SHELL);
+  return cached || giveUp();
+}
+
+/** アセット: cache-first。無いものは network から取って今の世代に写す（一覧外の救済） */
+async function fromCacheThenNetwork(event) {
+  const cached = await caches.match(event.request);
+  if (cached) {
+    return cached;
+  }
+  const response = await fetch(event.request);
+  event.waitUntil(keepForOffline(event.request, response));
+  return response;
+}
+
+/**
+ * 今の世代の cache に写す。`cache.put` は `Cache-Control` を**読まない**ので、
+ * サーバの `no-cache` / `no-store` でも入る。`206` / `Vary: *` / 容量超過は仕様どおり弾かれる。
+ * **本文を読む前に `clone()` する**。
+ */
+async function keepForOffline(request, response) {
+  if (!response.ok) {
+    return;
+  }
+  const copy = response.clone();
+  try {
+    const cache = await caches.open(CACHE);
+    await cache.put(request, copy);
+  } catch (rejected) {
+    // 書けない応答だった。オフライン coverage が 1 本減るだけ
+  }
+}
+
+/** オフラインでこの 1 本が無い、という顔（黙って 200 の空を返さない） */
+function giveUp() {
+  return new Response("オフラインのため、このファイルは取得できません", {
+    status: 504,
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
