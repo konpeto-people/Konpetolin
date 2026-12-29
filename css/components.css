@@ -37,6 +37,23 @@
     width: 100%;
 }
 
+/* 破棄・削除系の主張ボタン（2026-12-29 ユーザー要求「赤ボタンに白字で反転」）。
+   文字の白は新色ではなく既存の surface。白 on danger 約 3.5:1 のため **bold（太字）専用**。
+   薄い赤文字で足りなかった場所（レイヤー削除など）に使う */
+.button-danger {
+    appearance: none;
+    border: 2px solid var(--kl-border-button);
+    border-radius: 14px;
+    padding: 11px 16px;
+    font-weight: 700;
+    color: var(--kl-surface);
+    background: var(--kl-danger);
+}
+
+.button-danger:active {
+    filter: brightness(0.9);
+}
+
 /* ---- 下から出るシート ---- */
 .sheet-scrim {
     position: fixed;
