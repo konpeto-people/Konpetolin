@@ -26,6 +26,9 @@
     --kl-surface-float: rgba(255, 255, 255, 0.88); /* プレビュー等に浮かせるカード地（surface の半透明） */
     --kl-scrim: rgba(0, 0, 0, 0.4);                /* シートの裏暗転（ink 半透明） */
     --kl-scrim-strong: rgba(0, 0, 0, 0.55);        /* ダイアログの裏暗転 */
+    --kl-chip: rgba(0, 0, 0, 0.55);                /* 写真の上に被せるチップ地（ink alpha 派生）。
+       任意の写真の上では白チップが読めないため**意図して黒のまま**の唯一の面（P6.6・KM 実機） */
+    --kl-chip-text: var(--kl-surface);             /* 上のチップの文字（白） */
 
     /* 字の約定: M PLUS Rounded 1c（OFL・フォントファイルの同梱と @font-face はアプリ側）。
        無い環境はシステム font へ自然に落ちる */
