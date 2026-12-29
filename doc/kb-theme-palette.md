@@ -47,6 +47,10 @@
 - **2026-12-29 変更（P3・ユーザー要求）**: ボタン（primary / ghost）の枠線だけ ink → **タン**
   （`--kl-border-button: var(--kl-muted)`）。他部品（sheet / dialog / toggle / layer-row）の
   輪郭は ink のまま。文字色は可读性のため ink 維持。
+- **2026-12-29 変更2（P3 実機レビュー・ユーザー要求）**: ①ボタン文字を **茶**
+  （`--kl-button-text: #a55f33`＝タン同色相の明度派生）へ。②**タブセレクター（toggle-row）の枠線を
+  一旦なし**へ（戻すなら `border: 2px solid var(--kl-ink)`）。③KP 側の皮膚上書き削除
+  （cascade 教訓: `doc/kb-css-vocabulary.md` §4）。
 - `color-scheme: light`。**両アプリは暗色からの全面反転**になる（KM `styles.css` は完コピ凍結の
   教訓あり → P3 で新層追加＋段階置換。KP は紙→空の反転）。
 
