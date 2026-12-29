@@ -11,7 +11,7 @@ KP 実 DOM 版（DOM-3/4 の skiko 1:1 翻訳）が持つ部品を正書とし�
 
 | クラス | 出典 | 備考 |
 |---|---|---|
-| `button-primary` / `button-ghost` / `wide` | KM・KP 共通 | primary=黄緑地+ink 文字・2px ink 輪郭 |
+| `button-primary` / `button-ghost` / `wide` | KM・KP 共通 | primary=黄緑地・枠線タン・文字茶（kb-theme-palette 変更2/3） |
 | `sheet-scrim` / `sheet` / `sheet-header` / `sheet-title` / `sheet-hint` / `sheet-actions` / `is-open` | KP（KM にも sheet 系あり） | 下から出るシート |
 | `dialog-overlay` / `dialog-card` / `dialog-title` / `dialog-message` | KP | 中央ダイアログ |
 | `toggle-row` / `toggle-thumb` / `toggle` / `is-selected` | KP（SegmentedToggle・DOM-9） | ピルが動くセグメント |
