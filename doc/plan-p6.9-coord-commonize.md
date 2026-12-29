@@ -78,6 +78,18 @@ fun alphaBounds(width, height, alphaAt: (x, y) -> Boolean): IntRect?  // 不透�
 回帰の定義: **既存テスト無変更で緑**（KM `PinchTest`/`TransformTest`/`ContentBox` 系・KP
 `SelectionTest`/`ImageImportPolicy` 系）+ 両アプリ実機（編集ピンチ・画像取込み・書き出し・ぬりつぶし判定）。
 
+## 5.1 実施記録（2026-12-29・④両アプリ寄せ済）
+
+- **KP（`3bc1220`・0.2.3）**: 計画どおり `AffineMap`（canvasMap で k 直書きの点変換を一本化）・
+  `constrainSize`・`alphaBounds` に delegate。`Selection.pivotSelectionAfterPinch`/`snippetContains`
+  も `gesture` へ（P6.8③と同一 commit）。テスト 124 本無変更緑。
+- **KM（`ca2d829`）**: `ContentBox.alphaBounds`/`photoVariantSize`/`printCanvasSize` を delegate
+  （テスト 262 本無変更緑）。**B-1 の AffineMap 化は実施せず**: KM 側は `SurfaceRect` 経由で既に
+  1 行/箇所で、`AffineMap` に換えると Pair 分解のノイズが増えるだけ（実差ゼロ）。
+  重複解消の的は KP のインライン直書き 7 箇所で、そこは解消済。**D-P6.9g として判断記録**。
+- 既知の微差（実装上・許容と判断）: `snippetContains` の境界が閉区間に（旧 right/top 排他・連続
+  実数で実質ゼロ）、`printCanvasSize` の丸め前の FP 項順序（1ulp 級・PrintTest 実測緑で確認）。
+
 ## 6. リスク
 
 - 丸め・下限の**既存挙動を丸め非注入で守れるか**（§2 D-P6.9c の検証を④の最初にやる。壊れるなら
