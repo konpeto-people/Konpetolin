@@ -1,7 +1,10 @@
 package app.konpetolin.serve
 
+import io.ktor.server.cio.CIO
+import io.ktor.server.engine.embeddedServer
 import java.io.File
-import java.net.InetSocketAddress
+import java.net.BindException
+import java.net.ServerSocket
 import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.system.exitProcess
@@ -10,8 +13,8 @@ import kotlin.system.exitProcess
  * `konpetolin-serve` … konpetolin アプリ（wasm dist）の dev/prod 配信サーバ（P5）。
  *
  * KP `:webServer` と KM `:devserver` の**同じ仕事の別実装**を 1 本に統一したもの。
- * 機能の全集と判断は `doc/plan-p5-serve-unify.md` §2。Ktor をやめて JDK 標準
- * `HttpServer` で組んでいる（依存ゼロ・OSV 網に ktor/logback を乗せない）。
+ * 配信の心臓部は KP の実機証明済みコード（Ktor CIO + `LocalFileContent`）。
+ * 機能の全集と判断（2026-12-29 の Ktor 回帰込み）は `doc/plan-p5-serve-unify.md` §2・§6。
  *
  * **引数は明示必須・打ち間違いは起動せずに死ぬ**（KM 判断 D-118 の継承）:
  * 黙って既定ポートに立つと「効いているのに古いのが出る」の切り分けが壊れる。
@@ -116,8 +119,9 @@ fun parseArgs(args: List<String>): ArgsResult {
 /**
  * 起動する。引数が読めない・dist が無い場合は**理由 1 行で終了コード 2**（黙って起動しない）。
  *
- * ポートが使用中なら 1 ずつ上げて `--attempts` 回まで試す。
- * **起動ログの実ポートが実際のバインドポート**（「黙って 8080」・表示と実ポートのズレを絶対に出さない）。
+ * ポートが使用中なら 1 ずつ上げて `--attempts` 回まで試す（`ServerSocket` で実バインドを確かめる
+ * 検査は KP `:webServer` 実証済み・ゾンビプロセスや TIME_WAIT も検出できる）。
+ * **起動ログの実ポートが実際のバインドポート**（「黙って 8080」を絶対に出さない）。
  */
 fun main(args: Array<String>) {
     val options =
@@ -139,41 +143,52 @@ fun main(args: Array<String>) {
         exitProcess(EXIT_INVALID_ARGS)
     }
 
-    // バインド成功まで 1 ずつ上げる。`HttpServer.create` は作成時にバインドするので、
-    // 成功した 1 本をそのまま使う（ゾンビプロセスや TIME_WAIT も実バインドで検出できる）
-    var server: com.sun.net.httpserver.HttpServer? = null
-    var port = options.port
-    var attempt = 0
-    while (server == null && attempt < options.attempts) {
+    val port =
         try {
-            server = com.sun.net.httpserver.HttpServer.create(InetSocketAddress(options.host, port), 0)
-        } catch (e: java.net.BindException) {
-            System.err.println("ポート $port が使用中です: ${port + 1} を試します…（${attempt + 1}/${options.attempts}）")
-            port++
+            findAvailablePort(options.port, options.attempts)
+        } catch (e: IllegalStateException) {
+            System.err.println(e.message)
+            exitProcess(1)
         }
-        attempt++
-    }
-    val bound = server ?: run {
-        System.err.println("空きポートが見つかりません: ${options.port}..${options.port + options.attempts - 1}")
-        exitProcess(1)
-    }
 
-    bound.createContext("/", ServeHandler(root, options.mode))
-    bound.executor = java.util.concurrent.Executors.newFixedThreadPool(4)
-    Runtime.getRuntime().addShutdownHook(Thread { bound.stop(0) })
-    bound.start()
-
-    val modeName = if (options.mode == ServeMode.DEV) "dev" else "prod"
+    val dev = options.mode == ServeMode.DEV
+    val modeName = if (dev) "dev" else "prod"
     val lanNote = if (options.host == LOOPBACK_HOST) "" else " ← LAN に開いています"
     println("konpetolin-serve ($modeName): http://localhost:$port/ 待受=${options.host}$lanNote dir=${root.absolutePath}")
-    // Ctrl-C で落ちるまで待って、シャットダウンフックがサーバを止める
-    try {
-        while (true) {
-            Thread.sleep(60_000L)
+
+    embeddedServer(CIO, port = port, host = options.host) {
+        konpetolinModule(root.toPath(), dev)
+    }.start(wait = true)
+}
+
+/**
+ * 優先ポートから空いているポートを見つける（KP `:webServer` 実証済みの検査）。
+ *
+ * 内部で `ServerSocket` を使って実際にバインド試行するため、ゾンビプロセスや
+ * TIME_WAIT 状態で「表面上は空いているがバインドできない」ケースも検出できる。
+ * 検査後に関数を閉じるので、実際の listen は呼ぶ側（Ktor）が行う。
+ *
+ * @throws IllegalStateException 範囲内の全ポートが占有されていた場合
+ */
+internal fun findAvailablePort(preferred: Int, maxAttempts: Int): Int {
+    require(preferred in 1..65_535) { "preferred port out of range: $preferred" }
+    require(maxAttempts > 0) { "maxAttempts must be > 0" }
+    require(preferred + maxAttempts <= 65_536) { "range overflows port space: $preferred..${preferred + maxAttempts - 1}" }
+
+    var port = preferred
+    repeat(maxAttempts) { attempt ->
+        try {
+            ServerSocket(port).use { /* バインドできれば OK */ }
+            if (attempt > 0) {
+                println("空きポートを発見: $port（$attempt 回目の再試行）")
+            }
+            return port
+        } catch (e: BindException) {
+            System.err.println("ポート $port が使用中です: ${port + 1} を試します…（${attempt + 1}/$maxAttempts）")
+            port++
         }
-    } catch (_: InterruptedException) {
-        // 割り込みで終了
     }
+    throw IllegalStateException("空きポートが見つかりません: $preferred..${preferred + maxAttempts - 1}")
 }
 
 /** 既定の待ち受け先（**loopback のみ**）。 */

@@ -1,0 +1,11 @@
+<!-- Ktor/logback の既定出力。serve のコンソールは「起動行」とアクセスログだけ見たいので INFO に絞る -->
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%msg%n</pattern>
+        </encoder>
+    </appender>
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

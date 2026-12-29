@@ -3,9 +3,16 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 /*
  * `:konpetolin-serve` … dev/prod 共通の静的配信サーバ（P5・`doc/plan-p5-serve-unify.md`）。
  *
- * **依存ゼロの JDK `com.sun.net.httpserver.HttpServer`**（判断 §2: Ktor を降ろす。静的ファイル +
- * ヘッダ制御だけなのに ktor/logback/OSV 除外を抱えていた両アプリの荷物を下ろす）。
- * Kotlin stdlib 以外の依存を持たない。`app.konpeto.konpetolin:konpetolin-serve` として配り、
+ * **実装は Ktor（CIO）**。出自は KP `:webServer` の実機証明済みコード（COOP/COEP・明示 MIME・
+ * no-cache 規則・`LocalFileContent` の `ETag`/`Last-Modified`/304・更新通知注入）で、そこに
+ * KM `:devserver` の規律（引数全部明示・既定ポートに黙って立たない・実バインドポートを必ず
+ * ログへ・loopback 既定）を CLI として載せ替えたもの。
+ * 2026-12-29 決定変更: 一旦 JDK `HttpServer` で依存ゼロを狙ったが、Safari の SW 更新チェックが
+ * `LocalFileContent` 由来の条件付きリクエスト応答に依存していて、自作再実装は実機で
+ * 「更新バーが出ない」回帰を起こした（教訓: plan-p5 §6）。
+ * Ktor は **JVM の実行ツール専用の依存**で、アプリの klib には一度も載らない
+ * （「ライブラリは coroutines を引かない」は klib の約束・ここは適用外）。
+ * `app.konpeto.konpetolin:konpetolin-serve` として配り、
  * `app.konpetolin.serve` プラグイン（`serve-gradle/`・別ビルド）が JavaExec で起動する。
  *
  * 引数は全て明示必須・打ち間違いは起動せずに死ぬ（KM `:devserver` 判断 D-118 の継承）。
@@ -60,6 +67,12 @@ java {
 }
 
 dependencies {
+    // Ktor サーバ（KP `:webServer` 実機証明済みの座標・版本・CIO エンジン）
+    implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.cio)
+    // slf4j の実装（Ktor のログをコンソールへ）。KP 実証済み版本
+    runtimeOnly(libs.logback.classic)
+
     testImplementation(kotlin("test"))
 }
 

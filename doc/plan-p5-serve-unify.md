@@ -60,3 +60,23 @@ KP の `:webServer`（Ktor 2 本 + logback + OSV 除外抱え）と KM の `:dev
 - detachedConfiguration 解決は mavenLocal 前提（KP settings に mavenLocal() あり・B-1 と同じ前提）。
 - serve-gradle と konpetolin-serve の**版本ズレ**（plugin が古い 0.1.0 を要求し続ける）→
   extension の `serveVersion` convention を plugin 定数に一致させ、上げる日は両方同じ commit で。
+
+## 6. 決定変更記録（2026-12-29・実装後の実機で）
+
+**Ktor 回帰**。§2 の「Ktor をやめ JDK HttpServer に降ろす」を実装したところ、iOS 実機で
+「更新バーが出ない」回帰が起きた（prod・tailscale 経由。新 dist `7c7cf8bdceef` を配信しても
+バーが非表示）。原因究明の途中でユーザー判断により **Ktor 式へ戻す**ことにした。
+
+- 差し替えは**サーバ内部のみ**。CLI（`--dev|--prod --dir --port [--lan] [--attempts]`）、
+  `konpetolin-serve` 座標、`serveDev`/`serveProd` タスク、KM 規律（引数明示必須・実ポートのログ・
+  loopback 既定）はすべて維持。アプリ側の配線は無変更。
+- 実装は KP `:webServer` の実機証明済みコード（Ktor CIO + `LocalFileContent` + 自前静的配信）の移植。
+  追加したものはアクセスログ（`[serve] <uri>`）と dev 更新通知の注入（KP のものを移設）だけ。
+- **初期容疑は否定された**: 「JDK 版に `ETag`/`Last-Modified`/304 が無いのが原因」の仮説で
+  自作実装を書いたが、移植後の実測で **Ktor の `LocalFileContent` も既定ではこれらのヘッダを
+  出さない**ことを確認（curl 実測・2026-12-29）。つまり旧 webServer も同じだったわけで、
+  **バー回帰の真因は未確定**。アクセスログ付きの新サーバで実機を再度見た上で切り分ける
+  （「`GET /sw.js` の再取得が来ているか」が読めるのが新しい武器）。
+- 依存の増減: konpetolin の網に ktor 3.5.0 / logback 1.5.34 が入った（KP の実証済み版本・
+  audit は No issues）。coroutines は **JVM ツールの推移依存**であり、アプリの klib 網には
+  一度も載らない（AGENTS の「ライブラリは coroutines を引かない」は klib の約束・適用外と明記）。

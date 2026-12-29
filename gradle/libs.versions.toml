@@ -10,6 +10,10 @@ kotlin = "2.4.21"
 # 土台とアプリと同じ klib 実測済み組（wasm-dom / KP / KM と一致）
 wasm-dom = "0.2.1"
 kotlinx-browser = "0.5.0"
+# `:konpetolin-serve`（dev/prod 配信・P5）。KP `:webServer` の実機証明済み組をそのまま載せ替える
+# （2026-12-29 決定変更: 自作 JDK サーバは Safari の更新チェックで更新バー回帰 → Ktor 式へ）
+ktor = "3.5.0"
+logback = "1.5.34"
 spotless = "8.7.0"
 # 整形エンジンのピン。spotless の既定解決に任せず、上げたときに整形結果が静かに変わるのを防ぐ
 ktlint = "1.8.0"
@@ -23,6 +27,14 @@ kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 wasm-dom = { module = "app.konpeto.konpetomoide:wasm-dom", version.ref = "wasm-dom" }
 # DOM / browser API の型宣言。土台が api で出すが「使うものは自分で宣言」（D-96）
 kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "kotlinx-browser" }
+
+# --- :konpetolin-serve（dev/prod 配信・P5）---
+# Ktor サーバ（KP `:webServer` 実機証明済みの座標・版本）。JVM の実行ツール専用で、
+# アプリの klib には一度も載らない（「ライブラリは coroutines を引かない」の適用外）
+ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
+ktor-server-cio = { module = "io.ktor:ktor-server-cio", version.ref = "ktor" }
+# slf4j の実装（Ktor のログをコンソールへ）。KP 実証済み版本
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 
 # --- ビルドツール（OSV 監査用）---
 # spotless は ktlint を実行時に独自解決して `gradle.lockfile` を通さないため、`./gradlew audit`
