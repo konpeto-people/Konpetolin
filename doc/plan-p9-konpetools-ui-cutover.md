@@ -70,7 +70,7 @@
 | 7 | **スクリム・面板の肌** | `.host-scrim`（黒35%）・`dialog::backdrop`（黒62%）・面板地 `--surface` | `--kl-scrim/--kl-scrim-strong/--kl-sheet`（85% fix 済み）+ `overlays.css` の面板縁 | ② | :217-227（背景閉じは挙動検査・色無関係） | 透明度の唯一のツマミ `--kl-sheet` にプレゼンも乗せる。KP/KM と menu 透明度統一 |
 | 8 | **一覧行・リスト** | `ul.rows[role=listbox]`・`li.row(.sel/.is-onair/.quiet/.is-hidden)[data-sel="true"]`・`.row-text/.row-sub/.fresh`＝§4/§7・check-dom-diff | `.layer-row/.layer-name/.layer-chip`（components.css） | 肌だけ **②**。行 DOM 載せ替えは **③** | check-dom-diff・:124-137 | `data-sel="true"` と ↑↓+Enter ピッカーが契約。行 markup の載せ替えは副作用大 |
 | 9 | **バッジ・件数・接続灯** | `.badge.{kind}`（★§1）・`.n` pill・`.dot.up/.down`（★§1）・`.share-tag/.share-bad/.idle-tag/.mic-engine` | 色は `--kl-accent/--kl-danger/--kl-chip` 等に。専用クラス語彙は konpetolin に無し | 色だけ **②** | :271,292 | 形（pill/灯）はプレゼン固有。流用実体は色トークン |
-| 10 | **入力欄** | `textarea#text.pad-input`（★§2）・`#nick`・`.url-text`（★§4.1 value マスク）・`.note-input`・`.host-add input` | **konpetolin に対応部品なし**（components.css にフォーム無し） | **④（ギャップ）** | :301,312,134-137,237-243 | やるなら konpetolin に「入力欄部品」を**新設**してから（`.field` 語彙の創案＝新契約）。今回は見送りが妥当 |
+| 10 | **入力欄** | `textarea#text.pad-input`（★§2）・`#nick`・`.url-text`（★§4.1 value マスク）・`.note-input`・`.host-add input` | **KM の `.field-input`**（Konpetomoide `webapp/app/styles.css:334-344`・textarea/input 兼用・TextSheet/ColorSheet/AlbumList で使用実証）→ **konpetolin `components.css` へ移管**（overlays.css 移管 P6.6 の前例）→ プレゼンは DOM 不変で肌だけ寄せる | 移管あと **②**（P9-0 当初の「④ 対応なし」は不正確。対応は konpetolin 本体でなくアプリ側に存在した） | :301,312,134-137,237-243 | 移管は konpetolin+KM（KP の `.project-name-input` は独自のまま触らない）+プレゼンの 3 repo を跨ぐ。DOM 不変の橋渡しなので契約は傷まない |
 | 11 | **空状態・トースト代替** | `p.pane-empty`・`p.mic-old`・`p.onair-detail`。トーストは無く footer 1 行形式（`.host-foot/.pad-foot/.urls-err`） | 対応なし | **④** | :303,351 | 文言と 1 行形式がプレゼンの作法 |
 | 12 | **QR 表示** | `img.qr(.huge)`（★§1）・`img.qr-img`（★§4.1） | 対応なし（サーバ生成 SVG） | **④** | :274,139 | 契約 frozen。触る理由なし |
 | 13 | **弾幕・字幕・共有レイヤー** | `.danmaku-area/-stage/-item/-nick`・`.subtitle-band/-final/-interim`・`.share-layer>video.share-video`＋`--travel` style | 対応なし | **④** | :280-288 | 契約 §1 の核。載せ替え対象外 |
@@ -80,11 +80,34 @@
 
 ### ギャップ記録（流用先が無くて見えた konpetolin の空き）
 
-- フォーム入力欄部品なし（#10）・`.sr-only` ユーティリティなし（base.css に無い）
+- ~~フォーム入力欄部品なし~~ → **訂正（2026-12-29・ユーザー指摘）**: KM 側に `.field-input` として
+  実在（#10）。konpetolin へ**移管**すれば埋まる。KP の `.project-name-input` は独自一点もの
+- `.sr-only` ユーティリティなし（base.css に無い）→ ① 相当の小物として追加候補
 - dark 既定テーマなし（#1 と P10 で解消予定）
+
+### 選別結果（2026-12-29・ユーザー決定「基本、①②を移行したい。③は reject で OK」）
+
+- **移行対象（②・DOM 不変の橋渡し）**: #1 配色トークン / #2 フォント / #3,4,8 の**肌だけ** /
+  #7 スクリム・面板 / #9 色 / #10（KM `.field-input` の konpetolin 移管 → 肌寄せ）/ #14 ローダ起動行
+- **reject（③=契約を書き換える载せ替え）**: #5 セグメントトグルの DOM 置換 / #6 native dialog →
+  `Dialog.kt` 置換 / #3,4,8 のクラス置換系。理由: 契約・検査台・実機の承認コストが
+  「見た目の統一」という便益に見合わないとユーザー裁定
+- **見送り（④）**: #11,12,13,15（現行維持）
+- **#16 下シート**: 「载せ替え」の対象 DOM がプレゼンに存在しない（新規 UI の追加）。選別の
+  「①」ではあるが移行ではないため**本選外の別提案**として保留
+- `.sr-only` の base.css 追加は #1 パスに便乗してkonpetolin へ小追加してよい（契約外・無傷）
+
+### 実行バッチ案（1 バッチ = 1 作業単位・ゲート: ビルド緑→checkEmbeddedDist→check-browser→実機）
+
+- **P9-a テーマ統一パス**（#1 #2 #3肌 #4肌 #7 #8肌 #9 + `.sr-only` 小追加）: プレゼン
+  `styles.css` が konpetolin `tokens.css` を読む形へ（`<link>` 素読み・バンドル禁止は embed
+  正規化で対応済）。DOM 不変。プレゼン実機（ライト/ダーク切替含む）でゲート
+- **P9-b 入力欄部品の移管**（#10）: `.field-input` を konpetolin `components.css` へ移管 →
+  KM が自前定義を消して konpetolin 定義を読む（KM 実機）→ プレゼン入力欄に肌寄せ（プレゼン実機）。
+  3 repo を跨ぐので単独バッチ
+- **P9-c ローダ統一**（#14）: `index.html` 起動行を `.booting/.boot-error` に + no-wasmgc 検査追加。小
+- 順番: a → b → c（a が P10 ダークテーマの土台）
 
 ### 選び方
 
-- 番号を複数指定（例「1,2,3,7 から」「5 はやらない」）。**②の行は DOM 不変=検査台無傷**なので
-  実機ゲートは見た目確認のみ。③の行は「契約改訂の承認」が別途必要な重作業
-- 完了条件（P9-0）: この表 → ユーザーが番号を選ぶ → 選われた行だけ P9-n として着手
+- ~~番号を複数指定~~ → 2026-12-29 選択済（上の「選別結果」）。**P9-0 完了**
