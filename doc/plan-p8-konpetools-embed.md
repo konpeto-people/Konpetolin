@@ -80,6 +80,20 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 - **完了条件**: 実機 OK。`Kmp/` に wasm-dom 座標が残らない（lockfile 含む）。
   konpetools AGENTS/DESIGN に D-26 改訂（供給元 konpetolin）を記録
 
+**P8-③ 実施記録（2026-12-29・実機確認待ち 🔵）**
+
+- konpetools `feature/presentation-wasm`・コミット `e80037a`（切替配線・成果物・docs）。
+  import 読替（15 文件 `app.konpetolin.*` 化）は前コミット `a6986aa` に既INCLUDED。
+  catalog `konpetolin = "0.2.4"`・settings に embed-gradle includeBuild・
+  `konpetolinEmbed` 配線（excludes `*.map`）・`check-web-artifact.sh` は `checkEmbeddedDist` へ委譲
+- 成果物漂移は想定どおり: wasm ハッシュ `aedaf30b…`→`98489029…`・**-1411B**
+  （座標文字列 `app.konpetolin.*` が旧 `app.konpeto.konpetomoide.webapp.*` より短い＝実体同一の傍証）
+- ゲート実測（konpetools lt-serve debug・8791・headless Chrome）: macosArm64Test 緑・
+  `checkEmbeddedDist` OK（4 文件）・`check-api` **180/0**・`check-browser` **51/0**。
+  初回の「参加 QR」FAIL 1 件は再実行緑 + curl 200 + CDP で `naturalWidth=150` 実測 →
+  **非再現（一時的）・本切替起因でなし**と切り分け記録（konpetools plan「実測」節）
+- 残: ユーザー実機 10 項目（F-KJS §5-5）→ ここで P8-③ ✅
+
 ### P8-④ 終結（P6.7 と合同可）
 
 - wasm-dom リポジトリ退役（README 退役宣言 → archive。README の「読む側」表から konpetools を外す）
