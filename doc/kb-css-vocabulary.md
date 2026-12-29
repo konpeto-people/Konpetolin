@@ -56,3 +56,7 @@ KP の `tool-bar` / `palette-row` / `palette-chip` / `color-swatch` / `history-r
   埋もれる**（「プロジェクト読み込み」ボタンがタン枠に変わらなかった原因）。KP styles.css の
   `.button-*` / `.wide` 皮膚ブロックは削除し、**配置フック（`.history-row .button-ghost` 等の
   組み合わせセレクタと `.layer-chip` のサイズ上書き）だけ**残した。P4 の部品置換では同じ型を踏まないこと。
+- **教訓2: 明地化は「元から無かった余白」を可視化する**。編集面板 `.tool-bar` は縦向き base が
+  ブロック積み（行間 0）で、暗地の inset ピル背景が行を分けて見せていたため気づかれなかった。
+  白-card 化で「マージンが 0」という実機報告に。→ base で `.layers-panel` とおなじ flex column +
+  gap 10px を宣言（横長 media と同じ結論）。**行間を持たせる意図の無い要素は base で列化を宣言する**こと。
