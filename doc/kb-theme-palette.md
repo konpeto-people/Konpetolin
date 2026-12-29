@@ -44,6 +44,9 @@
 - **色相は画像の 6 色から増やさない**。状態色（press/dim）は元色の明度・alpha 派生のみ。
 - primary ボタンは **黄緑地 + ink 文字**（白文字は黄緑上でコントラスト不足。マスコットの塗りに通じるアートディレクション）。
 - 部品の絵付けルール: ink 2px 輪郭 + 角丸大きめ（cartoon 世界観）。
+- **2026-12-29 変更（P3・ユーザー要求）**: ボタン（primary / ghost）の枠線だけ ink → **タン**
+  （`--kl-border-button: var(--kl-muted)`）。他部品（sheet / dialog / toggle / layer-row）の
+  輪郭は ink のまま。文字色は可读性のため ink 維持。
 - `color-scheme: light`。**両アプリは暗色からの全面反転**になる（KM `styles.css` は完コピ凍結の
   教訓あり → P3 で新層追加＋段階置換。KP は紙→空の反転）。
 
