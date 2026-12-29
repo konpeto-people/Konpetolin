@@ -33,3 +33,4 @@ rootProject.name = "konpetolin"
 
 include(":konpetolin-shell")
 include(":konpetolin-ui")
+include(":konpetolin-serve")

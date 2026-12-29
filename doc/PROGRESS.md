@@ -11,7 +11,7 @@
 | P2 | PWA の殻抽出（SW・版本焼き Gradle・index 殻）を KP へ移行 | ✅（2026-12-29 実機確認 OK） | doc/plan-p2-pwa-shell.md | KP ブランチ `feat/konpetolin-pwa-shell`。詳細: doc/kb-pwa-shell.md |
 | P3 | CSS 統一基盤（token・reset・部品 style・統一パレット） | ✅（2026-12-29 実機確認 OK・レビュー反映込み） | doc/plan-p3-css-unify.md | 語彙辞書: doc/kb-css-vocabulary.md（§4 に実機レビュー反映と cascade 教訓） |
 | P4 | Kotlin 層（shell 起動足場・UI 部品）※ルータは実機検証可能な P6 へ移動 | ✅（2026-12-29 実機確認 OK・レビュー 3 件反映込み） | doc/plan-p4-kotlin-layers.md | 反映: 編集面板行間・全文字茶・button-danger（教訓は kb-css-vocabulary §4 / kb-theme-palette 変更3・4） |
-| P5 | dev/prod サーバ統一 konpetolin-serve | ⬜ | doc/plan-p5-serve-unify.md（着手前に作成） | |
+| P5 | dev/prod サーバ統一 konpetolin-serve | 🚧 | doc/plan-p5-serve-unify.md | 実装・KP 配線・スモーク済。**tailscale 実機確認待ち**。Ktor 廃止判断は §2 |
 | P6 | KM 移行＋土台 wasm-dom 吸収（package を app.konpetolin.* へ） | ⬜ | doc/plan-p6-km-migrate-absorb.md（着手前に作成） | |
 | P7 | 宿題（CI 配給・semver・kotlin 版本突合自動化） | ⬜ | 着手前に作成 | wasm-dom の GitHub Packages 撤退経緯を先に再確認 |
 

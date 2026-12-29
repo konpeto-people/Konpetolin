@@ -12,6 +12,8 @@
 ./gradlew clean                # **clean と build は分けて打つ**（1 行で繋ぐと spotless が落ちる）
 ./gradlew audit                # OSV 監査（osv-scanner 必須・check には絡げない）
 ./gradlew publishToMavenLocal  # ~/.m2 へ配る（読む側は mavenLocal() で引く）
+./gradlew -p pwa-gradle build  # convention plugin `app.konpetolin.pwa`（別ビルド）
+./gradlew -p serve-gradle build  # convention plugin `app.konpetolin.serve`（別ビルド・P5）
 ```
 
 ## 依存ロックと OSV 監査
@@ -39,6 +41,8 @@
 
 - **mavenLocal のみ**（決定 D-U4・2026-12-29）。CI 配給（GitHub Packages）は P7 の宿題。
   座標 `app.konpeto.konpetolin:konpetolin-shell`（target ごとに `-jvm` / `-wasm-js`）。
+- **`konpetolin-serve`（P5・dev/prod 配信サーバ）は JVM 1 本**（依存ゼロの JDK HttpServer）。
+  読む側は `app.konpetolin.serve` プラグイン（`serve-gradle/`）経由で `serveDev` / `serveProd` を使う。
 - **ライブラリは `binaries.executable()` を呼ばない**（呼ぶのは読む側 1 個だけ・wasm-dom の約束）。
 
 ## コードの約束（既存リポジトリの教訓を継承）
