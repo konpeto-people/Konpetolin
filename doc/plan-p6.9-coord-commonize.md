@@ -90,6 +90,18 @@ fun alphaBounds(width, height, alphaAt: (x, y) -> Boolean): IntRect?  // 不透�
 - 既知の微差（実装上・許容と判断）: `snippetContains` の境界が閉区間に（旧 right/top 排他・連続
   実数で実質ゼロ）、`printCanvasSize` の丸め前の FP 項順序（1ulp 級・PrintTest 実測緑で確認）。
 
+## 5.2 実機指摘と実ピクセル判定（2026-12-29・0.2.4）
+
+初実機で「**bbox 矩形判定が穴を拾う**」2 件（ユーザー指摘）: KM=透過写真の穴をタップして反応 /
+KP=lasso の曲線外が bbox 内というだけで選択操作に通る。delegate の回帰ではなく（parale 一致は
+jvmTest で確認済）、**矩形判定そのものが持つ穴**が原因。対策として土台に
+`gesture.rotatedPointToLocal`（逆相似の局所座標・境界判定は持たない）を追加し、両アプリが
+「矩形命中の**追加の除外**」として実ピクセルを見る形にした（入る点は増やさない）:
+- KM `8e2b8dd`: 計測時に α マスクを保持 → `contentMaskContains`（shared 純・テスト 3 件）。
+  半透明のにじみ=絵の一部（α>0・E-1）は不変。未計測写真は箱そのまま（フォールバック不変）
+- KP `4b04fd2`: `Snippet.shaped`（membership に穴=lasso）だけ実像素判定。**矩形選択は外接矩形
+  判定のまま**（「透過内包も掴める」要求の据え置き）
+
 ## 6. リスク
 
 - 丸め・下限の**既存挙動を丸め非注入で守れるか**（§2 D-P6.9c の検証を④の最初にやる。壊れるなら
