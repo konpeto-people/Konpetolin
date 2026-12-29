@@ -111,3 +111,30 @@
 ### 選び方
 
 - ~~番号を複数指定~~ → 2026-12-29 選択済（上の「選別結果」）。**P9-0 完了**
+
+## 6. 後回しプラン: クラス名置換など「契約改訂ルート」の統一候補（③④・2026-12-29 ユーザー決定で計画作成のみ・着手しない）
+
+解禁する場合の大原則（1 候補 = 1 バッチ。ゲートは §2-P9-1 と同じ）:
+
+1. **契約が先**: `konpetools/doc/web-dom-contract.md` の更新 → `check-browser.ts`（と必要なら
+   `check-dom-diff.ts` の構造シグネチャ）のセレクタ・検査更新 → **ユーザーが契約改訂を承認** →
+   実装。実装から先に触る変更は無効
+2. 載せ替え後の新 markup に対する検査が無い状態での実装禁止（§4 の「検査台に無いセレクタは
+   契約表へ追記してから」の continuation）
+3. 実機はプレゼン 10 項目（F-KJS §5-5）+ 載せ替えた画面の操作回帰
+
+| C-n | 候補（§5 の行） | 載せ替え後 DOM | 契約・検査の動き | リスク評価 |
+|---|---|---|---|---|
+| C-1 | #3 標準ボタン `.btn` 追放 | `.button-primary/.button-ghost/.wide/.button-danger`（components.css） | 契約 §4/§4.1 の `.btn` 語彙を書き換え。検査 :114-115,141,163-171,238 のセレクタ変更。`btn mini` の「mini」相当（`.layer-chip` か新 token）を先に決める | 中。波及が Host/Urls の全ボタン。`kbd` 内包と disabled 肌の移行確認 |
+| C-2 | #4 大ボタン | `.button-primary.wide` 等 | 契約 §2/§3 は**ラベル文言 frozen**（クラスだけ変更なら検査の textContent アサートは無傷。セレクタのみ :314,325,341-350） | 小〜中。C-1 とセットだと 1 バッチで軽い |
+| C-3 | #5 セグメントトグル → `SegmentedToggle.kt` | `.toggle-row/.toggle/.toggle-thumb`（動くピル・`is-selected`） | 契約 §2 書き換え（`div.mode>button.on` → トグル語彙）。`role=group`/`aria-pressed` の載せ先を konpetolin 側に決める（部品側の改造含む）。ピルの動作検査を追加 | 中。konpetolin 部品側の修正が先。プレゼンの「質問/コメント」切替は SSE ラベル連動なので `sync()` 経路の確認 |
+| C-4 | #6 モーダル native → `Dialog.kt` | div オーバーレイ（`.dialog-overlay/.dialog-card`） | 契約 §4.1 の `:modal`/Esc/backdrop 検査が**設計ごと**書き換え。`:modal` で無くなるため `aria-hidden`/`inert` 管理を自前で検査化 | **高・非推奨**。native dialog のアクセシビリティと Esc 体系を自分で再実装する価値があるか怪しい。残すなら「native 維持・肌だけ」で十分（P9-a で達成済み） |
+| C-5 | #8 一覧行 → `.layer-row/.layer-name/.layer-chip` | components.css の行語彙 | `data-sel="true"`・`role=listbox/option`・↑↓+Enter ピッカーの搬入元が決まっていない（konpetolin にピッカー無し）。check-dom-diff の構造シグネチャ全面更新 | 大。ピッカーロジックが konpetolin に無い＝新部品開発が内包。C-1 より下位 |
+| C-6 | #9 バッジ/件数/灯の統一 | konpetolin に `.kl-badge/.kl-dot` 等を**新設**してから | 新部品=新契約（§追記+検査追加） | 小。ただし形状がプレゼン固有（kind 色・blink）で統一便益は薄い |
+| C-7 | #11 空状態・フッター 1 行 | konpetolin に `.kl-empty/.kl-statusline` 新設 | 同上（§2/§4 の status 行 frozen の中身だけ差し替え） | 小。便益も小 |
+| C-8 | #12 QR・#13 弾幕/字幕/共有 | （konpetolin に対応概念なし） | 契約 §1 の核。検査は実動作系 | **不推奨**。統一便益ゼロ・リスク最大 |
+| C-9 | #15 ルーティング → `HashRouter` | hash ルート | サーバ URL 契約（`/h/<token>`・QR・通知 URL）が壊れる。check-api のルーティング検査含む | **不採用で確定推奨**。移行メリットなし |
+
+着手順の目安（もし解禁するなら）: **C-2 → C-1**（ボタン一掃を 1 バッチ）→ C-3 → C-6/C-7（新部品）
+→ C-5。C-4/C-8/C-9 は「やらない」側の判断材料を表に残す。前提として P9-a/b/c と P10 が
+先に済んでいること（トークンが統一された後にやると C-n ごとの差分が色だけでなくなる）。
