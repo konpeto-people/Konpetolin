@@ -99,6 +99,17 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 - wasm-dom リポジトリ退役（README 退役宣言 → archive。README の「読む側」表から konpetools を外す）
 - konpetolin PROGRESS 更新（P8 ✅）、AGENTS 配給節に embed モード 1 行
 
+**P8-④ 実施記録（2026-12-29・✅）**
+
+- wasm-dom `main` に退役宣言 README を push（`8610574`。後継=Konpetolin・橋吸収のバイト一致
+  突合記録リンク・新規依存禁止）。Konpetolin が **private** と判明したため宣言の URL を
+  テキスト表記に修正（`f5d2bb9`・public repo から private リポジトリ名/404 を漏らさない）
+- **GitHub archive 確認済み（2026-12-29・ユーザー実施）** — Public archive・読み取り専用。
+  → P6.7（wasm-dom 吸収終結）も同時に閉じ、P6/P8 ともに ✅
+- 副次決定: **Konpetolin は private 維持**で全経路成立することを確認（配給 mavenLocal +
+  includeBuild のローカル経のみ・GitHub をビルドが見ない）。CI 配給（P7）実施時も
+  private+PAT 構成が可能
+
 ## 5. リスク
 
 - **kotlin 版本の四重約束**: konpetolin/KP/KM/wasm-dom(消える)/konpetools が全て 2.4.21。

@@ -32,7 +32,8 @@
 
 ## 版本の約束（klib 互換）
 
-- **`kotlin` 版本は wasm-dom・Konpetomoide・Konpainter と同じ値が命**（現在 2.4.21）。
+- **`kotlin` 版本は Konpetomoide・Konpainter・konpetools と同じ値が命**（現在 2.4.21。
+  wasm-dom は 2026-12-29 退役済みで網から外れた・P8-④）。
   klib のメタデータ版本が合わないと読む側のコンパイラが弾く。機械突合は無い（P7 の宿題）。
   **上げる日は全部同じ日**に。
 - 配給の更新手順: ここで `publishToMavenLocal`（`gradle.properties` の `version` を上げる）→
@@ -48,7 +49,7 @@
 - **内蔵（embed）配り方**（P8・SW なしでホスト同梱）は `app.konpetolin.embed` プラグイン（`embed-gradle/`）。
   契約は `doc/kb-embed-mode.md`（mime/配信はホスト責務・決定的ビルド・SOURCE.txt 来歴）。
   3 プラグインとも **includeBuild 配給**（publish 不要・隣リポジトリ前提の D-U4 前提同じ）。
-- **ライブラリは `binaries.executable()` を呼ばない**（呼ぶのは読む側 1 個だけ・wasm-dom の約束）。
+- **ライブラリは `binaries.executable()` を呼ばない**（呼ぶのは読む側 1 個だけ・wasm-dom 時代からの約束）。
 
 ## コードの約束（既存リポジトリの教訓を継承）
 
