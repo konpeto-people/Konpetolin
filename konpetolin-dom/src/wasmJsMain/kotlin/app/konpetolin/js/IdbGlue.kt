@@ -2,13 +2,13 @@ package app.konpetolin.js
 
 import kotlinx.browser.window
 import org.w3c.files.Blob
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
 import kotlin.js.JsAny
 
 /*
  * IndexedDB を wasm から叩く宣言（K1-3・`JsGlue.kt` の wasm↔JS 宣言の続き）。
+ *
+ * 分割（2026-12-30・code-style 400 行の合図）: 完了待ちは `IdbAwait.kt`、
+ * `window.JSON`/`window.Date` の橋は `JsGlobalsGlue.kt`。同じ `js` パッケージなので呼び出し側は無変更。
  *
  * **`kotlinx-browser` 0.5.0 は IndexedDB を 1 個も宣言していない**（klib を確認: `package_org.w3c.dom.idb`
  * が無い）。なので必要な形だけをここに書く。置き場所は `js` にまとめる（散らすと W3C 仕様単位の宣言と同じ轍を踏む）。
@@ -30,7 +30,7 @@ import kotlin.js.JsAny
  *   JS 側の関数として呼ばれる**（**2026-11-21 の実測で発火を確認**。K0-2 では「コンパイルは通るが
  *   実行時は未実測」だった所の答え合わせ）
  * - **`result` は `onsuccess` を待ってから読む**（待たずに読むと `undefined` で 0 行・実測で出た NG）。
- *   待つ口が [awaitResult] / [awaitDone] / [awaitRow] / [awaitDatabase]
+ *   待つ口が [awaitResult] / [awaitDone] / [awaitRow] / [awaitDatabase]（`IdbAwait.kt`）
  * - **同じ JS オブジェクトを別の型で読みたい**（`IDBRequest` → 行を読む口）ときは
  *   [IdbRowResult] のように**もう 1 個宣言して `unsafeCast` する**。`kotlinx-browser` 側の型
  *   （`RenderingContext` など）は `JsAny` を継いでいないので**そこから言い直すことはできない**
@@ -271,57 +271,6 @@ external interface IdbRowResult : JsAny {
     val error: JsAny?
 }
 
-/** `window.JSON`（一覧を受け取る唯一の口。上の注）。 */
-external interface JsonGlobal : JsAny {
-    /**
-     * `JSON` オブジェクト。
-     *
-     * **JS 側のグローバル名そのまま**なので小文字化できない（小文字にすると別物を見て `null` になる）
-     */
-    @Suppress("ktlint:standard:property-naming")
-    val JSON: JsonBridge?
-}
-
-/** `JSON` オブジェクト。 */
-external interface JsonBridge : JsAny {
-    /**
-     * JS の値を JSON 文字列に落とす。
-     *
-     * @param value 落とす値（配列でも何でも）
-     * @return JSON 文字列。**循環参照などでは `undefined` → `null`**
-     */
-    fun stringify(value: JsAny?): String?
-
-    /**
-     * JSON 文字列を JS の値に直す（**オブジェクトを作る唯一の口**）。
-     *
-     * @param text JSON 文字列
-     * @return 直した値。壊れた文字列は例外になる（`jsJsonParse` が `runCatching` で包む）
-     */
-    fun parse(text: String): JsAny?
-}
-
-/** `window.Date`（**JS のグローバルは `window` 経由でしか引けない**。`indexedDB` と同じ手）。 */
-external interface DateGlobal : JsAny {
-    /**
-     * `Date` コンストラクタ。
-     *
-     * **JS 側の名前そのまま**なので小文字化できない
-     */
-    @Suppress("ktlint:standard:property-naming")
-    val Date: DateBridge?
-}
-
-/** `Date` コンストラクタ（`now()` だけ）。 */
-external interface DateBridge : JsAny {
-    /**
-     * 今の時刻を epoch ms で返す。
-     *
-     * @return epoch ms。**`Double`**（wasm の `Long` は JS の number とinteropしない・実測で落ちる）
-     */
-    fun now(): Double
-}
-
 /**
  * このブラウザの `IDBFactory`。
  *
@@ -329,123 +278,6 @@ external interface DateBridge : JsAny {
  */
 fun idbFactory(): IdbFactory? =
     runCatching { window.unsafeCast<IdbGlobal>().indexedDB }.getOrNull()
-
-/**
- * リクエストの完了を待って結果を返す。
- *
- * **失敗は `null` に丸める**。IDB が開けない・書けない環境で
- * 画面に通信エラーを出さないための約束で、ここが例外を投げると失敗が画面に「保存失敗」として出ることになる
- *
- * @receiver 待つリクエスト
- * @return 結果。失敗・結果無しは `null`
- */
-suspend fun IdbRequest.awaitResult(): JsAny? =
-    suspendCoroutine { continuation ->
-        onsuccess = { continuation.resume(runCatching { result }.getOrNull()) }
-        onerror = { continuation.resume(null) }
-    }
-
-/**
- * リクエストの完了を待つ（結果を使わない書き込み・削除）。
- *
- * @receiver 待つリクエスト
- * @return 成功なら true
- */
-suspend fun IdbRequest.awaitDone(): Boolean =
-    suspendCoroutine { continuation ->
-        onsuccess = { continuation.resume(true) }
-        onerror = { continuation.resume(false) }
-    }
-
-/**
- * リクエストの完了を待って保存行（[PhotoRow]）を読む。
- *
- * @receiver 行を読む読み直しにしたリクエスト
- * @return 読めた行。行が無い・失敗は `null`
- */
-suspend fun IdbRowResult.awaitRow(): PhotoRow? =
-    suspendCoroutine { continuation ->
-        onsuccess = { continuation.resume(runCatching { result }.getOrNull()) }
-        onerror = { continuation.resume(null) }
-    }
-
-/**
- * 開くリクエストを待って DB を返す。
- *
- * @receiver 開くリクエスト
- * @return 開けた DB。失敗・他タブにブロックされた場合は `null`
- */
-suspend fun IdbOpenRequest.awaitDatabase(): JsAny? =
-    suspendCoroutine { continuation ->
-        onsuccess = { continuation.resume(runCatching { result }.getOrNull()) }
-        onerror = { continuation.resume(null) }
-        // 古い version を開いたままのタブがあると `onblocked` で止まる。「キャッシュが無い」で進める
-        onblocked = { continuation.resume(null) }
-    }
-
-/**
- * `onupgradeneeded` のイベントから開いている DB を引く。
- *
- * @param event `onupgradeneeded` に載ったイベント
- * @return DB。取れなければ `null`
- */
-fun IdbVersionEvent.database(): JsAny? =
-    runCatching {
-        target?.unsafeCast<IdbOpenRequest>()?.result
-    }.getOrNull()
-
-/**
- * `IDBDatabase` として言い直す（`JsAny` で受け取った DB を使う唯一の口）。
- *
- * @receiver `IdbOpenRequest.result`
- * @return 言い直した DB
- */
-fun JsAny.asIdbDatabase(): IdbDatabase =
-    unsafeCast<IdbDatabase>()
-
-/**
- * リクエストを**保存行を読む読み直し**に言い直す。
- *
- * @receiver 読むリクエスト
- * @return 行を見るリクエスト
- */
-fun IdbRequest.asRowResult(): IdbRowResult =
-    unsafeCast<IdbRowResult>()
-
-/**
- * JS の値（たいてい配列）を JSON 文字列 1 本で受け取る。
- *
- * wasm 側は JS 配列の要素を Kotlin の型で 1 個ずつ読めない（上の注）。**割るのは呼び出し側**
- * （この土台は JSON の意味を知らない）
- *
- * @param value 渡す JS の値
- * @return JSON 文字列。取れなければ `null`
- */
-fun jsJsonStringify(value: JsAny?): String? =
-    runCatching { window.unsafeCast<JsonGlobal>().JSON?.stringify(value) }.getOrNull()
-
-/**
- * JSON 文字列を JS の値に直す（**Kotlin 側から JS オブジェクトを作る唯一の口**）。
- *
- * `@JsFun` が無いのでリテラルは書けないが、`JSON.parse("{}")` は通る（K1-5 実測）。
- * 作ったオブジェクトには external 宣言の `var` でプロパティを足せる → [newPhotoRow]
- *
- * @param text JSON 文字列
- * @return 直した値。壊れていれば `null`
- */
-fun jsJsonParse(text: String): JsAny? =
-    runCatching { window.unsafeCast<JsonGlobal>().JSON?.parse(text) }.getOrNull()
-
-/**
- * 今の時刻（epoch ms）。
- *
- * **LRU の順はリロードを跨がないと意味が無い**ので、`TimeSource.Monotonic` ではダメで
- * JS の壁時計を見る（`kotlinx-datetime` は入れていない・依存を増やさない方針）
- *
- * @return epoch ms。`Date` が取れない環境は 0（＝一番古い扱い。掃除は「捨てる側」に倒れる）
- */
-fun epochMillis(): Double =
-    runCatching { window.unsafeCast<DateGlobal>().Date?.now() }.getOrNull() ?: 0.0
 
 /** 空オブジェクトの JSON（[newPhotoRow] の作り皿）。 */
 private const val EMPTY_OBJECT_JSON = "{}"

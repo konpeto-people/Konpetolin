@@ -144,12 +144,16 @@ fun main(args: Array<String>) {
     }
 
     val port =
-        try {
-            findAvailablePort(options.port, options.attempts)
-        } catch (e: IllegalStateException) {
-            System.err.println(e.message)
-            exitProcess(1)
-        }
+        runCatching { findAvailablePort(options.port, options.attempts) }
+            .fold(
+                onSuccess = { it },
+                onFailure = { e ->
+                    // 「空き無し」の IllegalStateException だけ終了に倒す。想定外は従来どおり落とす
+                    if (e !is IllegalStateException) throw e
+                    System.err.println(e.message)
+                    exitProcess(1)
+                },
+            )
 
     val dev = options.mode == ServeMode.DEV
     val modeName = if (dev) "dev" else "prod"
@@ -177,16 +181,21 @@ internal fun findAvailablePort(preferred: Int, maxAttempts: Int): Int {
 
     var port = preferred
     repeat(maxAttempts) { attempt ->
-        try {
-            ServerSocket(port).use { /* バインドできれば OK */ }
-            if (attempt > 0) {
-                println("空きポートを発見: $port（$attempt 回目の再試行）")
-            }
-            return port
-        } catch (e: BindException) {
-            System.err.println("ポート $port が使用中です: ${port + 1} を試します…（${attempt + 1}/$maxAttempts）")
-            port++
-        }
+        runCatching { ServerSocket(port).use { /* バインドできれば OK */ } }
+            .fold(
+                onSuccess = {
+                    if (attempt > 0) {
+                        println("空きポートを発見: $port（$attempt 回目の再試行）")
+                    }
+                    return port
+                },
+                onFailure = { e ->
+                    // 「使用中」だけが再試行の対象。想定外（権限など）は従来どおり落とす
+                    if (e !is BindException) throw e
+                    System.err.println("ポート $port が使用中です: ${port + 1} を試します…（${attempt + 1}/$maxAttempts）")
+                    port++
+                },
+            )
     }
     throw IllegalStateException("空きポートが見つかりません: $preferred..${preferred + maxAttempts - 1}")
 }
