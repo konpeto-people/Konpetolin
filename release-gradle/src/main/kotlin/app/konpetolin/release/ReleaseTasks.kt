@@ -27,10 +27,7 @@ internal fun Project.registerReleaseTasks(extension: KonpetolinReleaseExtension)
         doLast {
             val repo = repoOf(this@registerReleaseTasks)
             val source = sourceOf(this@registerReleaseTasks, extension, repo)
-            val current = source.read(repo).fold(
-                onSuccess = { it },
-                onFailure = { throw GradleException("releaseGate: 版本源が読めません: ${it.message}") },
-            )
+            val current = source.read(repo).orThrow("releaseGate: 版本源が読めません")
             val resolved = prop("resolved").orNull?.takeIf { it.isNotBlank() }
             val outputs = mutableMapOf<String, String>()
             when (val outcome = resolveGate(resolved, current)) {
@@ -70,14 +67,9 @@ internal fun Project.registerReleaseTasks(extension: KonpetolinReleaseExtension)
                 ?: throw GradleException(
                     "releaseBump: -PkonpetolinRelease.setVersion に厳密 semver が必要です（指定: '$setRaw'）",
                 )
-            val current = source.read(repo).fold(
-                onSuccess = { it },
-                onFailure = { throw GradleException("releaseBump: 版本源が読めません: ${it.message}") },
-            )
-            source.write(repo, set).fold(
-                onSuccess = { println("releaseBump: $current → $set") },
-                onFailure = { throw GradleException("releaseBump: 書き換え失敗: ${it.message}") },
-            )
+            val current = source.read(repo).orThrow("releaseBump: 版本源が読めません")
+            source.write(repo, set).orThrow("releaseBump: 書き換え失敗")
+            println("releaseBump: $current → $set")
         }
     }
 
@@ -183,6 +175,19 @@ internal fun Project.registerReleaseTasks(extension: KonpetolinReleaseExtension)
 private fun Project.prop(name: String): Provider<String> =
     providers.gradleProperty("konpetolinRelease.$name")
 
+/**
+ * 成功なら値、失敗ならタスク失敗（`GradleException`）へ変換する（失敗理由の形を 1 本のゲートに揃える）。
+ *
+ * @receiver 読み取り・解析・書き込みの `Result`
+ * @param prefix 何に失敗したかを示す接頭辞（例: `releaseGate: 版本源が読めません`）。
+ *   失敗理由はこの接頭辞に cause のメッセージを続けた形でタスクを落とす
+ */
+private fun <T> Result<T>.orThrow(prefix: String): T =
+    fold(
+        onSuccess = { it },
+        onFailure = { throw GradleException("$prefix: ${it.message}") },
+    )
+
 /** 対象リポ。tool mode（mini host）は `-Prepo=` 必須 — host 自身を対象にしないための標識検査 */
 private fun repoOf(project: Project): File {
     project.prop("repo").orNull?.let { return File(it) }
@@ -209,10 +214,7 @@ private fun sourceOf(
     require(spec != null) {
         "version source spec 未設定（-PkonpetolinRelease.source / konpetolinRelease { versionSource } / konpetolin-release.yml）"
     }
-    return parseVersionSourceSpec(spec).fold(
-        onSuccess = { it },
-        onFailure = { throw GradleException("version source spec が解釈できません: ${it.message}") },
-    )
+    return parseVersionSourceSpec(spec).orThrow("version source spec が解釈できません")
 }
 
 /** 対象リポの `konpetolin-release.yml`（無くても可 — spec/出力は別経路で与えられる） */
@@ -229,15 +231,9 @@ private fun renderOf(
     val configFile = File(repo, configName)
     val config = configFile.takeIf { it.isFile }
         ?.let { parseReleaseConfig(it.readText()) }
-        ?.fold(
-            onSuccess = { it },
-            onFailure = { throw GradleException("$configName が読めません: ${it.message}") },
-        )
+        ?.orThrow("$configName が読めません")
         ?: throw GradleException("release.yml の生成には $configName（正）が必要です: ${configFile.path}")
-    return renderCallerReleaseYml(config).fold(
-        onSuccess = { it },
-        onFailure = { throw GradleException("release.yml の生成に失敗: ${it.message}") },
-    )
+    return renderCallerReleaseYml(config).orThrow("release.yml の生成に失敗")
 }
 
 /** CI の `$RUNNER_TEMP` env ファイルへ outputs を追記（reusable workflow 側で `cat >> $GITHUB_OUTPUT`） */

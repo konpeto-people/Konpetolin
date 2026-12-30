@@ -21,7 +21,8 @@ public data class PbxprojSource(
 
     override fun read(root: File): Result<String> =
         runCatching {
-            val hits = entryRegex.findAll(requireText(root)).toList()
+            val text = requireSourceFile(root, relativePath, "pbxproj").readText()
+            val hits = entryRegex.findAll(text).toList()
             check(hits.isNotEmpty()) { "$relativePath に `MARKETING_VERSION` がありません" }
             val values = hits.map { it.groupValues[2].trim() }.distinct()
             // 複数 buildConfiguration（Debug/Release 等）で値が割れている = 単一正が壊れている。
@@ -43,7 +44,8 @@ public data class PbxprojSource(
             if (currentValue == version.toString()) {
                 return@mapCatching
             }
-            val text = requireText(root)
+            val file = requireSourceFile(root, relativePath, "pbxproj")
+            val text = file.readText()
             val hits = entryRegex.findAll(text).toList()
             val updated =
                 hits.foldRight(text) { hit, acc ->
@@ -51,15 +53,6 @@ public data class PbxprojSource(
                     acc.replaceRange(hit.range, "$indent" + "MARKETING_VERSION = $version;")
                 }
             // 差分は MARKETING_VERSION 行数とちょうど一致するはず（版以外動かさない契約）
-            check(diffLineCount(text, updated) == hits.size && lineCount(text) == lineCount(updated)) {
-                "書き換えが MARKETING_VERSION の ${hits.size} 行に収まりません（実装事故）。保存しません"
-            }
-            File(relativeFile(root, relativePath).path).writeText(updated)
+            saveVerifiedRewrite(file, text, updated, expectedDiffLines = hits.size)
         }
-
-    private fun requireText(root: File): String {
-        val file = relativeFile(root, relativePath)
-        check(file.isFile) { "pbxproj が見つかりません: ${file.path}" }
-        return file.readText()
-    }
 }

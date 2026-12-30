@@ -18,7 +18,8 @@ public data class GradlePropertySource(
 
     override fun read(root: File): Result<String> =
         runCatching {
-            val hits = lineRegex.findAll(requireText(root)).toList()
+            val text = requireSourceFile(root, fileName, fileName).readText()
+            val hits = lineRegex.findAll(text).toList()
             check(hits.size == 1) {
                 when (hits.size) {
                     0 -> "$fileName にキー `$key` がありません"
@@ -38,22 +39,14 @@ public data class GradlePropertySource(
             if (currentValue == version.toString()) {
                 return@mapCatching
             }
-            val text = requireText(root)
+            val file = requireSourceFile(root, fileName, fileName)
+            val text = file.readText()
             val hit = lineRegex.findAll(text).single()
             val replacement = "$key=$version"
             val updated = text.replaceRange(hit.range, replacement)
             // 1 行だけ変わるはず。行数変化・複数行変化は実装事故なので書かずに落ちる
-            check(diffLineCount(text, updated) == 1 && lineCount(text) == lineCount(updated)) {
-                "書き換えが 1 行に収まりません（実装事故）。保存しません"
-            }
-            File(root, fileName).writeText(updated)
+            saveVerifiedRewrite(file, text, updated, expectedDiffLines = 1)
         }
-
-    private fun requireText(root: File): String {
-        val file = relativeFile(root, fileName)
-        check(file.isFile) { "$fileName が見つかりません: ${file.path}" }
-        return file.readText()
-    }
 }
 
 /** 行数（改行コードの差異に耐えるため readLines 基準） */

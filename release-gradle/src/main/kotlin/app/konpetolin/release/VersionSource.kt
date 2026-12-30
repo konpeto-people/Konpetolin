@@ -76,3 +76,44 @@ internal fun relativeFile(
     check(file.canonicalFile.path.startsWith(rootPath)) { "版本源がルート外を指しています: $relativePath" }
     return file
 }
+
+/**
+ * 相対パスの版本源ファイルを解決し存在まで検証する（`VersionSource` 実装クラス共通の読み取り入口）。
+ *
+ * @param root リポジトリのルートディレクトリ
+ * @param relativePath ルートからの相対パス（[relativeFile] でルート外検査付き）
+ * @param label エラー文言に使う文件の呼び名（キー名や `pbxproj` など、読み手に何が無いかわかる語）
+ * @return 存在する文件。不在は例外（呼び出し側の `runCatching` が `failure` に変換する）
+ */
+internal fun requireSourceFile(
+    root: File,
+    relativePath: String,
+    label: String,
+): File {
+    val file = relativeFile(root, relativePath)
+    check(file.isFile) { "$label が見つかりません: ${file.path}" }
+    return file
+}
+
+/**
+ * 書き換えが意図した行数だけ動いたことを検証してから保存する（[VersionSource.write] の実装契約の関門）。
+ *
+ * 差分行数 == [expectedDiffLines] かつ総行数不変でなければ**保存せずに落ちる**（実装事故を
+ * リポジトリに書かない）。検証を 1 本に集約し、実装クラスごとの検証の甘さの漂移を防ぐ。
+ *
+ * @param sourceFile 保存先（[requireSourceFile] で解決済みの文件）
+ * @param before 書き換え前の全文
+ * @param after 書き換え後の全文
+ * @param expectedDiffLines 動くべき行数（`gradle.properties` は 1・`MARKETING_VERSION` は該当行数）
+ */
+internal fun saveVerifiedRewrite(
+    sourceFile: File,
+    before: String,
+    after: String,
+    expectedDiffLines: Int,
+) {
+    check(diffLineCount(before, after) == expectedDiffLines && lineCount(before) == lineCount(after)) {
+        "書き換えが ${sourceFile.name} の $expectedDiffLines 行に収まりません（実装事故）。保存しません"
+    }
+    sourceFile.writeText(after)
+}
