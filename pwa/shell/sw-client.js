@@ -97,7 +97,10 @@
       reloadBtn.textContent = "リロード";
       reloadBtn.setAttribute(
         "style",
-        "padding:8px 16px;border:0;border-radius:8px;background:var(--kl-accent,#4f8cff);color:var(--kl-text,#fff);font:14px system-ui",
+        // 黄緑地の上の文字は `--kl-on-accent`（P10 正書・両テーマ茶）。経緯: 旧版は `--kl-text` 参照で、
+        // ①バーは定義上**更新前の旧ページ**に出るため旧トークン（旧ライト text=黒）で黒文字に見えた
+        // ②ダークでは星黄文字が黄緑地になって约定違反。fallback は茶リテラル（旧ページでも読める）
+        "padding:8px 16px;border:0;border-radius:8px;background:var(--kl-accent,#4f8cff);color:var(--kl-on-accent,#a55f33);font:14px system-ui",
       );
       var laterBtn = document.createElement("button");
       laterBtn.type = "button";

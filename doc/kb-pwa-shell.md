@@ -86,3 +86,15 @@ index.html は `<script src="./sw-client.js" defer></script>` 1 行だけ。inli
 - **結果**: Ktor 版 serveProd・新版本 `4980363f3897` で home screen PWA 実機確認 OK。
   ログ系列 `/sw.js → / → precache 19 本 → /（リロード）→ /sw.js（変化なし）` を目視。
   JDK 自作サーバは正式に退役（plan-p5 §6）。
+
+## 7. 更新バーは「旧ページの CSS 文脈」で描かれる（P10 派生 FB・2026-12-30）
+
+- **事実**: 更新バーは定義上**更新前の（古い）ページ**に出現する。バーの inline style の
+  `var(--kl-*)` は**そのページの古い tokens.css** で解決される。
+- **実測**: 旧版 sw-client の「リロード」ボタンは `color:var(--kl-text)` 参照で、
+  ①旧ページのライト text は `#000`（P3 系譜）→ 黄緑地に**黒文字**（ユーザー実機 FB「茶じゃない」）
+  ②新トークンのダークでは星黄 `#f8f088` が黄緑地になり P10 約定違反。
+- **対策**: 部品地が `--kl-accent` の文字は `--kl-on-accent` を使う（P10 正書）。しかも
+  **fallback は茶リテラル `#a55f33`** にする — `--kl-on-accent` を知らない旧ページでは
+  fallback が発火するため、`#fff` 等の汎用 fallback を置くと旧ページでかえって読めない。
+  （出典: sw-client.js・2026-12-30 修正。両テーマ CDP 実測 地#d0e898/文字#a55f33）
