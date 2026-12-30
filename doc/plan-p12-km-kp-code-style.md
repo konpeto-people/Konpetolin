@@ -63,3 +63,7 @@
   JS Interop 286 キーと画面文字列集合は完全一致）。ゲート: core/contract macosArm64Test 緑・shell/web
   compile 緑。**ユーザー実機推荐**: lt-serve を再起動（GUI ターミナル）して司会/参加画面の目視か
   check-browser（古い lt-serve は起動時読みの旧バンドルを配り続ける点に注意）
+- **第 1 バッチ ✅（2026-12-30 ユーザー確認 OK）**: KM AVIF 書き出し実機+プレゼン新バンドル目視通過。
+  残 backlog（第 2 バッチ候補）は上の表のとおり: ItemNode/SettingsScreen 375 行台・AutosavePolicy 拡張化
+  （テスト同時）・probe 重複整理・ポインタキャプチャ 8 箇所集約（実機 1 回要）・macOS デスクトップ機能一式・
+  KP PaintGestures 状態集約（D-AS4 見直し=設計変更・実機必須）
