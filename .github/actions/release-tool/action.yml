@@ -58,7 +58,9 @@ runs:
         DRY_RUN: ${{ inputs.dry-run }}
         BUILDINFO_DIR: ${{ inputs.buildinfo-dir }}
         BUILDINFO_PACKAGE: ${{ inputs.buildinfo-package }}
-        ROOT: ${{ github.action_path }}/../..
+        # action 展開先は <repo>/.github/actions/release-tool（3 世代上がリポジトリルート）。
+        # _actions 配下にまるごと clone されるため gradlew / release-gradle / host すべて揃う
+        ROOT: ${{ github.action_path }}/../../..
       run: |
         set -euo pipefail
         case "$MODE" in
