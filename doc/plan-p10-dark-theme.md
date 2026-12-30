@@ -76,6 +76,11 @@
   （commonMain・jvmTest 緑）。ライトも明示 `data-theme="light"` を置く — Safari の適応型ダーク
   （ブラウザ強制濃色・ユーザー実測で「ダークっぽく見えた」正体）へ「自分はライトを塗る」と宣言する意味。
   プレゼン `Theme.kt` の `data-theme` は既存配線そのまま
-- **P10-④ 着手**（順序はユーザー決定 2026-12-30「UI 確認はやりやすい Konpainter で進め、
-  OK が出たらプレゼンの UI チェックへ」）: KP に `watchSystemTheme()` 配線 → KP 0.2.5 追随 →
-  9080 実機。次 KM。KM 配線時に印刷の約束（print はライトトークンのまま）を順守
+- **P10-④ 進行中**（順序はユーザー決定 2026-12-30「UI 確認はやりやすい Konpainter で進め、
+  OK が出たらプレゼンの UI チェックへ」）: **KP 実機 OK ✅ 2026-12-30**（フィードバック 2 件を
+  解消後に承認: ①KP 残留トグル css の選択タブ文字 → `--kl-on-accent` ②市松を共通 `.checker` へ）。
+  プレゼン: 参加者画面（Pad/Mic）の `watchSystemTheme()` 配線を埋める（plan-theme の「参加者=
+  端末追随」が SelfTest からのみ呼ばれていて実画面は未配線だった）→ check-browser 51/0・
+  5 画面 CDP ダーク目視。KM: 0.2.5 追随 + `main()` 配線 + `@media print` で `data-theme=dark` を
+  打ち消し（紙=白の約定）+ 黄緑地の上の黄文字 2 箇所（`.button-primary`/`.fab`）を on-accent 化。
+  残=プレゼン+KM のユーザー実機
