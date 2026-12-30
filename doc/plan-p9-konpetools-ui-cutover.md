@@ -144,6 +144,22 @@ light と同じ茶 `--kl-text` に変更。sel/onair は黄緑の alpha 派生�
 
 - ~~番号を複数指定~~ → 2026-12-29 選択済（上の「選別結果」）。**P9-0 完了**
 
+### P9-b 実施記録（2026-12-30・自動ゲート緑・KM+プレゼン実機待ち）
+
+- 正書を KM `.field-input`（`styles.css:334`）から **`konpetolin/css/fields.css` 新設**へ移管。
+  **components.css には畳まない**——KM は `.sheet`/`.button-danger`/`.button-primary` 等が既存画面に
+  多数あり、components.css 全体を後から読むと肌が変わる（実測調査で確認）。薄い 1 ファイルで
+  「入力欄だけ」を配る。読む順は tokens → fields（KM index に link 追加・コピーは syncDist/syncDevDist）
+- KM: 自前 `.field-input` 定義を削除（`.color-rgb` 等の個別調整は残す）。CDP 実測で
+  **light=空/タン枠/茶文字/角丸 10・dark=灰/タン/星黄**（移管前と字节一致）
+- プレゼン（DOM 不変・クラスはそのまま）: 枠をタン 1px・大入力欄の角丸 10 へ。教訓を 1 つ得た——
+  `.field-input` の「空色の地」は**白カードの上**の约定で、空ページ上にそのまま置くと同色になる。
+  そこでプレゼンは「**地は器と 1 段違う面**」で選択（ページ上の pad/note/host-add=`--surface`、
+  パネル内の url-text=`--bg` の空色＝KM のカード上実例と同じ関係）。約定として kb-css-vocabulary に登记
+- ゲート: konpetolin `build` 緑（CSS のみ・**publish/lock 不要**）。プレゼン sync/check/
+  **check-browser 51/0**。KM `syncDist` 緑（8080 配信中）。KM の Kotlin は無変更
+  → **KM の作業ツリーはリファクタ解禁状態**（この記録以降、私は KM を触らない）
+
 ## 6. 後回しプラン: クラス名置換など「契約改訂ルート」の統一候補（③④・2026-12-29 ユーザー決定で計画作成のみ・着手しない）
 
 解禁する場合の大原則（1 候補 = 1 バッチ。ゲートは §2-P9-1 と同じ）:
