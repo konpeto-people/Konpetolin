@@ -1,12 +1,19 @@
 # P13 リリース reusable workflow — 採番→ゲート→bump→ドラフトの**配線の正 1 本**。
 #
 # 呼び出し側は各リポの `release.yml`（konpetolin `releaseYmlRender` の生成物・thin caller）。
-# **呼び出し側は `@release-vN` タグピンが必須**（親 plan §9-6: `@main` 引用禁止 —
+# **呼び出し側は konpetolin の Release タグ（`v<x.y.z>`）ピンが必須**（親 plan §9-6: `@main` 引用禁止 —
 # public リポジトリの定義ファイルを誰でも PR できるため、タグを動かすまで callers は無傷）。
 #
 # 権限は呼び出し側 job の `permissions` から継承（contents: write / pull-requests: read）。
-# バージョンの読み書き・ゲート判定のロジックはここにも書かない — release tool タスク（composite
-# action 配布・PAT 不要）が正。このファイルが持つのは GitHub API / git の配線だけ。
+# バージョンの読み書き・ゲート判定のロジックはここにも書かない — release tool タスク
+# （konpetolin の mini host・`-PkonpetolinRelease.repo=` で対象リポを指定）が正。
+# このファイルが持つのは GitHub API / git / tool 呼び出しの配線だけ。
+#
+# tool の取り込みは「inputs.tool-ref で konpetolin を checkout して host を叩く」形
+# （2026-12-30 改訂: composite action 経由はやめた — step の `uses:` は式（inputs 等）を
+# 受け取らない公式仕様で、action ref を呼び出し側入力に同期できない。checkout の `with.ref`
+# なら inputs が使える・実測 actionlint でも確認。複合 action 配線だと tool の版本が
+# ワイヤーの版本と勝手にズレる問題も同時に解消される）。
 #
 # 手順の歴史（bash ゲート時代）: KM/KP/KT の release.yml コピー → 漂移 → 本ファイルへ集約。
 name: Release (konpetolin shared)
@@ -33,6 +40,11 @@ on:
         required: false
         type: string
         default: ""
+      tool-ref:
+        description: "konpetolin ツリーの checkout ref（親 plan §9-6: 呼び出し側の reusable ピンと同じ Release タグ v<x.y.z> を渡す・旧 callers 互換の既定は legacy タグ）"
+        required: false
+        type: string
+        default: "release-v1"
 
 jobs:
   bump-and-draft:
@@ -44,6 +56,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          fetch-depth: 1
+
+      # tool ツリーを呼び出し側のピンと同じ ref で別 path に置く（同一組織 private も read 可・PAT 不要）
+      - name: Checkout konpetolin tool
+        uses: actions/checkout@v7
+        with:
+          repository: konpeto-people/Konpetolin
+          ref: ${{ inputs.tool-ref }}
+          path: konpetolin-tool
           fetch-depth: 1
 
       # 1. 次のバージョンを解決するだけ（Release への書き込みなし・従来と同じ）
@@ -61,12 +82,19 @@ jobs:
           java-version: "21"
 
       - name: Release gate (konpetolin tool)
-        uses: konpeto-people/Konpetolin/.github/actions/release-tool@release-v1
-        with:
-          mode: gate
-          version-source: ${{ inputs.version-source }}
-          resolved: ${{ steps.resolve.outputs.resolved_version }}
-          outputs-file: ${{ runner.temp }}/kprl-gate.env
+        env:
+          SOURCE: ${{ inputs.version-source }}
+          RESOLVED: ${{ steps.resolve.outputs.resolved_version }}
+          GATE_ENV: ${{ runner.temp }}/kprl-gate.env
+        run: |
+          set -euo pipefail
+          chmod +x konpetolin-tool/gradlew
+          konpetolin-tool/gradlew -p konpetolin-tool/.github/actions/release-tool/host \
+            --no-daemon releaseGate \
+            "-PkonpetolinRelease.repo=$GITHUB_WORKSPACE" \
+            "-PkonpetolinRelease.source=$SOURCE" \
+            "-PkonpetolinRelease.resolved=$RESOLVED" \
+            "-PkonpetolinRelease.outputsFile=$GATE_ENV"
 
       - name: Expose gate outputs
         id: gate
@@ -84,21 +112,33 @@ jobs:
       # 3. bump（書き手は tool のみ・sed をここに置かない）。dry-run では書かない
       - name: Bump version (konpetolin tool)
         if: steps.gate.outputs.bump == 'true' && inputs.dry-run != true
-        uses: konpeto-people/Konpetolin/.github/actions/release-tool@release-v1
-        with:
-          mode: bump
-          version-source: ${{ inputs.version-source }}
-          set-version: ${{ steps.gate.outputs.version }}
+        env:
+          SOURCE: ${{ inputs.version-source }}
+          SET_VERSION: ${{ steps.gate.outputs.version }}
+        run: |
+          set -euo pipefail
+          konpetolin-tool/gradlew -p konpetolin-tool/.github/actions/release-tool/host \
+            --no-daemon releaseBump \
+            "-PkonpetolinRelease.repo=$GITHUB_WORKSPACE" \
+            "-PkonpetolinRelease.source=$SOURCE" \
+            "-PkonpetolinRelease.setVersion=$SET_VERSION"
 
-      # 3.5 BuildInfo チェックイン生成物再生成（bump 済み版本源から・push step の `git add -A` で
+      # 3.5 BuildInfo チェックイン生成物再生成（bump 済み版本源から・push step の `git add` で
       # 同じ commit に入る）。未設定リポはスキップ
       - name: Generate BuildInfo (konpetolin tool)
         if: steps.gate.outputs.bump == 'true' && inputs.dry-run != true && inputs.buildinfo-dir != ''
-        uses: konpeto-people/Konpetolin/.github/actions/release-tool@release-v1
-        with:
-          mode: buildinfo
-          buildinfo-dir: ${{ inputs.buildinfo-dir }}
-          buildinfo-package: ${{ inputs.buildinfo-package }}
+        env:
+          SOURCE: ${{ inputs.version-source }}
+          BUILDINFO_DIR: ${{ inputs.buildinfo-dir }}
+          BUILDINFO_PACKAGE: ${{ inputs.buildinfo-package }}
+        run: |
+          set -euo pipefail
+          konpetolin-tool/gradlew -p konpetolin-tool/.github/actions/release-tool/host \
+            --no-daemon generateBuildInfo \
+            "-PkonpetolinRelease.repo=$GITHUB_WORKSPACE" \
+            "-PkonpetolinRelease.source=$SOURCE" \
+            "-PkonpetolinRelease.buildinfoDir=$BUILDINFO_DIR" \
+            "-PkonpetolinRelease.buildinfoPackage=$BUILDINFO_PACKAGE"
 
       # 4. bump commit を main へ（GITHUB_TOKEN push なので再発火なし・[skip ci] は保険）
       - name: Push bump commit

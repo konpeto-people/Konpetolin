@@ -255,9 +255,15 @@
 
 public 化で構造的分裂は消えたが、**定義ファイルが誰でも読める/PR できる**ことの規則が 1 組増える:
 
-1. **ref は必ず `release-vN` タグピン（`@main` 引用禁止)**: 誰かの PR が Konpetolin の
-   reusable workflow を改変しても、タグを動かすまで callers は無傷。軸④のピンが
-   「Good 運用」から「**セキュリティ前提**」に昇格。公開タグは動かさない（更新=新タグ）
+1. **ref は必ず konpetolin の **Release タグ（`v<x.y.z>`）ピン（`@main` 引用禁止)**: 誰かの PR が
+   Konpetolin の reusable workflow を改変しても、呼び出し側が ref を上げるまで callers は無傷。
+   軸④のピンが「Good 運用」から「**セキュリティ前提**」に昇格。published タグは不変（GitHub
+   Release が作るタグは動かさない）。**番号体系は本体版本と一致させる**（2026-12-30 改訂:
+   `release-vN` という平行な手動タグ体系は廃止 — 「wiring の正=konpetolin 本体」なのだから
+   ピン先も本体 `v0.2.x` が自然。bump→Publish で自動生成されるタグがそのままピン候補になり、
+   手動起票も不要）。迁移: `release-v1`（legacy・不変のまま残す）を使っている callers は
+   `v0.2.8` 以降へ 1 行 PR + `releaseYmlRender` 再生成で移行する。`tool-ref` 入力は
+   `v0.2.8` のツリー以降に存在するので、それより古いタグに `tool-ref` は渡さない（unknown input で失敗）
 2. **secrets は名前明示で渡す（`secrets: inherit` 禁止)**: 定義が公開にある以上、
    「渡された secret を workflow が何に使うか」も公開・変更可。明示受け渡しで表面積を最小化。
    （release 機構自体は caller の GITHUB_TOKEN で足りるので、事実上 secret 受け渡しは無い想定）
@@ -306,8 +312,8 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
 | 配置 | 内容 |
 |---|---|
 | `release-gradle/` | 単独ビルド。core（`app.konpetolin.release`）+ プラグイン `app.konpetolin.release` |
-| `.github/actions/release-tool/` | composite action（tool 配布・PAT 不要）+ `host/`（tool 実行用 mini host） |
-| `.github/workflows/release-lib.yml` | reusable workflow（配線の正 1 本・`@release-v1` 参照） |
+| `.github/actions/release-tool/host/` | tool 実行用 mini host。**CI は `inputs.tool-ref` で konpetolin 全体を checkout してこの host を叩く**（composite action は廃止・step `uses:` が式を受け取れない公式仕様のため・§11-8） |
+| `.github/workflows/release-lib.yml` | reusable workflow（配線の正 1 本・callers は konpetolin の Release タグ `v<x.y.z>` で参照・§9-6） |
 | `konpetolin-release.yml` | konpetolin 自身のリリース設定（ドッグフード済） |
 | `.github/workflows/release.yml` | **生成物**（`releaseYmlRender` の出力・実物サンプルとして参照可） |
 
@@ -338,7 +344,8 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
    versionSource: gradleProperty:version        # KM
    # versionSource: gradleProperty:konpainter.app.version   # KP
    # versionSource: pbxprojMarketing:KonpeTools.xcodeproj/project.pbxproj  # KT
-   konpetolinRef: release-v1
+   konpetolinRef: release-v1                    # ピン先=konpetolin の Release タグ（§9-6 改訂）。
+                                                # 迁移完了後は v0.2.8 等（tool-ref も同値になる）
    # BuildInfo を使うアプリ（KP 必須・KM は要相談）だけ 2 行追加（KT は iOS なので無し）:
    buildinfoDir: shared/src/commonMain/kotlin   # 生成先ソースルート（repo 相対）
    buildinfoPackage: com.konpainter.webdom      # アプリが BuildInfo.APP_VERSION を読む package
@@ -355,15 +362,18 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
 ### 11-4. reusable workflow の入出力（呼び出し側が触る契約）
 
 - inputs: `version-source: string`（必須）・`dry-run: boolean`（既定 false）・
-  `buildinfo-dir`/`buildinfo-package: string`（既定 "" = 生成ステップ無し）
-- job `bump-and-draft`: checkout → drafter dry-run（解決）→ setup-java(temurin 21) →
+  `buildinfo-dir`/`buildinfo-package: string`（既定 "" = 生成ステップ無し）・
+  `tool-ref: string`（既定 `release-v1`・**`v0.2.8` ツリー以降に存在** — tool ツリーの
+  checkout ref。**呼び出し側は reusable ピン（`konpetolinRef`）と同値を渡す**のが原則・§9-6）
+- job `bump-and-draft`: checkout → **tool checkout（`konpeto-people/Konpetolin` を
+  `inputs.tool-ref` で `konpetolin-tool/` に・同一組織 private も読める・PAT 不要）** →
+  drafter dry-run（解決）→ setup-java(temurin 21) →
   tool gate（outputs env）→ bump(tool) → **BuildInfo 再生成（tool・設定時）** →
   git commit/push（`chore(release): v<x> [skip ci]`・`git add -u` + buildinfo dir）→
   drafter draft（`commitish` = bump SHA）。dry-run=true で書き込み系を全部スキップ
 - 権限は呼び出し側の `permissions`（`contents: write` + `pull-requests: read`）に継承される
-- composite action inputs: `mode=gate|bump|check|render|check-yml|buildinfo` / `repo` /
-  `version-source` / `resolved` / `set-version` / `outputs-file` / `dry-run` /
-  `buildinfo-dir` / `buildinfo-package`
+- tool 呼び出し（CI 内の実体）: `konpetolin-tool/gradlew -p konpetolin-tool/.github/actions/release-tool/host --no-daemon <task> -PkonpetolinRelease.repo=$GITHUB_WORKSPACE [追加 -P]`
+  — ローカル §11-2 と同一タスク・同一引数体系（composite action は廃止・§11-8）
 
 ### 11-5. タグ・ピン状態（2026-12-30 時点）
 
@@ -405,3 +415,19 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
   （`.github/actions/release-tool/host`・空プロジェクト）でのみ適用し、生成物（BuildInfo.kt）は
   チェックイン + `releaseCheck` 軸 4 の漂移検査で守る。アプリの `build.gradle.kts` は
   素の KMP DSL のまま、追加 0 行で済む（薄い caller 家風と同じ哲学）
+
+### 11-8. 実測教訓 — step の `uses:` は式を受け取れない（composite action 廃止の理由・2026-12-31）
+
+「tool 配布=composite action」から「tool ツリーの checkout + host 直呼び」へ変えた理由:
+
+- step の `uses: owner/repo/path@${{ inputs.tool-ref }}` は**公式仕様で不可**。
+  `jobs.<job_id>.steps[*].uses` は expression が使えない（使ってもコンテキストは無い）。
+  actionlint v1.7.7 で実証: `context "inputs" is not allowed here. no context is available here`
+- つまり composite action の ref は**リテラル固定**しかなく、「wire（reusable）の版本と
+  tool（action）の版本」を呼び出し側の 1 ピンで同期できない。固定 `@release-v1` のままだと
+  konpetolin のコードが進んでも CI は古い生成器を実行し続ける（EOF 修正の実際の問題）
+- `actions/checkout` の `with.ref` は `inputs` を使える（公式許可表に `inputs` あり）ので、
+  **checkout で tool ツリーを呼び出し側ピンと同じ ref から取り、host を直呼び**する形にした。
+  副次効果: `uses:` リテラルが 1 本減り、pin 対象が「konpetolin の Release タグ 1 個」に収束
+- 教訓: **仕様は推測せず actionlint/公式許可表で確かめてから本番配線に置く**
+  （今回これを怠れば「全リポの全リリースが壊れる」変更をそのまま merge するところだった）

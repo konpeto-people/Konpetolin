@@ -28,7 +28,8 @@ concurrency:
 
 jobs:
   release:
-    # ピン必須（親 plan §9-6: `@main` 引用禁止・更新は release-vN を新タグにして 1 行 PR で各リポが上げる）
+    # ピン必須（親 plan §9-6: `@main` 引用禁止・ピン先=konpetolin の Release タグ・更新は
+    # Publish 済み新タグへ各リポが 1 行 PR + 再生成）
     uses: konpeto-people/Konpetolin/.github/workflows/release-lib.yml@{{konpetolinRef}}
     with:
       version-source: "{{versionSource}}"
