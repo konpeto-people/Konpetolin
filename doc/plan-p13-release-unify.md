@@ -1,0 +1,133 @@
+# P13 plan — リリース管理の共通化（リリース・ツールをプラグイン化し、版本同期をタスク化する）
+
+起票 2026-12-30。ユーザー発案「KP/KM/Konpetools は同じ GitHub Actions リリース管理をコピーしている。
+全リポジトリに置くのはあれなのでプラグイン化して共通化したい。版本同期方法を設計したい」。
+**状態: 設計提示・決定①〜④の承認を待つ**（承認後 B1 から実装）。
+
+## 0. 一行の目標
+
+「採番の**政策**（PR ラベル→MAJOR/MINOR/PATCH）は release-drafter に残し、
+版本の**読み書き・審査・突合のロジック」を konpetolin の 1 本のツールに集約して、
+3 リポジトリの release.yml は 25 行の呼び出し側にし、版本のつじつま（4 軸）は
+**同期ジョブではなくチェックタスクの赤**で守る」。
+
+## 1. 現状の事実（2026-12-30 実測）
+
+- リリース仕組みは 3 リポジトリに**ほぼ同一の release.yml（各 ~100 行 bash）+ release-drafter.yml**：
+  main push → release-drafter dry-run で採番解決 → ゲート（semver・現値比較）→
+  版本源を sed で書き換えて main push → ドラフト Release 更新（commitish で bump commit を指す）。
+  Publish は人が手動（タグ）。**GitHub Release に成果物は載せない**（3 リポ共通の約束）。
+- **版本源だけが違う**（=共通化の入力になる部分）:
+  | リポジトリ | 版本源 | 現在値 |
+  |---|---|---|
+  | Konpetomoide | `gradle.properties` の `version=` | 1.0.0 |
+  | Konpainter | `gradle.properties` の `konpainter.app.version=` | 3.0.0 |
+  | Konpetools | `KonpeTools.xcodeproj/project.pbxproj` の `MARKETING_VERSION`（2 箇所） | 0.8.2 |
+- **コピーはすでに分裂し始めている**（共通化の根拠そのもの）:
+  大小比較が KM は `sort -V`（1.10.0 を許すと明言）、KP は `10000*M+100*m+p` の key 演算
+  （**各パート 2 桁前提。1.0.150 や 1.10.x で誤判定する潜在バグ**）。コメント・ゲート詳細も逐次漂移。
+- 実行環境の最適化が明示されている: 「採番は GitHub API があれば足りる。macOS ランナーは使わない」
+  （ubuntu-slim・timeout 5 min・JDK 無し・fetch-depth 1）。**この安さを守ったまま**共通化する制約がある。
+- convention プラグインの配給は**隣接 includeBuild が実運用**（KM/KP settings.gradle.kts が
+  `includeBuild("../konpetolin/{pwa,serve,icon}-gradle")`）。mavenLocal は**実行時 klib 用**。
+  → CI でツールを動かすには「konpetolin を CI にチェックアウトする」道が既に思想として存在する。
+- P7 の宿題で「**kotlin 版本突合は機械的に無い**（上げる日は全部同じ日に、は口約束）」と記録済み。
+  消費側 pin（`libs.versions.toml` の `konpetolin = "0.2.5"`）の更新も手作業。
+
+## 2. 版本同期のモデル（この plan の中心）
+
+版本は 1 本ではない。**4 軸**があり、「同期」とは各軸の**単一正**を決め、
+軸のつじつまが壊れた瞬間に**ローカル/CI のタスクが赤くなる**こと。値を送る同期ジョブは作らない
+（同期ジョブは「今どの値が正しいか」を判定できない場所に値を配る事故の源になる）。
+
+- **軸 1: アプリ自身の版本**（KM 1.0.0 / KP 3.0.0 / KT 0.8.2）
+  - 正: 各リポジトリの版本源（上表。位置はアプリの所有物として**移動させない**）
+  - 書き手: **唯一 release ツール**（`releaseBump`）。sed を各リポに置かない
+  - 採番（いつ何を上げるか）: release-drafter のまま（ラベル語彙はアプリ固有の政策）
+- **軸 2: konpetolin klib の版本**（0.2.5）
+  - 正: `../konpetolin/gradle.properties` の `version=`（隣接リポジトリが文字通りの live 正・
+    mavenLocal 配給の現実）
+  - 消費側 pin（libs.versions.toml）: `konpetolinPinCheck` が「pin < 隣接の正」を**赤**にする。
+    更新は `konpetolinPinSync`（ローカルのみ・toml を書く・`--write-locks` のリマインダを出す）
+- **軸 3: kotlin 版本**（2.4.21・klib メタデータの制約・agents.md「上げる日は全部同じ日」）
+  - `kotlinVersionCheck`: 自リポ libs.versions.toml の kotlin と `../konpetolin` の kotlin を突合、
+    違いは**赤**（P7 宿題の機械化）。同一日の運用は人がやるが、忘れが機械にバレる
+- **軸 4: リリース・ツール自身の版本**（新軸）
+  - 正: konpetolin の `release-v*` タグ。各リポの release.yml は `konpetolin-ref` を**明示ピン**。
+    「konpetolin の HEAD で全リポのリリース挙動が浮く」を構造で防ぐ。更新は各リポが自分の判断で ref を上げる
+
+## 3. 形（決定①の推奨）
+
+**A. ロジック本体**（新モジュール 2 本・konpetolin 家風どおり純ロジック+jvmTest）:
+- `konpetolin-release/`（**純ロジックライブラリ**）: semver パーサ/比較（`sort -V` と key 演算の
+  分裂を正しく 1 本に統合。各パートは無制限・先頭ゼロ reject）、ゲート判定
+  （skip/same/bump/downgrade/非semver）、版本源の read/write（`VersionSource` =
+  `GradleProperty(key)` / `PbxprojMarketing`。pbxproj は 2 箇所全置換+パース崩れ防止の golden test）、
+  toml pin 読取。`KonpetolinReleaseTest` で golden ファイル突合
+- `release-gradle/`（**単体で動く Gradle ビルド（tool build）**・pwa-gradle/serve-gradle と同格）:
+  タスク `releaseGate --repo=<path> --source=<spec> --resolved=<ver>` /
+  `releaseBump --repo --source --set <ver>` / `releaseCheck --repo --source [--konpetolin <path>]`
+  （=軸 2/3 の突合）/ `konpetolinPinCheck` / `konpetolinPinSync`
+- **consumers にプラグイン適用は強制しない**（CI が consumer の KMP ビルドを configure しない＝
+  「API だけで足りる」の安さを保つ）。ただしローカル便利用の薄いプラグイン
+  `app.konpetolin.release`（`releaseCheck` 等の wrapper タスク登録・includeBuild）は置く
+
+**B. CI 側**（各リポ release.yml が ~25 行の呼び出しになる）:
+```yaml
+# 前提 steps: checkout(自リポ) + checkout(konpetolin, ref: inputs.konpetolin-ref 例 "release-v1", path: _tools/konpetolin)
+#           + setup-java(temurin 17)
+- run: ./_tools/konpetolin/release-gradle/gradlew -p _tools/konpetolin/release-gradle
+       releaseGate --repo "$GITHUB_WORKSPACE" --source "gradleProperty:version" --resolved "$RESOLVED"
+- run: … releaseBump …（gate が bump を命じたときだけ）→ git commit/push（git 操作は yaml に残す）
+- uses: release-drafter/release-drafter@v7（ドラフト更新・API のみ。commitish は bump SHA）
+```
+- **採番は release-drafter のまま**（PR ラベルの政策を自前実装しない。GitHub API ページングを
+  Kotlin で書くのは過剰）。ツールは drafter が解決した値の**審査と書き込み**だけ持つ
+- git 操作（commit/push）と drafter 呼び出しは yaml に残す: 権限・secrets・再発火防止（`[skip ci]`）の
+  所在が変わると事故るので「**bash に残すべきは YAML の側**」の分工
+- リリース実行コスト: ubuntu-slim・小規模 Gradle ビルド 1 個（consumer の KMP は触らない）。
+  現状 +1〜2 分程度（JDK セットアップ分）。macOS ランナー不変の約束は守る
+
+## 4. 決定点（ユーザー承認待ち）
+
+- **決定①（形）**: **A+B（推奨）**= tool build + 薄い wrapper プラグイン /
+  案2=consumer にプラグイン適用して `./gradlew releaseBump`（CI が KMP を configure して高く・遅くなる）/
+  案3=reusable workflow（bash を konpetolin に集約。JUnit でロジックを守れない・private 同士の
+  workflow_call の権限検証が要る）
+- **決定②（採番の所在）**: **release-drafter 維持（推奨）** / 採番までツールに寄せる（非推奨・§3B 理由）
+- **決定③（突合の強さ）**: **チェック赤 + pinSync はローカルのみ（推奨）** / pin 自動書き込みまで CI で
+  （`--write-locks` と組になる作業なので自動化しない方が安全）
+- **決定④（KT の pbxproj）**: **ツールの VersionSource に入れる（推奨。**「sed で pbxproj を書く」は
+  テストすべき部分の筆頭。golden test で守る）/ KT だけ現状 bash のまま**
+
+## 5. 工程（承認後）
+
+- **B1**: `konpetolin-release` 純ロジック + jvmTest（semver 統合・gate・GradleProperty/Pbxproj
+  read/write golden・toml pin 読取）。`./gradlew build` 緑
+- **B2**: `release-gradle` tool build + タスク 5 本。konpetolin 自身の版本でドッグフード
+  （releaseCheck が自 repo を緑にできる）。`release-v1` タグ起案
+- **B3**: **KM 移植**（版本源が一番単純。release.yml 25 行化・`workflow_dispatch` の dry-run 口を
+  付けてから本番 trigger）。移行順は「単純→複雑」（D-U3 の壊さない原則Same）
+- **B4**: KP 移植（key 演算ゲート→統合 semver に置換で潜在バグも消える）
+- **B5**: KT 移植（PbxprojMarketing。ローカル bump dry-run→実 bump を 1 回実演してから main trigger）
+- **B6**: 突合タスク（軸 2/3）を 3 リポの `releaseCheck` に組み込み、P7 宿題「kotlin 突合の機械化」を
+  完了として閉じる。doc 更新（各 agents.md「リリース」→ konpetolin 参照 1 行・kb-release.md に
+  教訓、release-drafter の落とし穴（正規表現リテラルの罠）も集約）
+- 旧 release.yml の bash ゲートは移植先から**削除**（置換。併存させない）
+
+## 6. 検証ゲート
+
+- `konpetolin-release` jvmTest 緑（golden: 両形式の版本源 bump 前後ファイル突合、
+  1.10.0/1.0.150/先頭ゼロ/ダウングレードの境界）
+- 各リポ `releaseCheck` 緑（軸 1〜3 が自リポで通る）
+- **CI は workflow_dispatch の dry-run 口**（`--dry-run` で書き込みなし）で再現テスト後、
+  次回の実リリース（PR マージ→ドラフト）で本番確認→OK で旧 bash 削除を確定
+- プラグイン配給（mavenLocal・includeBuild・D-U4）と CI 配給（GitHub Packages）の**P7 宿題は
+  この plan の前提にしない**（tool build の隣接チェックアウトで足りる）
+
+## 7. 射程外
+
+- 成果物の CI ビルド/配布（KT 署名ビルドは login 鍵束前提で非 CI・KM/KP は dist 自前配り。不変）
+- release-drafter のラベル語彙の統一（アプリ固有政策として各リポに残す）
+- Maven Central / Plugin Portal 配給（P7 のまま）
+- タグ名の統一（`v*` は drafter 側設定・各リポの現状維持）
