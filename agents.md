@@ -15,6 +15,7 @@
 ./gradlew -p pwa-gradle build  # convention plugin `app.konpetolin.pwa`（別ビルド）
 ./gradlew -p serve-gradle build  # convention plugin `app.konpetolin.serve`（別ビルド・P5）
 ./gradlew -p embed-gradle build  # convention plugin `app.konpetolin.embed`（別ビルド・P8 内蔵配り方）
+./gradlew -p release-gradle build  # リリース・ツール `app.konpetolin.release`（P13・別ビルド）
 ```
 
 ## 依存ロックと OSV 監査

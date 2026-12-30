@@ -273,3 +273,26 @@ public 化で構造的分裂は消えたが、**定義ファイルが誰でも�
 - ①③（private 間 call・KT→private call）は public 化で消滅。残る smoke test 1 本のみ:
   **B3 で初めて caller が `uses: konpeto-people/Konpetolin/…@release-v1` を貼るとき、
   reusable workflow の疎通と composite action の `action_path` 解決を dry-run で確認**
+
+## 10. B1 完了記録（2026-12-30・`feat/p13-release-unify`）
+
+- **形が確定した**: 純ロジックは独立モジュール `konpetolin-release/` に**分離しない** —
+  `release-gradle/`（単独 Gradle ビルド・kotlin-dsl・pwa/serve-gradle と同格）に
+  package `app.konpetolin.release` で同居させる。理由: tool build からルート KMP ビルドを
+  includeBuild で引き込むと CI が重くなり「API だけで足りる」の安さ（§1）を壊す。
+  論理の分離は package で達成、B2 の tool タスク・composite action、B7 のプラグインも同じビルドに同居
+- 実装（`release-gradle/src/{main,test}/kotlin/app/konpetolin/release/`）:
+  - `Semver`（統合比較。`1.1.0 > 1.0.150` の回帰テスト=KP key 演算バグの消滅を固定）
+  - `GateOutcome`（NoTarget / Unchanged / Bump / Rejected の sealed — bash ゲートの政策の集約正）
+  - `VersionSource`（spec `gradleProperty:<key>` / `pbxprojMarketing:<path>`。ルート外 escape 防止）
+  - `GradlePropertySource`（重複キー failure・CRLF 保持・「差分 1 行」検証）
+  - `PbxprojSource`（全 occurrences 一致必須・混在 failure=現 bash `head -n1` の隠し事故対策・
+    TAB インデント保持・「差分=MARKETING_VERSION 行数」検証・plist パーサ不採用 §8-3）
+  - `versionsTomlVersion`（`[versions]` 浅い走査・TOML パーサ不採用=YAGNI）
+- ビルド網: `./gradlew -p release-gradle build`（STRICT ロック・`gradle.lockfile` コミット済）。
+  ルート spotless / audit の対象とコマンド一覧（agents.md）に release-gradle を连接
+- テスト 21 本緑（6 クラス）。**B1 完了**
+- **次 B2**: tool タスク（`releaseGate` / `releaseBump` / `releaseCheck` / `releaseYmlRender` /
+  `releaseYmlCheck`）+ composite action 同梱 + `release-v1` タグ + konpetolin 自身でドッグフード。
+  **B2 完了時に本 plan へ「契約凍結節」を追記する**（タスク署名・生成 yml の書式・spec 表記の実値 —
+  KM/KP/KT の並列セッション作業者がこれ 1 本で作業できる状態にする）
