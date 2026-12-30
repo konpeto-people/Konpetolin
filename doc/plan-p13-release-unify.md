@@ -388,6 +388,10 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
   チェックイン → 手動で APP_VERSION を 0.2.4 にズラすと `releaseCheck` 軸 4 赤 → 再生成で緑（実測）。
   `BuildInfoTest`（commonTest）が jvmTest で緑。bump→再生成→同一 commit は CI 配線（要スモーク）
 - jvm テスト 27 緑（config 解析・yml 生成の決定的性・置換漏れ・buildinfo 既定値を含む）
+- **実マージ本試験（konpetolin・2026-12-30）**: PR #2（branch `fix/…`）→ pr-labels が
+  `semver:patch` 自動付与 → マージ → Release run 緑 → bump commit `283407c`
+  （`gradle.properties` と `BuildInfo.kt` が同一 commit）→ ドラフト `v0.2.6` 実在。
+  書き込み経路（bump・buildinfo 再生成・push・drafter commitish）全経路実証済
 
 ### 11-7. 実測教訓 — アプリビルドにツールプラグインを適用しない（§11-3-3 の理由）
 
