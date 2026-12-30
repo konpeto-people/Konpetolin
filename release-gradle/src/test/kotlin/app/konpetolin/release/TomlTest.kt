@@ -41,7 +41,7 @@ class TomlTest {
 
 class VersionSourceSpecTest {
     @Test
-    fun `spec 文字列から版本源を解決 - 3 リポの実 spec そのもの`() {
+    fun `spec 文字列からバージョン源を解決 - 3 リポの実 spec そのもの`() {
         assertTrue(parseVersionSourceSpec("gradleProperty:version").getOrThrow() is GradlePropertySource)
         val kp = parseVersionSourceSpec("gradleProperty:konpainter.app.version").getOrThrow() as GradlePropertySource
         assertEquals("konpainter.app.version", kp.key)

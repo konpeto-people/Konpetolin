@@ -12,7 +12,7 @@
 
 1. **`pwa/sw/sw.js.template`**（統合 1 本）— cache 接頭辞と skipWaiting を `BUILD` 経由のパラメータに。
 2. **`pwa-gradle/`**（別ビルドの convention プラグイン `app.konpetolin.pwa`）—
-   `generateServiceWorker`（SHA-256 版本焼き + `sw-client.js` の dist への同梱コピー）。
+   `generateServiceWorker`（SHA-256 バージョン焼き + `sw-client.js` の dist への同梱コピー）。
 3. **`pwa/shell/sw-client.js`**（ページ側 1 本）— SW 登録 + 更新バー。様式は `--kl-*` 変数 +
    inline style フォールバック（konpetolin CSS を読めばテーマに追随、無ければ自己完結）。
 
@@ -36,7 +36,7 @@ sw-client.js の更新フロー（自動 reload はどこにもない・ユー�
 
 1. konpetolin に上記 3 点を置く。プラグイン設定 `konpetolinPwa { swTemplate / distDir / cachePrefix / skipWaiting / swClient }`。
    焼きは現行ロジックのまま（`// __PRECACHE__` → `const BUILD = { version, cachePrefix, skipWaiting, assets }`・
-   12 桁版本・`index.html` 存在 check・黙って無版本を配らない）。
+   12 桁バージョン・`index.html` 存在 check・黙ってバージョンなしを配らない）。
 2. ルート spotless の target に `pwa-gradle` を足す。`audit` のロック網に `pwa-gradle/gradle.lockfile` を足す。
 3. **Konpainter 移行**: settings に `includeBuild("../konpetolin/pwa-gradle")`、webDom は
    inline の `generateServiceWorker` と `sw/sw.js.template` を削除してプラグイン適用に置換、

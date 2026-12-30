@@ -4,7 +4,7 @@
 ライセンスを付与していない**（非オープンソースの方針・無記載 = All rights reserved）。
 
 依存の正確な集合は各 `gradle.lockfile`（STRICT ロック・コミット済み）が正。
-ここは人間向けの要約で、版本源は `gradle/libs.versions.toml`。
+ここは人間向けの要約で、バージョン源は `gradle/libs.versions.toml`。
 
 ## 配布物に載る依存（ランタイム）
 
@@ -14,7 +14,7 @@ LICENSE・NOTICE 同梱義務は発生しない。下表は透明性のための
 
 ### `:konpetolin-dom` / `:konpetolin-shell` / `:konpetolin-ui`（klib・wasmJs + jvm）
 
-| 依存 | 版本 | ライセンス |
+| 依存 | バージョン | ライセンス |
 |---|---|---|
 | `org.jetbrains.kotlin:kotlin-stdlib` | 2.4.21 | Apache-2.0（+ Kotlin ランタイムのリンク例外） |
 | `org.jetbrains.kotlinx:kotlinx-browser` | 0.5.0 | Apache-2.0 |
@@ -22,7 +22,7 @@ LICENSE・NOTICE 同梱義務は発生しない。下表は透明性のための
 
 ### `:konpetolin-serve`（JVM jar・dev/prod 配信サーバ）
 
-| 依存 | 版本 | ライセンス |
+| 依存 | バージョン | ライセンス |
 |---|---|---|
 | `io.ktor:ktor-server-core` / `ktor-server-cio`（と ktor 推移依存一式） | 3.5.0 | Apache-2.0 |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-core`（Ktor 経由） | 1.11.0 | Apache-2.0 |
@@ -35,7 +35,7 @@ LICENSE・NOTICE 同梱義務は発生しない。下表は透明性のための
 
 ## ビルド時のみ（配布物に載らない）
 
-| もの | 版本 | ライセンス |
+| もの | バージョン | ライセンス |
 |---|---|---|
 | Kotlin Multiplatform / JVM Gradle プラグイン | 2.4.21 | Apache-2.0 |
 | `com.diffplug.spotless`（整形） | 8.7.0 | Apache-2.0 |
@@ -57,4 +57,4 @@ LICENSE・NOTICE 同梱義務は発生しない。下表は透明性のための
 ## 将来の注意
 
 `konpetolin-serve` を **fat-jar / シェードで単体配布するときだけ**、同梱する各 Apache-2.0
-依存のライセンス文・NOTICE の保持義務が発生する（その段階で本文件的な同梱物を足す）。
+依存のライセンス文・NOTICE の保持義務が発生する（その段階でこの種の同梱物を足す）。

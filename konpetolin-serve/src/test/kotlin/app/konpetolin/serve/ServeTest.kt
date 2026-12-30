@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
  * 純関数のテスト（判断と機能の全集: `doc/plan-p5-serve-unify.md` §2・§6）。
  * 条件付きリクエスト（`ETag`/`Last-Modified`/304）は Ktor `LocalFileContent` の仕事
  * （KP 実機証明済み・§6 の回帰教訓）なので、ここでの自作テストは無い。
- * 「黙って既定で起動しない」「这い上がりを通さない」「MIME を既定に聞かない」を緑で固定する。
+ * 「黙って既定で起動しない」「這い上がりを通さない」「MIME を既定テーブルに頼らない」を緑で固定する。
  */
 class ServeTest {
     // ---- parseArgs: 全部明示・打ち間違いは起動しない（D-118 継承） ----

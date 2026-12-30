@@ -31,15 +31,15 @@
 - 脆弱性が出たら 1 件ずつ**konpetolin の使い方で到達するか**を確認し、除外は
   `osv-scanner.toml` に理由 + `effectiveUntil` 付きで書く。
 
-## 版本の約束（klib 互換）
+## バージョンの約束（klib 互換）
 
-- **`kotlin` 版本は Konpetomoide・Konpainter・konpetools と同じ値が命**（現在 2.4.21。
+- **`kotlin` バージョンは Konpetomoide・Konpainter・konpetools と同じ値が命**（現在 2.4.21。
   wasm-dom は 2026-12-29 退役済みで網から外れた・P8-④）。
-  klib のメタデータ版本が合わないと読む側のコンパイラが弾く。機械突合は無い（P7 の宿題）。
+  klib のメタデータバージョンが合わないと読む側のコンパイラが弾く。機械突合は無い（P7 の宿題）。
   **上げる日は全部同じ日**に。
-- 配給の更新手順: ここで `publishToMavenLocal`（**同じ版本のまま上書き**・2026-12-30 ユーザー決定。
-  版本番号を増やさない）→ 読む側は `--refresh-dependencies`付きで再ビルド（`libs.versions.toml` は
-  触らない）。版本を上げるのは区切りを残したいときだけ（gradle.properties の `version`）。
+- 配給の更新手順: ここで `publishToMavenLocal`（**同じバージョンのまま上書き**・2026-12-30 ユーザー決定。
+  バージョン番号を増やさない）→ 読む側は `--refresh-dependencies`付きで再ビルド（`libs.versions.toml` は
+  触らない）。バージョンを上げるのは区切りを残したいときだけ（gradle.properties の `version`）。
 
 ## 配給
 
@@ -63,7 +63,7 @@
   プロパティが無ければ完全に無動作（焼き置きアイコン維持）。あれば dist 組み立てタスク
   （既定で `syncDist` / `wasmJsBrowserDistribution`）の finalizer で `generateKonpetolinIcon` →
   `installKonpetolinIcons` が走り、**センター クリップ正方形**の 180/192/512 を dist へ焼く
-  （SW 焼きの直前に順序を寄せるので版本にも乗る）。短い辺 180px 未満の元画像はビルド失敗
+  （SW 焼きの直前に順序を寄せるのでバージョンにも乗る）。短い辺 180px 未満の元画像はビルド失敗
 - 出力差分が欲しいアプリ（プレゼン=web icon のみ等）は `konpetolin.icon.files=名前:px,...` と
   `konpetolin.icon.tasks=<dist task 名>` を使う
 - 単体ゲート: `./gradlew -p icon-gradle build`（別ビルド。純ロジック `IconNorm` の jvm テスト同梱）。

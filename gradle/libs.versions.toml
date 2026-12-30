@@ -2,7 +2,7 @@
 #
 # **`kotlin` は読む側（Konpetomoide / Konpainter）と土台（wasm-dom）と同じ値が命**。
 # ここでビルドした klib を向こうのコンパイラが読むので、新しい Kotlin で作ると
-# メタデータ版本で弾かれる。機械の突合は無い（P7 の宿題）。**上げる日は全部同じ日に**。
+# メタデータバージョンで弾かれる。機械の突合は無い（P7 の宿題）。**上げる日は全部同じ日に**。
 # 参照: doc/plan-konpetolin.md §5・wasm-dom `docs/kb-wasm-bridge.md`
 
 [versions]
@@ -25,11 +25,11 @@ kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "kotlinx-browser" }
 
 # --- :konpetolin-serve（dev/prod 配信・P5）---
-# Ktor サーバ（KP `:webServer` 実機証明済みの座標・版本）。JVM の実行ツール専用で、
+# Ktor サーバ（KP `:webServer` 実機証明済みの座標・バージョン）。JVM の実行ツール専用で、
 # アプリの klib には一度も載らない（「ライブラリは coroutines を引かない」の適用外）
 ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
 ktor-server-cio = { module = "io.ktor:ktor-server-cio", version.ref = "ktor" }
-# slf4j の実装（Ktor のログをコンソールへ）。KP 実証済み版本
+# slf4j の実装（Ktor のログをコンソールへ）。KP 実証済みバージョン
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 
 # --- ビルドツール（OSV 監査用）---

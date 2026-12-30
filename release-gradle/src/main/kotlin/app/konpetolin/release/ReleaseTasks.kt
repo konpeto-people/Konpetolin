@@ -23,11 +23,11 @@ private const val GROUP = "konpetolin release"
 internal fun Project.registerReleaseTasks(extension: KonpetolinReleaseExtension) {
     tasks.register("releaseGate") {
         group = GROUP
-        description = "採番ゲート: ドラフター解決値と版本源現値の判定を outputs に書く（Rejected は失敗で落ちる）"
+        description = "採番ゲート: ドラフター解決値とバージョン源現値の判定を outputs に書く（Rejected は失敗で落ちる）"
         doLast {
             val repo = repoOf(this@registerReleaseTasks)
             val source = sourceOf(this@registerReleaseTasks, extension, repo)
-            val current = source.read(repo).orThrow("releaseGate: 版本源が読めません")
+            val current = source.read(repo).orThrow("releaseGate: バージョン源が読めません")
             val resolved = prop("resolved").orNull?.takeIf { it.isNotBlank() }
             val outputs = mutableMapOf<String, String>()
             when (val outcome = resolveGate(resolved, current)) {
@@ -58,7 +58,7 @@ internal fun Project.registerReleaseTasks(extension: KonpetolinReleaseExtension)
 
     tasks.register("releaseBump") {
         group = GROUP
-        description = "版本源を -PkonpetolinRelease.setVersion=x.y.z に書き換える（唯一の書き手・版以外 1 バイトも動かさない）"
+        description = "バージョン源を -PkonpetolinRelease.setVersion=x.y.z に書き換える（唯一の書き手・版以外 1 バイトも動かさない）"
         doLast {
             val repo = repoOf(this@registerReleaseTasks)
             val source = sourceOf(this@registerReleaseTasks, extension, repo)
@@ -67,7 +67,7 @@ internal fun Project.registerReleaseTasks(extension: KonpetolinReleaseExtension)
                 ?: throw GradleException(
                     "releaseBump: -PkonpetolinRelease.setVersion に厳密 semver が必要です（指定: '$setRaw'）",
                 )
-            val current = source.read(repo).orThrow("releaseBump: 版本源が読めません")
+            val current = source.read(repo).orThrow("releaseBump: バージョン源が読めません")
             source.write(repo, set).orThrow("releaseBump: 書き換え失敗")
             println("releaseBump: $current → $set")
         }
@@ -75,24 +75,24 @@ internal fun Project.registerReleaseTasks(extension: KonpetolinReleaseExtension)
 
     tasks.register("releaseCheck") {
         group = GROUP
-        description = "版本同期の突合（軸 1: 版本源・軸 2: konpetolin pin・軸 3: kotlin 版本）。対象が無い軸はスキップ宣言"
+        description = "バージョン同期の突合（軸 1: バージョン源・軸 2: konpetolin pin・軸 3: kotlin バージョン）。対象が無い軸はスキップ宣言"
         doLast {
             val repo = repoOf(this@registerReleaseTasks)
             val source = sourceOf(this@registerReleaseTasks, extension, repo)
             val errors = mutableListOf<String>()
 
-            // 軸 1: 版本源が単一正として読めて厳密 semver
+            // 軸 1: バージョン源が単一の正として読めて厳密 semver
             val current = source.read(repo)
             current.fold(
                 onSuccess = { value ->
                     if (!value.isStrictSemver) {
-                        errors += "軸1: 版本源の現値 '$value' は厳密 semver ではありません"
+                        errors += "軸1: バージョン源の現値 '$value' は厳密 semver ではありません"
                     }
                 },
                 onFailure = { errors += "軸1: ${it.message}" },
             )
 
-            // 軸 2/3: pin と kotlin 版本の突合（対象ファイルが無ければスキップ宣言）
+            // 軸 2/3: pin と kotlin バージョンの突合（対象ファイルが無ければスキップ宣言）
             val toml = File(repo, "gradle/libs.versions.toml")
             val adjacent = File(konpetolinDirOf(this@registerReleaseTasks, repo), "gradle/libs.versions.toml")
             val adjacentProps = File(konpetolinDirOf(this@registerReleaseTasks, repo), "gradle.properties")
@@ -113,14 +113,14 @@ internal fun Project.registerReleaseTasks(extension: KonpetolinReleaseExtension)
                     val kHere = versionsTomlVersion(toml, "kotlin")
                     val kThere = versionsTomlVersion(adjacent, "kotlin")
                     if (kHere.isSuccess && kThere.isSuccess && kHere.getOrThrow() != kThere.getOrThrow()) {
-                        errors += "軸3: kotlin 版本不一致 ${kHere.getOrThrow()} ≠ ${kThere.getOrThrow()}" +
+                        errors += "軸3: kotlin バージョン不一致 ${kHere.getOrThrow()} ≠ ${kThere.getOrThrow()}" +
                             "（klib メタデータ制約: 上げる日は全部同じ日に）"
                     }
                 }
             }
 
             if (errors.isEmpty()) {
-                println("releaseCheck: 緑（版本 ${current.getOrElse { "?" }}）")
+                println("releaseCheck: 緑（バージョン ${current.getOrElse { "?" }}）")
             } else {
                 errors.forEach { println("releaseCheck NG: $it") }
                 throw GradleException("releaseCheck: ${errors.size} 件失敗")
@@ -179,7 +179,7 @@ private fun Project.prop(name: String): Provider<String> =
  * 成功なら値、失敗ならタスク失敗（`GradleException`）へ変換する（失敗理由の形を 1 本のゲートに揃える）。
  *
  * @receiver 読み取り・解析・書き込みの `Result`
- * @param prefix 何に失敗したかを示す接頭辞（例: `releaseGate: 版本源が読めません`）。
+ * @param prefix 何に失敗したかを示す接頭辞（例: `releaseGate: バージョン源が読めません`）。
  *   失敗理由はこの接頭辞に cause のメッセージを続けた形でタスクを落とす
  */
 private fun <T> Result<T>.orThrow(prefix: String): T =

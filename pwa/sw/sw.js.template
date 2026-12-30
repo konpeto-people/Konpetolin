@@ -6,14 +6,14 @@
  * **何をキャッシュするか**: 静的な殻（配布 dist の全ファイル）。アプリデータ
  * （IndexedDB・`blob:` URL・メモリ）には一切関与しない。SW が触るネットワークは配布物だけ。
  *
- * **版本**: 下のマーカー 1 行を `app.konpetolin.pwa` プラグインの `generateServiceWorker` が
+ * **バージョン**: 下のマーカー 1 行を `app.konpetolin.pwa` プラグインの `generateServiceWorker` が
  * dist 全ファイルの SHA-256 から焼き替える（`const BUILD = { version, cachePrefix, skipWaiting, assets };`）。
- * 版本は cache 名なので、中身が 1 バイトでも変われば**別の cache 世代**になり、
+ * バージョンは cache 名なので、中身が 1 バイトでも変われば**別の cache 世代**になり、
  * `activate` で古い世代が捨てられる。**ファイル名は変えない** ―― 生成された wasm ローダが
  * `.wasm` / `.mjs` を実名で結んでいるので、リネームは生成物の patch になる（KM D-140）。
  *
- * **版本をこのファイルに置く理由**: ブラウザが navigation 時に読み直してバイト比較するのは
- * `sw.js` だけ。版本を manifest 等に分離すると新しい SW がインストールされず、
+ * **バージョンをこのファイルに置く理由**: ブラウザが navigation 時に読み直してバイト比較するのは
+ * `sw.js` だけ。バージョンを manifest 等に分離すると新しい SW がインストールされず、
  * 古い殻を配り続ける（KM D-141）。
  *
  * **このファイルはテンプレ**。配布されるのは dist に焼かれた `sw.js` だけ。
@@ -24,7 +24,7 @@
 // assets … };` に差し替える。テンプレ単体では動かない（`BUILD` が無い）が、テンプレは誰も配らない。
 // __PRECACHE__
 
-/** cache 名＝接頭辞＋版本。ここが世代を分ける（同じ URL でも版本がちがえば別 cache） */
+/** cache 名＝接頭辞＋バージョン。ここが世代を分ける（同じ URL でもバージョンがちがえば別 cache） */
 const CACHE = BUILD.cachePrefix + "-" + BUILD.version;
 
 /** オフラインのときに戻る 1 本（SPA なので `/` も `/index.html` も同じ shell） */
@@ -45,7 +45,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  // 版本違いの cache を捨ててからページを取りに来る
+  // バージョン違いの cache を捨ててからページを取りに来る
   event.waitUntil(
     caches
       .keys()
@@ -86,7 +86,7 @@ self.addEventListener("fetch", (event) => {
 
 /**
  * precache 一覧（`BUILD.assets` の鍵）を今の世代の cache へ入れる。
- * ponytail: 版本が変わると**全ファイルを再取得**する。転送が文句を言い出したら、
+ * ponytail: バージョンが変わると**全ファイルを再取得**する。転送が文句を言い出したら、
  * 前の cache からハッシュの同じものを写す（一覧にハッシュが載っているので足せる）。
  */
 async function precache() {
@@ -118,7 +118,7 @@ async function fromNetworkThenShell(event) {
   if (response?.ok) {
     // online の応答も shell として cache に書き戻す。iOS は **Cache Storage だけ消して SW 登録は
     // 生存**させることがあり（KP 実機事故 2026-12-23）、そのとき precache（install 時）だけが shell の
-    // 供給源だと、版本が変わって再 install が走るまで shell が永久に空 → offline 起動が治らない。
+    // 供給源だと、バージョンが変わって再 install が走るまで shell が永久に空 → offline 起動が治らない。
     // 検索は常に `SHELL` キーなので **navigation のリクエスト URL ではなく `SHELL` に書く**のが要点。
     // ponytail: navigation 応答は無条件で shell 扱い（1 ページ構成が前提）。マルチページ化したら content-type で絞る
     event.waitUntil(keepForOffline(SHELL, response));

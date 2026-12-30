@@ -58,7 +58,7 @@ fun HTMLElement.setStyles(styles: Map<String, String>) {
 /**
  * `data-*` 属性を載せる（`setData("item-id", id)` → `data-item-id`）。
  *
- * **あたり判定はこの属性を実物要素に載せるのが約束** ―― 判定を CSS で再現すると DOM 実寸とズレる
+ * **あたり判定はこの属性を実際の要素に載せるのが約束** ―― 判定を CSS で再現すると DOM 実寸とズレる
  *
  * @param name `data-` 以降の名前（ハイフン区切り）
  * @param value 値

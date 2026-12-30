@@ -3,7 +3,7 @@ package app.konpetolin.release
 import java.io.File
 
 /**
- * Xcode プロジェクト（project.pbxproj）の `MARKETING_VERSION` を版本源として読む書く（KT）。
+ * Xcode プロジェクト（project.pbxproj）の `MARKETING_VERSION` をバージョン源として読む書く（KT）。
  *
  * **設計判断: plist パーサで parse しない**（親 plan §8-3）。project.pbxproj は OpenStep plist で、
  * パーサで parse→serialize するとファイル全体が再構成され、巨大 diff と UUID 並べ替えで
@@ -25,11 +25,11 @@ public data class PbxprojSource(
             val hits = entryRegex.findAll(text).toList()
             check(hits.isNotEmpty()) { "$relativePath に `MARKETING_VERSION` がありません" }
             val values = hits.map { it.groupValues[2].trim() }.distinct()
-            // 複数 buildConfiguration（Debug/Release 等）で値が割れている = 単一正が壊れている。
+            // 複数 buildConfiguration（Debug/Release 等）で値が割れている = 単一の正が壊れている。
             // 現 bash の `head -n1` はこれを黙って隠していた。ここは通さない
             check(values.size == 1) {
                 "`MARKETING_VERSION` の値が混在しています（${hits.size} 箇所・${values.joinToString()}）。" +
-                    "全箇所一致が単一正の条件です"
+                    "全箇所一致が単一の正の条件です"
             }
             values.single().also { value ->
                 check(value.isNotEmpty()) { "`MARKETING_VERSION` の値が空です" }

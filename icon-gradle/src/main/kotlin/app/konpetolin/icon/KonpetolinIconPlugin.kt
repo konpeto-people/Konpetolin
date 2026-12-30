@@ -30,7 +30,7 @@ import kotlin.io.copyTo
  * dist を組むタスク（既定: `syncDist`・`wasmJsBrowserDistribution`）の finalizer として走るため、
  * `Sync` の掃除で消えても必ず焼き戻る（`generateServiceWorker` と同じ「組んだ後に焼く」順序）。
  * `generateServiceWorker` があるアプリでは「アイコン → SW 焼き」の順に寄せる（SW は dist を
- * ハッシュするので、アイコン差し替えが版本に必ず乗る）。
+ * ハッシュするので、アイコン差し替えがバージョンに必ず乗る）。
  *
  * 短い辺が [IconNorm.MIN_SIDE]px 未満の元画像はビルドを落とす（拡大誤魔化しの禁止・決定③）。
  *

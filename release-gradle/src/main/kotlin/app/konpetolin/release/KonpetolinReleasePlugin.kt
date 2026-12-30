@@ -12,7 +12,7 @@ import org.gradle.api.provider.Property
  * 優先度は `-P` プロパティ > この拡張 > yml（[registerReleaseTasks]）。
  */
 public abstract class KonpetolinReleaseExtension {
-    /** 版本源 spec（`gradleProperty:<key>` / `pbxprojMarketing:<path>`）。yml の `versionSource` と同義 */
+    /** バージョン源 spec（`gradleProperty:<key>` / `pbxprojMarketing:<path>`）。yml の `versionSource` と同義 */
     public abstract val versionSource: Property<String>
 }
 

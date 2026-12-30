@@ -22,8 +22,8 @@ KP は単画面でルータの実機検証ができず、「実機で確認で�
   - `Dialog.kt` … `dialog-overlay/dialog-card/dialog-title/dialog-message` + ボタン列 + カスタム body
   - `Buttons.kt` … `buttonPrimary/buttonGhost` の生成ヘルパ（クラス語彙の正書）
 - **`:konpetolin-shell`** に起動足場（wasmJs）: `konpetolinBoot { }` ＝ `elementById("root")` +
-  `runCatching { mount }` + 失敗時 `boot-error` 1 行（D4 の型をそのまま框架化）。
-- 版本: リポジトリ全体を **0.1.0** へ（`konpetolin-shell` 0.0.1 は骨格証明のみ。実身入りは 0.1.0）。
+  `runCatching { mount }` + 失敗時 `boot-error` 1 行（D4 の型をそのまま枠組み化）。
+- バージョン: リポジトリ全体を **0.1.0** へ（`konpetolin-shell` 0.0.1 は骨格証明のみ。実身入りは 0.1.0）。
 
 ## 3. 手順
 
@@ -49,6 +49,6 @@ KP は単画面でルータの実機検証ができず、「実機で確認で�
 
 - **DOM 構造の一致**: 部品が出すクラス/入れ子が KP の既存 CSS（レイアウト上書き）と噛み合わないと
   見た目が崩れる。KP 側の CSS は触らず、部品が KP と同じ構造を出す側に合わせる。
-- **wasm-dom の版本一致**: KP が引いている 0.2.1 と konpetolin が引く版本を揃える（同じ ~/.m2）。
-- **klib 版本一致**: konpetolin も kotlin 2.4.21 のまま（catalog 注記どおり）。
+- **wasm-dom のバージョン一致**: KP が引いている 0.2.1 と konpetolin が引くバージョンを揃える（同じ ~/.m2）。
+- **klib バージョン一致**: konpetolin も kotlin 2.4.21 のまま（catalog 注記どおり）。
 - 部品 API の作り過ぎ（ponytail 注意）: KP が今使っている形以上には作らない。

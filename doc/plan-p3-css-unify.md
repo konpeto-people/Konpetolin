@@ -22,7 +22,7 @@ Konpainter を統一パレット（マスコット由来・黄緑主役）に乗
 ## 3. Konpainter 移行（配色統一の手術）
 
 - **dist への乗せ方**: `:webDom` の `wasmJsMain.resources.srcDir(../../konpetolin/css)` で 3 枚が
-  resources として dist に乗り、SW の版本材料にも自動で入る（コピー手順を作らない）。
+  resources として dist に乗り、SW のバージョン材料にも自動で入る（コピー手順を作らない）。
 - **index.html**: `<link>` を `tokens.css → base.css → components.css → styles.css` の順で先頭に足す
   （アプリ固有 styles.css が最後に勝つcascade順）。`theme-color` を `#A8D8F8` に。
 - **styles.css 手術（色だけ・レイアウト不変）**:
@@ -38,7 +38,7 @@ Konpainter を統一パレット（マスコット由来・黄緑主役）に乗
 
 - KP が統一パレット（空 bg + 白フローティング + 黄緑アクセント + ink 輪郭）で**動く**（ビルド緑・dist 焼き込みに 3 枚が入る）。
 - クラス語彙辞書が kb にある。
-- **実機目視（ユーザー）**: KP 全画面（プレビュー / トグル / シート / ダイアログ / レイヤー面板 / ツールバー / 市松）。
+- **実機目視（ユーザー）**: KP 全画面（プレビュー / トグル / シート / ダイアログ / レイヤーパネル / ツールバー / 市松）。
   特に「黄緑 accent が白紙キャンバス上の機能要素（破線枠・chip 縁）で弱い」見立て → 実機で確認し
   必要なら機能用の別トークン（例: ink 境界）を P4 で追加。
 

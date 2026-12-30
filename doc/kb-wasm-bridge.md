@@ -1,7 +1,7 @@
 # kb: wasm の橋（実 DOM / ブラウザ API）の落とし穴
 
 **この文書は土台（`reactive` / `async` / `dom` / `js`）自身の教訓だけ**を書く。主語は
-external 宣言・`unsafeCast`・待ち（Promise）・皿・版本。
+external 宣言・`unsafeCast`・待ち（Promise）・皿・バージョン。
 
 - **アプリ（Konpetomoide）の使い方・画面・保存・用紙で決まったことはアプリ側に書く**。
   ここにアプリの型名や画面名は出さない
@@ -197,7 +197,7 @@ React 移植で `form.style.display = "block"`（非表示 `"none"`）を出し�
 露見しなかった（React 版も同じ書き方だったので latent）。
 
 - 出しかた・隠しかたは **`hidden` 属性**（`el.hidden = true/false`）。UA の `display:none` が
-  効いて、解除すればスタイルシートの display がそのまま复活する
+  効いて、解除すればスタイルシートの display がそのまま復活する
 - 詰まったら CSS を疑う前に **computed style とインライン style をCDPで実測**する
   （`getComputedStyle` と `getAttribute("style")` を並べて見る）。matched rules に勝ちルールが
   無いならインライン/`!important` の疑い
@@ -259,5 +259,5 @@ React 移植で `form.style.display = "block"`（非表示 `"none"`）を出し�
   **`app.konpetolin.{reactive,async,dom,js}` へ改名した**（決定 D-P6j・射程は土台のみ。
   アプリ本体の同名空間（例 Konpetomoide の `app.konpeto.konpetomoide.webapp.screens.*`）は
   アプリ固有型の住処としてそのまま）。条目本文の旧 package 表記は**歴史事実として書き換えない**。
-- 改名はソース移動 + import 一括置換のみ（API の増減なし）。版本は 0.2.0 → **0.2.1**
-  （読む側 KP / KM と同じ日に上げる・`serve-gradle` の既定版本も対）。
+- 改名はソース移動 + import 一括置換のみ（API の増減なし）。バージョンは 0.2.0 → **0.2.1**
+  （読む側 KP / KM と同じ日に上げる・`serve-gradle` の既定バージョンも対）。

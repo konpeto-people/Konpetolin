@@ -4,7 +4,7 @@
 にのっとって実装を行うこと。**のちにこのリポジトリについても kotlin-code-style で修正することを
 プランに加えたい**」
 
-## 対象と检查項目（skill `kotlin-code-style` のセルフレビュー準拠）
+## 対象と検査項目（skill `kotlin-code-style` のセルフレビュー準拠）
 
 - **KM**（`konpetomoide/webapp/src/wasmJsMain/kotlin` — screens/components/editor の 40+ ファイル）と
   **KP**（`konpainter/webDom/src/wasmJsMain/kotlin` — App/AppUi* 分割済み群）

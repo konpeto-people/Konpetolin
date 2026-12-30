@@ -14,7 +14,7 @@ Konpetomoide / Konpainter の 2 本の実証構成を統合した記録。**挙�
 
 ## 2. 継承した生きた教訓（出典付き）
 
-- **版本は sw.js 内に焼く**。manifest に分離すると新 SW がインストールされず古い殻を配り続ける（KM D-141。ブラウザが navigation 時にバイト比較するのは sw.js だけ）。
+- **バージョンは sw.js 内に焼く**。manifest に分離すると新 SW がインストールされず古い殻を配り続ける（KM D-141。ブラウザが navigation 時にバイト比較するのは sw.js だけ）。
 - **ファイル名ハッシュにしない**。生成 wasm ローダが `.wasm` / `.mjs` を実名で結ぶ（KM D-140）。
 - **`ok` でない応答も「死んでいる」扱い**で shell に落とす。Tailscale Serve は backend 死に時に **502 を正常応答として返す**ので `catch` だけだと空ボディ 502 が画面に出る（KM D-150 実測 2026-12-06）。
 - **自動 reload 禁止**。iOS Safari はセッション中にも sw.js を更新するため、controllerchange 自動 reload は作業中の状態を無断で食う（KP 2026-12-28 実バグ）。reload はユーザーのボタンタップのみ。`hadController` が無い初回制御取得ではバーを出さない。
@@ -35,9 +35,9 @@ inline style フォールバックで、konpetolin CSS 有無どちらでも自�
 
 - `generateServiceWorker` は **dist を入力にしない**（生成物循環）＋ `upToDateWhen { false }`。
   dist の張り替えで消えても finalizer が必ず焼き直す。
-- **黙って無版本を配らない**: マーカー欠落 / dist 不在・空 / `index.html` 不在は check で落とす。
-- **sw-client.js は走査の前に dist へコピー** → precache 一覧と版本の材料に入る（後コピーだと一覧外）。
-- 版本は「URL+ハッシュ一覧」の SHA-256 の 12 桁切り（Safari の表示で読める長さ・衝突は実用上無視）。
+- **黙ってバージョンなしを配らない**: マーカー欠落 / dist 不在・空 / `index.html` 不在は check で落とす。
+- **sw-client.js は走査の前に dist へコピー** → precache 一覧とバージョンの材料に入る（後コピーだと一覧外）。
+- バージョンは「URL+ハッシュ一覧」の SHA-256 の 12 桁切り（Safari の表示で読める長さ・衝突は実用上無視）。
 
 ## 5. kotlin-dsl / 設定キャッシュ実測メモ（pwa-gradle）
 
@@ -80,10 +80,10 @@ index.html は `<script src="./sw-client.js" defer></script>` 1 行だけ。inli
   remoteHost は実機経由でも常に `localhost`。発信元アドレスではスマホ/Mac を区別できない。
   区別はリクエスト系列（navigation + precache バースト）で読む。
 - **「バーが出ない」の最有力メカニズム（未確定・要注意）**: `skipWaiting=true` の冷起動で、
-  sw-client が listener を付ける前に新 SW が install→activate すると版本が**黙って飲み込まれ**、
-  以後同じ版本ではバーが出ない。更新バーの実機検証は必ず**全新版本を焼いてから**開くこと
-  （同一版本で開き直しても「出ない」が正しい）。
-- **結果**: Ktor 版 serveProd・新版本 `4980363f3897` で home screen PWA 実機確認 OK。
+  sw-client が listener を付ける前に新 SW が install→activate するとバージョンが**黙って飲み込まれ**、
+  以後同じバージョンではバーが出ない。更新バーの実機検証は必ず**全新バージョンを焼いてから**開くこと
+  （同一バージョンで開き直しても「出ない」が正しい）。
+- **結果**: Ktor 版 serveProd・新バージョン `4980363f3897` で home screen PWA 実機確認 OK。
   ログ系列 `/sw.js → / → precache 19 本 → /（リロード）→ /sw.js（変化なし）` を目視。
   JDK 自作サーバは正式に退役（plan-p5 §6）。
 

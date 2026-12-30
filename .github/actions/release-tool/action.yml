@@ -16,7 +16,7 @@ inputs:
     required: false
     default: ${{ github.workspace }}
   version-source:
-    description: 版本源 spec（省略時は対象の konpetolin-release.yml）
+    description: バージョン源 spec（省略時は対象の konpetolin-release.yml）
     required: false
     default: ""
   resolved:

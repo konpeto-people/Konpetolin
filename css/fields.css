@@ -4,7 +4,7 @@
  * 値の正書は KM `webapp/app/styles.css` の `.field-input`（TextSheet/ColorSheet/AlbumList で
  * 使用実証）→ konpetolin へ移管。アプリは `<link>` で素読みする（読む順: tokens → fields → …、
  * ターンは tokens → base → components の間に置いてよい）。
- * KM の見た目は**字节一致**（旧 `--bg`/`--text`/`--surface-hi` 別名がトークン同一値だったため）。
+ * KM の見た目は**バイト一致**（旧 `--bg`/`--text`/`--surface-hi` 別名がトークン同一値だったため）。
  * ダークでは親トークンに自追随する（地=灰・文字=星黄・枠=タン）。
  *
  * 注意: components.css の `.button-*`/.sheet 類と違い**この 1 クラスだけの薄いファイル**にした —

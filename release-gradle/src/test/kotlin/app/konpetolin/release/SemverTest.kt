@@ -36,7 +36,7 @@ class SemverTest {
     }
 
     @Test
-    fun `toString は版本源に書く文字列そのもの`() {
+    fun `toString はバージョン源に書く文字列そのもの`() {
         assertEquals("0.9.0", Semver(0, 9, 0).toString())
     }
 }

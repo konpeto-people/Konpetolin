@@ -12,7 +12,7 @@ import org.w3c.dom.HTMLElement
  * 下出しシート化されたダイアログ（`dialog-overlay / dialog-card / dialog-title / dialog-message`）。
  *
  * **中央配置は退役**（P11 B4・決定①「dialog も下出しに変えてよい」）: オーバーレイはシート族と
- * 同一の暗幕幾何、カードは `.sheet` と同一の幾何（浮动・全角丸 18・`--kl-sheet` 地・窓半分スクロール）を
+ * 同一の暗幕幾何、カードは `.sheet` と同一の幾何（フローティング・四隅角丸 18・`--kl-sheet` 地・窓半分スクロール）を
  * `overlays.css` 幾何正書から読む。`is-open` 開閉は `BottomSheet`（`.sheet-scrim`）と同じ機構。
  * z-index（積み順）はアプリ所有のまま（KP styles.css）。カスタム内容（入力欄など）は [card] へ
  * 呼び出し順どおり append し、ボタンは [button] が [.sheet-actions] 操作行へ遅延生成で下に足す
@@ -33,7 +33,7 @@ public class Dialog(
     /** 暗幕（`.dialog-overlay`）。`is-open` クラスで開閉する。 */
     public val overlay: HTMLElement = parent.appendSection("dialog-overlay")
 
-    /** 面板（`.dialog-card`）。カスタム内容の append 先（タイトル・メッセージの下に足される）。 */
+    /** パネル（`.dialog-card`）。カスタム内容の append 先（タイトル・メッセージの下に足される）。 */
     public val card: HTMLElement = overlay.appendSection("dialog-card")
 
     /** タイトル要素。 */

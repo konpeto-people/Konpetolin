@@ -26,7 +26,7 @@ import java.nio.file.Path
  *   kb-wasm-dom W-5）+ `index.html` へ**更新通知ダイアログ注入**（`__changed` 1 秒ポーリング。
  *   **自動リロードしない** — 作業中の絵を食べる。KP 2026-12-28 方針 / P2 sw-client と同じ思想）
  * - prod: `index.html` と `sw.js` のみ `no-cache`（Safari に旧 sw.js を止められない対策・kb-pwa-ios。
- *   アセットの番人は SW の版本世代）
+ *   アセットの番人は SW のバージョン世代）
  * - `.wasm` は `application/wasm` 必須（MIME が違うと `instantiateStreaming` が落ちる）。
  *   **既定テーブルは当てにしない**（KM 実測: `.map` が `x-navimap` になった）
  * - **`LocalFileContent` で返す**こと自体が重要: ここが `Last-Modified`/`ETag`/304
@@ -213,8 +213,8 @@ private suspend fun RoutingContext.serveIndex(staticDir: Path, dev: Boolean) {
 }
 
 /**
- * 任意パス用: `staticDir/<path>` を MIME 推定で返す。这い上がりは 400。
- * 本番の `sw.js` だけ no-cache（版本が変わればバイトが変わる設計の番人・Safari 対策）。
+ * 任意パス用: `staticDir/<path>` を MIME 推定で返す。這い上がりは 400。
+ * 本番の `sw.js` だけ no-cache（バージョンが変わればバイトが変わる設計の番人・Safari 対策）。
  */
 private suspend fun RoutingContext.serveStatic(staticDir: Path, path: String, dev: Boolean) {
     val resolved = resolveWithin(staticDir, "/" + path)

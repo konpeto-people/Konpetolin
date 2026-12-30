@@ -14,7 +14,7 @@ import kotlin.js.JsArray
  *
  * 注意していること:
  *
- * - **`share` が在るだけでは足りない**（`canShare({files})` が偽のブラウザがある）。両方真のときだけ
+ * - **`share` が存在するだけでは足りない**（`canShare({files})` が偽のブラウザがある）。両方真のときだけ
  *   共有する
  * - **実在確認は `JsAny?` で宣言する**（`js/JsGlue.kt` の実測: `undefined` は `null` として落ちる）。
  *   非対応ブラウザで呼ぶと `TypeError` になるので、呼ぶ前に見る
@@ -95,7 +95,7 @@ private fun newSharePayload(files: JsArray<JsAny?>): SharePayload? =
  * 設定画面・probe はこれで「共有 / ダウンロード」のどちらの導線かを決める。
  * **実際に共有できるかは [canShareFiles]**がファイル列を渡して確かめる
  *
- * @return `navigator.share` と `navigator.canShare` が両方関数として在るか
+ * @return `navigator.share` と `navigator.canShare` が両方関数として存在するか
  */
 fun hasShare(): Boolean =
     shareNavigator() != null

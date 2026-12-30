@@ -45,7 +45,7 @@ external interface RtcHandle : JsAny {
      * track を 1 本載せて送る側にする。
      *
      * @param track `MediaStreamTrack` 実体
-     * @param stream 帰属ストリーム（相手側の `onTrack` にまとめて届く）
+     * @param stream 所属ストリーム（相手側の `onTrack` にまとめて届く）
      * @return `RTCRtpSender`（ここでは使わない）
      */
     fun addTrack(
@@ -152,7 +152,7 @@ external interface CandidateJson : JsAny {
 
 /** `track` イベント（相手側の track が着いた）。 */
 external interface TrackEventLike : JsAny {
-    /** 帰属ストリーム（通常 1 本。`MediaStream` 実体）。 */
+    /** 所属ストリーム（通常 1 本。`MediaStream` 実体）。 */
     val streams: JsArray<JsAny?>?
 }
 

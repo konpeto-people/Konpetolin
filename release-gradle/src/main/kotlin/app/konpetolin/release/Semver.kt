@@ -30,7 +30,7 @@ private val STRICT_SEMVER = Regex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9]
  * 厳密 semver として読めるか。読めなければ null（**例外ではなく null** —
  * ゲートが「非厳密は失敗」という**政策を明示的に判定**するため、ここで落ちない）。
  *
- * @receiver 採番解決値や版本源から読んだ生文字列（前後空白は許容）
+ * @receiver 採番解決値やバージョン源から読んだ生文字列（前後空白は許容）
  */
 public fun String.asSemverOrNull(): Semver? {
     val match = STRICT_SEMVER.matchEntire(trim()) ?: return null
@@ -39,9 +39,9 @@ public fun String.asSemverOrNull(): Semver? {
 }
 
 /**
- * `releaseCheck` 用の述語。版本源の現値が厳密 semver かどうか。
+ * `releaseCheck` 用の述語。バージョン源の現値が厳密 semver かどうか。
  *
- * @receiver 版本源から読んだ現値
+ * @receiver バージョン源から読んだ現値
  */
 public val String.isStrictSemver: Boolean
     get() = asSemverOrNull() != null

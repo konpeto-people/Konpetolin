@@ -41,7 +41,7 @@
 
 ## 4. リスク
 
-- 载せ替えは DOM 出力を変えうる = 検査台の網から漏れると「動くが壊れる」になる。
+- 載せ替えは DOM 出力を変えうる = 検査台の網から漏れると「動くが壊れる」になる。
   検査台に無いセレクタ（新部品の markup）は**載せ替え前に契約表へ追記**してから入る
 - konpetolin-ui は PWA アプリ（KP/KM）前提の部品（safe-area・キーボード inset・SW 更新バー連動）が
   混在する。プレゼンは WebView/ブラウザ全屏・ホストサーバ配信なので、依存する CSS 変数
@@ -66,8 +66,8 @@
 | 3 | **標準ボタン** | `button.btn`（`.mini .primary .warn .down`）＝契約 §4/§4.1・検査 :114,:141,:163,:238 | `.button-primary/.button-ghost/.wide/.button-danger`（components.css） | 肌だけ **②**（`.btn` の地を `--kl-accent` 等に）。クラス置換は **③** | :114-115,141,163-171,238 | `.btn` は契約 frozen。フル置換は「btn 追放」契約改訂として承認必須 |
 | 4 | **大ボタン** | `button.pad-send`（★§2）・`button.mic-toggle.on`（★§3）・`.host-burger.down`（§4） | 同上（`.button-primary.wide` の肌） | 肌だけ **②**。ラベル・クラス名は frozen | :314,325,341-350 | ラベル文言も契約。肌寄せだけなら安全 |
 | 5 | **セグメントトグル** | `div.mode[role=group]>button`（active=`on`+`aria-pressed`）＝★§2・:322-329。狭窓 `.host-tabs` も同系 | `SegmentedToggle.kt` + `.toggle-row/.toggle/.toggle-thumb`（動くピル） | DOM 載せ替えは **③**。色だけ ② | :322-329 | konpetolin 版は DOM が別物（ピル・is-selected）。載せ替えるなら契約 §2 書き換え+実機 |
-| 6 | **モーダル（URL/QR）** | `dialog.urls`（native `<dialog>`・`showModal`・`:modal`・★§4.1）+ `::backdrop` | `Dialog.kt`（`.dialog-overlay/.dialog-card`・native でなく div オーバーレイ） | DOM 載せ替えは **③**。肌だけ **②**（地=`--kl-surface`・backdrop=`--kl-scrim-strong`） | :121-122,211-213,217-227 | **native dialog + Esc/backdrop 挙動が契約そのもの**。载せ替えると Esc 衝突検査の設計が変わる。非推奨寄り |
-| 7 | **スクリム・面板の肌** | `.host-scrim`（黒35%）・`dialog::backdrop`（黒62%）・面板地 `--surface` | `--kl-scrim/--kl-scrim-strong/--kl-sheet`（85% fix 済み）+ `overlays.css` の面板縁 | ② | :217-227（背景閉じは挙動検査・色無関係） | 透明度の唯一のツマミ `--kl-sheet` にプレゼンも乗せる。KP/KM と menu 透明度統一 |
+| 6 | **モーダル（URL/QR）** | `dialog.urls`（native `<dialog>`・`showModal`・`:modal`・★§4.1）+ `::backdrop` | `Dialog.kt`（`.dialog-overlay/.dialog-card`・native でなく div オーバーレイ） | DOM 載せ替えは **③**。肌だけ **②**（地=`--kl-surface`・backdrop=`--kl-scrim-strong`） | :121-122,211-213,217-227 | **native dialog + Esc/backdrop 挙動が契約そのもの**。載せ替えると Esc 衝突検査の設計が変わる。非推奨寄り |
+| 7 | **スクリム・パネルの肌** | `.host-scrim`（黒35%）・`dialog::backdrop`（黒62%）・パネル地 `--surface` | `--kl-scrim/--kl-scrim-strong/--kl-sheet`（85% fix 済み）+ `overlays.css` のパネル縁 | ② | :217-227（背景閉じは挙動検査・色無関係） | 透明度の唯一のツマミ `--kl-sheet` にプレゼンも乗せる。KP/KM と menu 透明度統一 |
 | 8 | **一覧行・リスト** | `ul.rows[role=listbox]`・`li.row(.sel/.is-onair/.quiet/.is-hidden)[data-sel="true"]`・`.row-text/.row-sub/.fresh`＝§4/§7・check-dom-diff | `.layer-row/.layer-name/.layer-chip`（components.css） | 肌だけ **②**。行 DOM 載せ替えは **③** | check-dom-diff・:124-137 | `data-sel="true"` と ↑↓+Enter ピッカーが契約。行 markup の載せ替えは副作用大 |
 | 9 | **バッジ・件数・接続灯** | `.badge.{kind}`（★§1）・`.n` pill・`.dot.up/.down`（★§1）・`.share-tag/.share-bad/.idle-tag/.mic-engine` | 色は `--kl-accent/--kl-danger/--kl-chip` 等に。専用クラス語彙は konpetolin に無し | 色だけ **②** | :271,292 | 形（pill/灯）はプレゼン固有。流用実体は色トークン |
 | 10 | **入力欄** | `textarea#text.pad-input`（★§2）・`#nick`・`.url-text`（★§4.1 value マスク）・`.note-input`・`.host-add input` | **KM の `.field-input`**（Konpetomoide `webapp/app/styles.css:334-344`・textarea/input 兼用・TextSheet/ColorSheet/AlbumList で使用実証）→ **konpetolin `components.css` へ移管**（overlays.css 移管 P6.6 の前例）→ プレゼンは DOM 不変で肌だけ寄せる | 移管あと **②**（P9-0 当初の「④ 対応なし」は不正確。対応は konpetolin 本体でなくアプリ側に存在した） | :301,312,134-137,237-243 | 移管は konpetolin+KM（KP の `.project-name-input` は独自のまま触らない）+プレゼンの 3 repo を跨ぐ。DOM 不変の橋渡しなので契約は傷まない |
@@ -76,7 +76,7 @@
 | 13 | **弾幕・字幕・共有レイヤー** | `.danmaku-area/-stage/-item/-nick`・`.subtitle-band/-final/-interim`・`.share-layer>video.share-video`＋`--travel` style | 対応なし | **④** | :280-288 | 契約 §1 の核。載せ替え対象外 |
 | 14 | **起動行・ローダ** | `RES/index.html` の起動行・`p.no-wasmgc`（§5・検査未配＝宿題）・`p.no-page` | base.css `.booting/.boot-error` + `Boot.kt`（色は `--kl-*`） | ②（小） | §5 は検査なし | embed の index.html 正規化と合わせる。no-wasmgc 検査追加は P9 の隙間で可 |
 | 15 | **ルーティング** | path ベース `/p /d /h /m/<token>`（ホストサーバ契約） | `HashRouter.kt`（hash ベース） | **④** | サーバルーティング（check-api） | hash にするとサーバ URL 契約が壊れる。不採用 |
-| 16 | **Sheet（下シート）** | プレゼンに下シート無し（モーダルのみ） | `BottomSheet.kt`+`.sheet` 語彙 | ①（ただし**新規導入**は契約表追記が先） | 新 markup＝検査台に無い | 载せ替えではなく新 UI 追加。やるなら契約 §追記＋検査追加→実機 |
+| 16 | **Sheet（下シート）** | プレゼンに下シート無し（モーダルのみ） | `BottomSheet.kt`+`.sheet` 語彙 | ①（ただし**新規導入**は契約表追記が先） | 新 markup＝検査台に無い | 載せ替えではなく新 UI 追加。やるなら契約 §追記＋検査追加→実機 |
 
 ### ギャップ記録（流用先が無くて見えた konpetolin の空き）
 
@@ -88,12 +88,12 @@
 ### 選別結果（2026-12-29・ユーザー決定「基本、①②を移行したい。③は reject で OK」）
 
 - **移行対象（②・DOM 不変の橋渡し）**: #1 配色トークン / #2 フォント / #3,4,8 の**肌だけ** /
-  #7 スクリム・面板 / #9 色 / #10（KM `.field-input` の konpetolin 移管 → 肌寄せ）/ #14 ローダ起動行
-- **reject（③=契約を書き換える载せ替え）**: #5 セグメントトグルの DOM 置換 / #6 native dialog →
+  #7 スクリム・パネル / #9 色 / #10（KM `.field-input` の konpetolin 移管 → 肌寄せ）/ #14 ローダ起動行
+- **reject（③=契約を書き換える載せ替え）**: #5 セグメントトグルの DOM 置換 / #6 native dialog →
   `Dialog.kt` 置換 / #3,4,8 のクラス置換系。理由: 契約・検査台・実機の承認コストが
   「見た目の統一」という便益に見合わないとユーザー裁定
 - **見送り（④）**: #11,12,13,15（現行維持）
-- **#16 下シート**: 「载せ替え」の対象 DOM がプレゼンに存在しない（新規 UI の追加）。選別の
+- **#16 下シート**: 「載せ替え」の対象 DOM がプレゼンに存在しない（新規 UI の追加）。選別の
   「①」ではあるが移行ではないため**本選外の別提案**として保留
 - `.sr-only` の base.css 追加は #1 パスに便乗してkonpetolin へ小追加してよい（契約外・無傷）
 
@@ -115,11 +115,11 @@
 - konpetools `Kmp/web/build.gradle.kts`: `copyKonpetolinCss`（隣接 `../../konpetolin/css/tokens.css` を
   dist 直下へ。`sync/checkEmbeddedDist` の前に走るよう dependsOn。実体の repo 複製を避けるため
   同梱時は `index.html` の `<link>` 先頭読み）
-- konpetools `index.html`: `/assets/tokens.css` を styles.css の**前**に追加（konpetolin の読む順约定）
+- konpetools `index.html`: `/assets/tokens.css` を styles.css の**前**に追加（konpetolin の読む順の約束）
 - konpetools `styles.css`: `html.light` 13 変数のうち 8 を `--kl-*` へ写す（bg=空色・fg/text=茶・
   accent=黄緑・surface=白・line=タン・sel/onair/fresh=accent/highlight の alpha 派生）。
   映写機可読性優先の `--question/--error/--warn` はパレット外の中深色のまま維持。
-  新ツマミ `--panel`（dark=`--surface` 従来 / light=`--kl-sheet` 85%）を ☰ 面板と URLs モーダルに適用、
+  新ツマミ `--panel`（dark=`--surface` 従来 / light=`--kl-sheet` 85%）を ☰ パネルと URLs モーダルに適用、
   backdrop と host-scrim は `--kl-scrim-strong/--kl-scrim` へ（fallback 値で単体も可）
 - konpetolin `css/base.css`: `.sr-only` 共通化（§5 ギャップの ① 小物）
 - **実測バグ修正（light 再検証中に見つかった既存バグ・プレゼン側）**: 司会画面は boot の
@@ -130,15 +130,15 @@
 
 ゲート実測: `:web:syncEmbeddedDist` 緑 → 同梱 `tokens.css` は konpetolin 実体と diff 一致・
 serve 200 → `checkEmbeddedDist` 緑 → **check-browser 51/0**（修正前後とも）。CDP スクリーンショットで
-light 司会/☰ 面板/上映と reload-起動 light を目視（塗れ確認）。**残=ユーザー実機**（ライト/ダーク
-切替・☰ 面板・URL モーダル・入力欄の見た目）。
+light 司会/☰ パネル/上映と reload-起動 light を目視（塗れ確認）。**残=ユーザー実機**（ライト/ダーク
+切替・☰ パネル・URL モーダル・入力欄の見た目）。
 
 **dark 肌のユーザー要求（2026-12-30・実機確認中のフィードバック）**: 黒背景をやめ、①背景を灰色
-`#2e3237`、②面板 `--panel` を灰の 85% 半透明（light の `--kl-sheet` と同じ透明感の约定）、
+`#2e3237`、②パネル `--panel` を灰の 85% 半透明（light の `--kl-sheet` と同じ透明感の約束）、
 ③通常文字を mascot 星黄 `--kl-highlight`、④黄緑ボタン（accent を `--kl-accent` に統一）の文字を
 light と同じ茶 `--kl-text` に変更。sel/onair は黄緑の alpha 派生へ寄せた。可読性維持組
 （question/error/warn・dim・弾幕 shadow）は不変。DOM・契約不変のまま check-browser 51/0 再走、
-司会/☰ 面板/URL モーダルの CDP スクリーンショットで塗れ目視確認済み。
+司会/☰ パネル/URL モーダルの CDP スクリーンショットで塗れ目視確認済み。
 
 ### 選び方
 
@@ -151,11 +151,11 @@ light と同じ茶 `--kl-text` に変更。sel/onair は黄緑の alpha 派生�
   多数あり、components.css 全体を後から読むと肌が変わる（実測調査で確認）。薄い 1 ファイルで
   「入力欄だけ」を配る。読む順は tokens → fields（KM index に link 追加・コピーは syncDist/syncDevDist）
 - KM: 自前 `.field-input` 定義を削除（`.color-rgb` 等の個別調整は残す）。CDP 実測で
-  **light=空/タン枠/茶文字/角丸 10・dark=灰/タン/星黄**（移管前と字节一致）
+  **light=空/タン枠/茶文字/角丸 10・dark=灰/タン/星黄**（移管前とバイト一致）
 - プレゼン（DOM 不変・クラスはそのまま）: 枠をタン 1px・大入力欄の角丸 10 へ。教訓を 1 つ得た——
-  `.field-input` の「空色の地」は**白カードの上**の约定で、空ページ上にそのまま置くと同色になる。
+  `.field-input` の「空色の地」は**白カードの上**の約束で、空ページ上にそのまま置くと同色になる。
   そこでプレゼンは「**地は器と 1 段違う面**」で選択（ページ上の pad/note/host-add=`--surface`、
-  パネル内の url-text=`--bg` の空色＝KM のカード上実例と同じ関係）。約定として kb-css-vocabulary に登记
+  パネル内の url-text=`--bg` の空色＝KM のカード上実例と同じ関係）。約定として kb-css-vocabulary に登記
 - ゲート: konpetolin `build` 緑（CSS のみ・**publish/lock 不要**）。プレゼン sync/check/
   **check-browser 51/0**。KM `syncDist` 緑（8080 配信中）。KM の Kotlin は無変更
   → **KM の作業ツリーはリファクタ解禁状態**（この記録以降、私は KM を触らない）
@@ -208,7 +208,7 @@ C-5 は本計画の実装完了後に別途議論（ピッカー新部品の要�
 | `button.pad-send` / `button.mic-toggle`（§2/§3 大ボタン・文言 frozen） | `button.button-primary.wide.pad-send` / `…wide.mic-toggle` | クラス**追記**・ラベル文言不変。`.wide` は既存 |
 
 - **見た目の変化（意図的）**: 白地 1px 枠・角丸 0.45rem の React 系譜肌 → konpetolin 正書
-  （枠 2px タン・角丸 14・primary 黄緑地茶文字・ghost 透過→プレゼンは地が面板なのでそのまま）。
+  （枠 2px タン・角丸 14・primary 黄緑地茶文字・ghost 透過→プレゼンは地がパネルなのでそのまま）。
   ライト/ダーク両対応・新色なし
 - 検査: `check-browser.ts` の `.btn` セレクタ 8 箇所（`OPEN_URLS` helper・:114-115・URL 行・
   表示ボタン・QR 拡大等）→ `.button-ghost/.button-primary` 基準へ。textContent アサートは無傷
@@ -232,12 +232,12 @@ C-5 は本計画の実装完了後に別途議論（ピッカー新部品の要�
 - `p.badge.{kind}`・`span.badge.small.{kind}`・`span.dot.up/.down` は**契約 DOM のまま**。
   `components.css` に `.badge`（小 pill 地）と `.dot`（灯 2 色）の基本肌を新設し、プレゼンは
   自前肌を削除して kind 色・blink などの固有修飾だけ残す
-- 契約は「§2/§1 の该 rows に**正書参照**の注記」のみ（DOM 差分ゼロ・検査不変）。
+- 契約は「§2/§1 の該当行に**正書参照**の注記」のみ（DOM 差分ゼロ・検査不変）。
   新色なし（up=accent/down=danger・既存マスコット色）
 
 #### バッチ 3 実施記録（2026-12-30・実機待ち）
 
-- `components.css` に `.badge`（large・letter-spacing・accent——プレゼンの実測肌を字节等価で昇格）と
+- `components.css` に `.badge`（large・letter-spacing・accent——プレゼンの実測肌をバイト等価で昇格）と
   `.dot`/`.dot.down`（up=`--kl-accent`・down=`--kl-danger`）を新設。KM/KP は `.badge/.dot` 自前定義なし
   （衝突調査済み・P9-b と同じ手順）
 - プレゼン: 旧 `.badge` 地と `.dot` 地を削除（kind 色 `question`/`toc` pill・`.screen.sharing` 縮小・
@@ -292,7 +292,7 @@ C-5 は本計画の実装完了後に別途議論（ピッカー新部品の要�
   `div.toggle-thumb`+`button.toggle`×2・選択=`is-selected`+`aria-pressed`・`type="button"` 明記）。
   check-browser に `is-selected` 検査 2 件追加（55→**57**）。既存 `.mode button` クリック検査は無変更で通る
 - **部品修正（正書側）**: `SegmentedToggle` のボタンに `type="button"` — 既定 submit だと
-  pad-form 内でトグル押下が送信になる（潜伏地雷）。**配給はユーザー決定の新方式**: 版本を上げず
+  pad-form 内でトグル押下が送信になる（潜伏地雷）。**配給はユーザー決定の新方式**: バージョンを上げず
   0.2.5 のまま `publishToMavenLocal` 上書き → 読む側は `--refresh-dependencies`（AGENTS.md 更新済み）
 - konpetools: toml 0.2.4→0.2.5（一度だけの実勢への整列）+ `konpetolin-ui` 依存追加。
   Pad.kt は「器を先に作って構築は render 宣言の後」（local fun は宣言前参照不可）。

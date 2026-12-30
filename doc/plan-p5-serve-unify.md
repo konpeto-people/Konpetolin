@@ -55,10 +55,10 @@ KP の `:webServer`（Ktor 2 本 + logback + OSV 除外抱え）と KM の `:dev
 
 - **JDK HttpServer の挙動差**: URI デコード・HEAD 等の細部。KP の用途（GET のみ・素の静的）では
   問題にならないが見積り根拠は実機確認（§4）。
-- **ポート番号の约定**: KP 本番 9080 は tailscale serve が借りている運用そのもの。plugin 経由でも
+- **ポート番号の約束**: KP 本番 9080 は tailscale serve が借りている運用そのもの。plugin 経由でも
   同じ番号を渡す（運用変更なし）。
 - detachedConfiguration 解決は mavenLocal 前提（KP settings に mavenLocal() あり・B-1 と同じ前提）。
-- serve-gradle と konpetolin-serve の**版本ズレ**（plugin が古い 0.1.0 を要求し続ける）→
+- serve-gradle と konpetolin-serve の**バージョンズレ**（plugin が古い 0.1.0 を要求し続ける）→
   extension の `serveVersion` convention を plugin 定数に一致させ、上げる日は両方同じ commit で。
 
 ## 6. 決定変更記録（2026-12-29・実装後の実機で）
@@ -77,11 +77,11 @@ KP の `:webServer`（Ktor 2 本 + logback + OSV 除外抱え）と KM の `:dev
   出さない**ことを確認（curl 実測・2026-12-29）。つまり旧 webServer も同じだったわけで、
   **バー回帰の真因は未確定**。アクセスログ付きの新サーバで実機を再度見た上で切り分ける
   （「`GET /sw.js` の再取得が来ているか」が読めるのが新しい武器）。
-- 依存の増減: konpetolin の網に ktor 3.5.0 / logback 1.5.34 が入った（KP の実証済み版本・
+- 依存の増減: konpetolin の網に ktor 3.5.0 / logback 1.5.34 が入った（KP の実証済みバージョン・
   audit は No issues）。coroutines は **JVM ツールの推移依存**であり、アプリの klib 網には
   一度も載らない（AGENTS の「ライブラリは coroutines を引かない」は klib の約束・適用外と明記）。
-- **結末（2026-12-29 実機 OK）**: Ktor 版 serveProd・新版本 `4980363f3897` を tailscale 経由の
+- **結末（2026-12-29 実機 OK）**: Ktor 版 serveProd・新バージョン `4980363f3897` を tailscale 経由の
   home screen PWA で開き、「新しいアプリが配信されています」バー→リロード成功。アクセスログで
   install 系列（`/sw.js` → precache 19 本 → navigation）を確認。P5 実機チェック完了。
-  前回の「何も出ません」は**前版本が黙って飲み込まれていた**疑い（race・未確定）。
+  前回の「何も出ません」は**前バージョンが黙って飲み込まれていた**疑い（race・未確定）。
   教訓は `doc/kb-pwa-shell.md` §7。JDK 自作サーバは正式退役。

@@ -3,7 +3,7 @@ package app.konpetolin.release
 import java.io.File
 
 /**
- * `gradle.properties` の `<key>=` を版本源として読む書く（KM `version=`・KP `konpainter.app.version=`）。
+ * `gradle.properties` の `<key>=` をバージョン源として読む書く（KM `version=`・KP `konpainter.app.version=`）。
  *
  * 1 キー = 1 行を契約とする（**重複キーは failure** — bash の `head -n1` は重複を黙って先頭採用して
  * いた。ここは通さない）。改行コード（LF/CRLF）はマッチ範囲の外なので書き換えでも保持される。
@@ -23,7 +23,7 @@ public data class GradlePropertySource(
             check(hits.size == 1) {
                 when (hits.size) {
                     0 -> "$fileName にキー `$key` がありません"
-                    else -> "$fileName にキー `$key` が ${hits.size} 個あります（単一正が壊れています）"
+                    else -> "$fileName にキー `$key` が ${hits.size} 個あります（単一の正が壊れています）"
                 }
             }
             hits.single().value.substringAfter('=').trim().also { value ->

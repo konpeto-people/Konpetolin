@@ -5,7 +5,7 @@
 # public リポジトリの定義ファイルを誰でも PR できるため、タグを動かすまで callers は無傷）。
 #
 # 権限は呼び出し側 job の `permissions` から継承（contents: write / pull-requests: read）。
-# 版本の読み書き・ゲート判定のロジックはここにも書かない — release tool タスク（composite
+# バージョンの読み書き・ゲート判定のロジックはここにも書かない — release tool タスク（composite
 # action 配布・PAT 不要）が正。このファイルが持つのは GitHub API / git の配線だけ。
 #
 # 手順の歴史（bash ゲート時代）: KM/KP/KT の release.yml コピー → 漂移 → 本ファイルへ集約。
@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       version-source:
-        description: "版本源 spec（gradleProperty:<key> / pbxprojMarketing:<path>）"
+        description: "バージョン源 spec（gradleProperty:<key> / pbxprojMarketing:<path>）"
         required: true
         type: string
       dry-run:

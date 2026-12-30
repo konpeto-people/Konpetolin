@@ -3,7 +3,7 @@
 # release.yml（thin caller）はこのファイルから `releaseYmlRender` で生成される。
 # 更新: ここを編集 → 再生成 → diff を PR に。漂移は `releaseYmlCheck` が赤くする。
 
-# 版本源: ルート gradle.properties の version=（konpetolin のアプリ版本＝配給版本）
+# バージョン源: ルート gradle.properties の version=（konpetolin のアプリバージョン＝配給バージョン）
 versionSource: gradleProperty:version
 
 # リリース・ツールのピン（§9-6: タグピン必須・更新は新タグ + 1 行 PR）

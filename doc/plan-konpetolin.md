@@ -5,7 +5,7 @@
 
 ## 1. 目的
 
-Konpetomoide / Konpainter に重複実在する「Kotlin/Wasm + 実 DOM + Service Worker の WPA の殻」
+Konpetomoide / Konpainter に重複して実在する「Kotlin/Wasm + 実 DOM + Service Worker の WPA の殻」
 と「UI 部品・CSS」を konpetolin に集約し、アプリは**ドメインと画面の組み立てだけ**
 書けばよい状態にする。見た目の統一化を konpetolin 側で担保する。
 
@@ -13,7 +13,7 @@ Konpetomoide / Konpainter に重複実在する「Kotlin/Wasm + 実 DOM + Servic
 
 ```
 アプリ（Konpetomoide / Konpainter / 新アプリ）
- ├─ :konpetolin-pwa   … SW テンプレ・版本焼き・dist・index 殻・更新オーバーレイ（JS + Gradle 規約）
+ ├─ :konpetolin-pwa   … SW テンプレ・バージョン焼き・dist・index 殻・更新オーバーレイ（JS + Gradle 規約）
  ├─ :konpetolin-shell … 起動足場・SW 更新 UI・hash ルータ
  ├─ :konpetolin-ui    … Sheet / Dialog / Button / PillGroup / Toggle / LayerRow …
  ├─ :konpetolin-css   … design token + reset + 部品スタイル（素の CSS 配付）
@@ -24,7 +24,7 @@ Konpetomoide / Konpainter に重複実在する「Kotlin/Wasm + 実 DOM + Servic
 
 - バンドルも minify もしない。CSS は `<link>` の素ファイル、SW はテンプレ＋生成 1 行差し替え。
 - ライブラリが coroutines / serialization を引かない方針は新層も同じ（必要時は層ごとに明示判断）。
-- kotlin 版本一致が命（klib metadata）。突合の自動化は P7。
+- kotlin バージョン一致が命（klib metadata）。突合の自動化は P7。
 - 配給は mavenLocal のまま（決定 D-U4）。
 - 教訓は `doc/kb-*.md`（append-only）、進捗は `doc/PROGRESS.md`。
 
@@ -40,7 +40,7 @@ Konpetomoide / Konpainter に重複実在する「Kotlin/Wasm + 実 DOM + Servic
 | P4 | Kotlin 層（shell 起動足場・hash ルータ・UI 部品） | D4 D7 | KP の inline sheet/dialog/toggle が konpetolin 部品に置換され App.kt が痩せる。KM の Router がテストごと移動 |
 | P5 | dev/prod サーバ統一 `konpetolin-serve` | D6 | KP の `:webServer` が消え、同一機能を konpetolin-serve が担う（port 退避・dev 注入・dist 配信） |
 | P6 | KM 移行（大物での汎用性確認）＋土台吸収（package を app.konpetolin.* へ） | 全 D | KM が konpetolin 座標で立ち、wasm-dom リポジトリはアーカイブ。両アプリ実機確認 |
-| P7 | 宿題（CI 配給・semver・版本突合自動化） | D10 | 各宿題の子計画で定義 |
+| P7 | 宿題（CI 配給・semver・バージョン突合自動化） | D10 | 各宿題の子計画で定義 |
 | P8 | konpetools 参入（内蔵=embed モード）・プレゼンの konpetolin 化 | 2026-12-29 ユーザー依頼 | `plan-p8-konpetools-embed.md`。`Kmp/web` が konpetolin 座標で立ち、`app.konpetolin.embed` プラグインで内蔵成果物。実機 10 項目 OK。wasm-dom 退役の完了条件がここで閉じる |
 | P9 | プレゼンフロント UI の段階載せ替え（流用部品洗い出し表からユーザー選別） | 2026-12-29 ユーザー依頼 | `plan-p9-konpetools-ui-cutover.md`。P8 が入口。載せ替えごとに DOM 契約検査＋実機 |
 | P10 | konpetolin テーマ体系: ダークモード相当トークン 1 枚＋適用ヘルパ | 2026-12-29 ユーザー依頼 | `plan-p10-dark-theme.md`。パレット目視ゲート→tokens.css→追随（KP/KM 既定はライト維持） |
@@ -61,7 +61,7 @@ Konpetomoide / Konpainter に重複実在する「Kotlin/Wasm + 実 DOM + Servic
 
 ## 5. リスク
 
-- **版本突合**: konpetolin（klib）とアプリの kotlin 版本一致は機械的でない（wasm-dom と同じ穴）→ P7。
+- **バージョン突合**: konpetolin（klib）とアプリの kotlin バージョン一致は機械的でない（wasm-dom と同じ穴）→ P7。
 - **mavenLocal の限界**: 別マシン / CI でビルドできない状態は当面続く（D-U4 の許容範囲）。
 - **CSS 置換の破壊半径**: KM styles.css は「完コピ凍結＋`@media print` 対応」の教訓あり。
   上書きでなく新層追加＋段階置換で触る。KP の 931 行も inline class と1:1 対応で置く。

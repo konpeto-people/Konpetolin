@@ -1,7 +1,7 @@
 package app.konpetolin.release
 
 /**
- * 採番ゲートの判定結果（release.yml の bash ゲート「解決 → 審査 → bump 可否」の集約正）。
+ * 採番ゲートの判定結果（release.yml の bash ゲート「解決 → 審査 → bump 可否」を集約した唯一の正）。
  *
  * 各分岐を `sealed interface` で明示する — bash 実装では「何をスキップして何を失敗にするか」が
  * comments と exit code に散っていた（しかも 3 リポで漂移）。判定の政策はここに 1 本。
@@ -28,12 +28,12 @@ public sealed interface GateOutcome {
 }
 
 /**
- * Release Drafter が解決した版 [resolved] と版本源の現値 [current] から bump 可否を判定する。
+ * Release Drafter が解決した版 [resolved] とバージョン源の現値 [current] から bump 可否を判定する。
  *
  * 大小比較は [Semver] の数値比較（`sort -V` と key 演算の分裂をここで統合）。
  *
  * @param resolved ドラフター解決値。空/空白/無しは「対象なし」＝ [GateOutcome.NoTarget]
- * @param current 版本源（gradle.properties / pbxproj）から読んだ現値
+ * @param current バージョン源（gradle.properties / pbxproj）から読んだ現値
  */
 public fun resolveGate(
     resolved: String?,
@@ -57,7 +57,7 @@ public fun resolveGate(
 
         resolvedSemver < currentSemver -> GateOutcome.Rejected(
             "解決値 $resolvedSemver は現値 $currentSemver より古いバージョンです。" +
-                "published Release のタグと版本源を確認してください",
+                "published Release のタグとバージョン源を確認してください",
         )
 
         else -> GateOutcome.Bump(resolvedSemver)

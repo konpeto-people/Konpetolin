@@ -3,18 +3,18 @@ package app.konpetolin.release
 import java.io.File
 
 /**
- * 版本源（**アプリ版本の単一正**）の読み書き接口（親 plan §2 軸 1・§8-1）。
+ * バージョン源（**アプリバージョンの単一の正**）の読み書きの口（親 plan §2 軸 1・§8-1）。
  *
  * キー名・置き場所は統一しない — KM `gradle.properties:version=` /
  * KP `konpainter.app.version` / KT `pbxproj MARKETING_VERSION` の差は**意味の差**
- * （アプリ版本 vs Gradle project.version vs Xcode 語彙）。この接口が「リポの差を吸収する
- * 共通口」で、統一するのは挙動（単一正・厳密 semver・**書き手はこの実装のみ**）だけ。
+ * （アプリバージョン vs Gradle project.version vs Xcode 語彙）。この口が「リポの差を吸収する
+ * 共通口」で、統一するのは挙動（単一の正・厳密 semver・**書き手はこの実装のみ**）だけ。
  *
  * 読み書きは `Result` で返す（`runCatching` 前提。失敗理由はゲート/チェックが文言に出せる形で）。
  */
 public sealed interface VersionSource {
     /**
-     * 版本源の現値を読む（trim 済み文字列。**厳密 semver かはここでは判定しない** —
+     * バージョン源の現値を読む（trim 済み文字列。**厳密 semver かはここでは判定しない** —
      * 判定は [resolveGate] / `releaseCheck` の政策）。
      *
      * @param root リポジトリのルートディレクトリ
@@ -23,7 +23,7 @@ public sealed interface VersionSource {
     public fun read(root: File): Result<String>
 
     /**
-     * 版本源の現値を [version] に書き換える（**唯一の書き手**。sed を各リポに置かない）。
+     * バージョン源の現値を [version] に書き換える（**唯一の書き手**。sed を各リポに置かない）。
      *
      * 版以外の一バイトも動かないこと（インデント・改行コード・他の行）が実装契約。
      * 現値が既に [version] と同値なら何も書かない（no-op・成功）。
@@ -73,17 +73,17 @@ internal fun relativeFile(
 ): File {
     val file = File(root, relativePath)
     val rootPath = root.canonicalFile.path + File.separator
-    check(file.canonicalFile.path.startsWith(rootPath)) { "版本源がルート外を指しています: $relativePath" }
+    check(file.canonicalFile.path.startsWith(rootPath)) { "バージョン源がルート外を指しています: $relativePath" }
     return file
 }
 
 /**
- * 相対パスの版本源ファイルを解決し存在まで検証する（`VersionSource` 実装クラス共通の読み取り入口）。
+ * 相対パスのバージョン源ファイルを解決し存在まで検証する（`VersionSource` 実装クラス共通の読み取り入口）。
  *
  * @param root リポジトリのルートディレクトリ
  * @param relativePath ルートからの相対パス（[relativeFile] でルート外検査付き）
- * @param label エラー文言に使う文件の呼び名（キー名や `pbxproj` など、読み手に何が無いかわかる語）
- * @return 存在する文件。不在は例外（呼び出し側の `runCatching` が `failure` に変換する）
+ * @param label エラー文言に使うファイルの呼び名（キー名や `pbxproj` など、読み手に何が無いかわかる語）
+ * @return 存在するファイル。不在は例外（呼び出し側の `runCatching` が `failure` に変換する）
  */
 internal fun requireSourceFile(
     root: File,
@@ -101,7 +101,7 @@ internal fun requireSourceFile(
  * 差分行数 == [expectedDiffLines] かつ総行数不変でなければ**保存せずに落ちる**（実装事故を
  * リポジトリに書かない）。検証を 1 本に集約し、実装クラスごとの検証の甘さの漂移を防ぐ。
  *
- * @param sourceFile 保存先（[requireSourceFile] で解決済みの文件）
+ * @param sourceFile 保存先（[requireSourceFile] で解決済みのファイル）
  * @param before 書き換え前の全文
  * @param after 書き換え後の全文
  * @param expectedDiffLines 動くべき行数（`gradle.properties` は 1・`MARKETING_VERSION` は該当行数）

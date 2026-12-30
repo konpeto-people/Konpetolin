@@ -15,7 +15,7 @@ import kotlin.js.JsArray
  * ## Kotlin 2.4.21 / wasmJs の実測（2026-11-21）
  *
  * - **`kotlin.js.JsFun` は使えない**（`Unresolved reference 'JsFun'`）。`@JsFun("...")` で
- *   JS の関数本体を文字列で渡す手は、この版本では通らない
+ *   JS の関数本体を文字列で渡す手は、このバージョンでは通らない
  * - **通るのは `external interface` + `unsafeCast`**。メソッドはそのまま呼べるし、
  *   **有るか分からないプロパティは `JsAny?` で宣言すれば `undefined` が `null` として落ちる**
  *   ＝「`x in prototype` かどうか」の実在確認がこれで作れる
@@ -198,7 +198,7 @@ private fun JsArray<JsAny>.firstOrNull(): JsAny? =
  *
  * `kotlinx-browser` 0.5.0 を sources jar で引いて**実在を確認**してから足している（2026-11-21）:
  *
- * - `PointerEvent` は **`org.w3c.dom.pointerevents` に在る**。ただし `clientX` / `clientY` は
+ * - `PointerEvent` は **`org.w3c.dom.pointerevents` に存在する**。ただし `clientX` / `clientY` は
  *   `MouseEvent` 由来で **`Int`**。**ブラウザズーム 150% だと JS 側は小数で渡す**（`234.66667…`。
  *   ズームで px が拡大される実測と同じ状況）ので、**座標は `Double`
  *   で読む言い直しを 1 個置く**（`setPointerCapture` / `hasPointerCapture` は宣言済みなので使わない）

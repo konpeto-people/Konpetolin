@@ -1,7 +1,7 @@
 package app.konpetolin.release
 
 /**
- * `konpetolin-release.yml`（各リポの**リリース設定・単一正**）を読む。
+ * `konpetolin-release.yml`（各リポの**リリース設定・単一の正**）を読む。
  *
  * YAML ライブラリは積まない（konpetolin の依存を増やさない約束・YAGNI）。
  * 対応形式は平坦な `key: value` と行頭 `#` コメントのみ — 値側の `:` は保持する

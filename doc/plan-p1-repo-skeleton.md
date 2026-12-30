@@ -11,7 +11,7 @@ konpetolin を「ビルド・整形・監査・mavenLocal 配給が一通り回�
 ## 2. 手順
 
 1. **Gradle wrapper / 整形設定を wasm-dom からコピー**（gradle 9.8.1 / .editorconfig / .gitignore）。
-   既存リポジトリと同型にして版本 ping-pong を避ける。
+   既存リポジトリと同型にしてバージョン ping-pong を避ける。
 2. **settings.gradle.kts**: `rootProject.name = "konpetolin"` + `include(":konpetolin-shell")`。
    リポジトリは google / mavenCentral / gradlePluginPortal のみ（wasm-dom 依存は P2 で `mavenLocal()` を足す）。
 3. **gradle/libs.versions.toml**: kotlin **2.4.21**（アプリ・土台と一致が命）/ spotless 8.7.0 /
@@ -27,7 +27,7 @@ konpetolin を「ビルド・整形・監査・mavenLocal 配給が一通り回�
    commonTest スモーク 1 本（「wasm klib と jvm が両方組める・jvmTest が緑」の証明が目的）。
    package は決定 D-U1 のとおり **`app.konpetolin.*`** で始める。
 7. **osv-scanner.toml**: wasm-dom の logback 3 件除外を同理由で継承（buildTooling が同じ ktlint を引くため）。
-8. **README.md / agents.md**: コマンド・版本の約束・配給（mavenLocal）・doc 慣習（progress-flow）を短く。
+8. **README.md / agents.md**: コマンド・バージョンの約束・配給（mavenLocal）・doc 慣習（progress-flow）を短く。
 9. **生成・確認**: `./gradlew build --write-locks` →
    `./gradlew dependencies --configuration buildTooling --write-locks` →
    `./gradlew build audit publishToMavenLocal`。

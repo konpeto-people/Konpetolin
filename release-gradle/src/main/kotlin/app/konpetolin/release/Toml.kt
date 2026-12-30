@@ -4,7 +4,7 @@ import java.io.File
 
 /**
  * `libs.versions.toml` の `[versions]` ブロックからキー 1 個を読む
- * （`releaseCheck` の軸 2/3 突合用 — pin されている `konpetolin` 版本と `kotlin` 版本）。
+ * （`releaseCheck` の軸 2/3 突合用 — pin されている `konpetolin` バージョンと `kotlin` バージョン）。
  *
  * TOML パーサは積まない（YAGNI・読取専用で必要な形は `key = "value"` のみ・
  * konpetolin は依存を増やさない約束）。`[versions]` 以外のブロック（`[libraries]` 等の
