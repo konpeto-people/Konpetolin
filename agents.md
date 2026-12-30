@@ -4,6 +4,12 @@
 知見はトピック別 `doc/kb-*.md`（append-only・出典タスク ID 付き）。計画は機能ごとに
 `doc/plan-*.md` へ**実装前**に書く（progress-flow 準拠）。✅ はユーザー確認 OK を受けてから。
 
+## ブランチ運用（2026-12-30 確定）
+
+- 実装・ドキュメントの変更は**必ずブランチを切って PR** で入れる。**main への直接 push は禁止**
+- 例外はリリース処理自身が出す bump commit（`chore(release): v* [skip ci]`）のみ。
+  これは GITHUB_TOKEN が main へ直接 push する（再発火防止の `[skip ci]` 付き）
+
 ## コマンド
 
 ```sh
