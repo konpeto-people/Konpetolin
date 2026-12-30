@@ -81,7 +81,7 @@ internal fun checkBuildInfoDrift(
 }
 
 /** 生成されるソースそのもの（KDoc は kotlin-code-style 準拠で意図を書く） */
-private fun buildInfoSource(
+internal fun buildInfoSource(
     packageName: String,
     className: String,
     version: String,
@@ -101,5 +101,4 @@ private fun buildInfoSource(
         /** 厳密 semver 文字列（bump はゲートを通るため生成時点では非厳密値は入らない） */
         public const val APP_VERSION: String = "$version"
     }
-
     """.trimIndent() + "\n"
