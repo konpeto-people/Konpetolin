@@ -49,3 +49,17 @@
   wasm 境界を越えて使えない＝JS 例外の型/タイミングが変わるので変換対象ゼロ）。AppRuntimePaintGestures
   427/ControllerSelection 422 は単一状態機械・密集 use-case のため「行数目的の分割はしない」で同居維持。
   ゲート: build 緑・wasmJsBrowserTest 139+jvmTest 131 全緑
+- **KM 分 済**（`be8fc9f`・緑確認済）: SurfaceProbe 443→329+`SurfaceProbeFixture`、ImageProbe 415→290+
+  `AvifEncodeProbe`（magic バイト判定の独立責務）。拡張/top-level 化 15 本超（`drawItem` 群→`Canvas2dDraw`
+  拡張・`distanceTo`/`isUiTarget`/`thumbIndexAt` 等）。`getOrDefault(false)` 黙り込み 2 箇所を fold に
+  （失敗=false=化けファイル防止側と明示）。見送り: PageGestures 459/StripDragController 424 は単一
+  ジェスチャ状態機械、`mount*` 組み付け規約の public は不変。ゲート: build 緑・jvmTest 274 全緑
+- **プレゼン分 済**（konpetools `0f25349`・緑確認済）: **Host.kt 1245→8 ファイル分割**（入口/HostMount
+  状態と生命線/HostDom/HostRender/HostShare/HostExport/HostSse/HostBridge・同 package 宣言移動のみ・
+  作業者が元コードとの逐語照合スクリプトで本体一致を確認）。Spike 568→267+`SpikeRtc`。core/api から
+  JSON パース/handlers 13 本（`PresentationApi` の internal 拡張）/responses を分割。try/catch→runCatching
+  （PresentationHTTP は IAE 選別再スローで同一・funnelLocked の try/finally は温存）。**内蔵成果物再ビルド
+  込み**（checkEmbeddedDist OK・差分は wasm 名ハッシュと `$mountHost$`→`$HostMount$` シンボル名のみ、
+  JS Interop 286 キーと画面文字列集合は完全一致）。ゲート: core/contract macosArm64Test 緑・shell/web
+  compile 緑。**ユーザー実機推荐**: lt-serve を再起動（GUI ターミナル）して司会/参加画面の目視か
+  check-browser（古い lt-serve は起動時読みの旧バンドルを配り続ける点に注意）
