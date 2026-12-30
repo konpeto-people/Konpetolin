@@ -186,3 +186,81 @@ light と同じ茶 `--kl-text` に変更。sel/onair は黄緑の alpha 派生�
 着手順の目安（もし解禁するなら）: **C-2 → C-1**（ボタン一掃を 1 バッチ）→ C-3 → C-6/C-7（新部品）
 → C-5。C-4/C-8/C-9 は「やらない」側の判断材料を表に残す。前提として P9-a/b/c と P10 が
 先に済んでいること（トークンが統一された後にやると C-n ごとの差分が色だけでなくなる）。
+
+## 7. 解禁実施計画（2026-12-30 ユーザー決定「やる価値がありそうなところをやりたい。C-5 は実装後に議論」）
+
+対象 = C-1・C-2・C-3・C-6・C-7。**C-4/C-8/C-9 は不採用確定**（§6 の評価どおり）。
+C-5 は本計画の実装完了後に別途議論（ピッカー新部品の要否とセット）。
+ゲートは §6 大原則どおり: 契約更新 → 検査更新 → **ユーザー承認** → 実装 →
+`syncEmbeddedDist`/`checkEmbeddedDist` → check-browser 全網 → 実機（プレゼン 10 項目+載せ替え画面）。
+
+### バッチ 1（C-1+C-2 セット）: ボタン一掃 — `.btn` 語彙の追放
+
+クラス名写像（契約 §2/§3/§4/§4.1 の書き換え対象）:
+
+| 現（契約） | 載せ替え後 | 備考 |
+|---|---|---|
+| `button.btn` | `button.button-ghost` | Host tools・モーダル行ボタン・取消し ほか全 15+ 箇所 |
+| `button.btn.primary` | `button.button-primary` | 黄緑地・茶文字（`--kl-on-accent`） |
+| `button.btn.mini` / `btn primary mini` | `button.button-ghost.mini` / `button-primary.mini` | **`.mini` を components.css に新設**（`padding:5px 11px; font-size:13px; white-space:nowrap; border-radius:10px` — `btn mini` の系譜で名が直結。サイズはプレゼン現状肌に近い値。ユーザー要求「司会画面のボタンは前の見た目どおり小さく」で 2026-12-30 `.compact` 案から差し替え。KM の自前 `.compact` と同系譜 — KM は将来一本化できる）。**司会画面の toolbar/行内/モーダルのボタンはすべて `.mini` を付ける**（大ボタンは §2/§3 の `wide` のみ） |
+| `.btn.warn` | `.button-ghost.warn`（`.warn` は**プレゼン固有修飾として凍結維持**） | warn 色は既存のPresenter 色そのまま。新色を作らない原則 |
+| `.btn.clap` / `.btn.host-burger[.down]` | `.button-ghost.clap` / `.button-ghost.host-burger[.down]` | 固有名（契約 §4）は修飾として維持 |
+| `button.pad-send` / `button.mic-toggle`（§2/§3 大ボタン・文言 frozen） | `button.button-primary.wide.pad-send` / `…wide.mic-toggle` | クラス**追記**・ラベル文言不変。`.wide` は既存 |
+
+- **見た目の変化（意図的）**: 白地 1px 枠・角丸 0.45rem の React 系譜肌 → konpetolin 正書
+  （枠 2px タン・角丸 14・primary 黄緑地茶文字・ghost 透過→プレゼンは地が面板なのでそのまま）。
+  ライト/ダーク両対応・新色なし
+- 検査: `check-browser.ts` の `.btn` セレクタ 8 箇所（`OPEN_URLS` helper・:114-115・URL 行・
+  表示ボタン・QR 拡大等）→ `.button-ghost/.button-primary` 基準へ。textContent アサートは無傷
+- konpetolin: `components.css` に `.mini` 1 個の追記のみ（CSS のみ・publish 不要）
+- プレゼン: `components.css` link + `copyKonpetolinCss` include 追加。`.warn/.clap/.host-burger` の
+  固有肌だけプレゼン `styles.css` に残す
+
+### バッチ 2（C-3）: Pad のコメント/質問切替 → `SegmentedToggle`
+
+- `div.mode[role=group]>button.on` → `div.toggle-row[role=group]>.toggle-thumb+.toggle[.is-selected][aria-pressed]`
+  （konpetolin-ui `SegmentedToggle.kt` を使用・N=2・ピル JS 幅計算済み）
+- `role=group` は**アプリ側で row に付与**（部品改造=0.2.6 publish を挟まない。KP/KM の次回
+  publish 時に部品側へ寄せるかは別論）
+- **Host の `div.mode.host-tabs` は今回対象外**: ボタン内に `span.n` 件数ラベルを内包し
+  `SegmentedToggle(labels: List<String>)` API が足りない。件数付きタブの形は **C-5 議論で扱う**
+- 契約 §2（Pad 行 48）書き換え + 検査追加: ピルの存在・`is-selected` 切替・`aria-pressed` 整合、
+  既存の「質問トグルで placeholder/送信ラベル」検査はセレクタのみ追随（SSE ラベル連動は不変）
+
+### バッチ 3（C-6）: バッジ/灯 — 肌のみ正書化（**クラス名不変**）
+
+- `p.badge.{kind}`・`span.badge.small.{kind}`・`span.dot.up/.down` は**契約 DOM のまま**。
+  `components.css` に `.badge`（小 pill 地）と `.dot`（灯 2 色）の基本肌を新設し、プレゼンは
+  自前肌を削除して kind 色・blink などの固有修飾だけ残す
+- 契約は「§2/§1 の该 rows に**正書参照**の注記」のみ（DOM 差分ゼロ・検査不変）。
+  新色なし（up=accent/down=danger・既存マスコット色）
+
+### バッチ 4（C-7）: 空状態・ステータス行 — クラス名保持の追記方式
+
+- 原案の `.kl-empty/.kl-statusline` 新設改名は**取り下げ**、`components.css` に `.empty`（淡 1 行）と
+  `.statusline`（status 行の淡字）を新設し、既存クラスに**追記**（`p.pane-empty.empty`、
+  `p.pad-foot.statusline`、`p.host-foot.statusline`、`footer.status.statusline`）
+- 契約は追記の記載のみ（既存セレクタ検査はすべて無傷）。便益は「将来 KP/KM が同じ正書を読める」こと
+
+### バッチ 1 実施記録（2026-12-30・実機待ち）
+
+- 見た目の検討経緯（ユーザー承認プロセス）: スクショ比較を `konpetolin/preview/batch1/` にて実施。
+  ①`btn` 正書化で toolbar 大きすぎる → **`.mini` 策定**（全司会ボタン付与）②ghost を半透明案も
+  試す → 最終判断 **白地維持**（KM 前例どおり。プレゼン `styles.css` に `.button-ghost{background:var(--surface)}`）
+- 契約: `web-dom-contract.md` 冒頭に例外 1 件の注記 + §4 ボタン語彙注記 + §2/§3 の大ボタンクラス。
+  check-browser の `.btn` セレクタ 8 箇所を `button`/コンテナ基準へ（不文律 1 のラベル検索は不変）
+- 実装: konpetolin `components.css` に `.mini` 追記。プレゼン link/include + Host.kt 全ボタン +
+  Urls.kt 6 箇所 + Pad/Mic 大ボタン併記 + `styles.css` 旧 `.btn` 系廃止/`.warn`/`.clap` リネーム/
+  `button{cursor:pointer}` 追加（正書 base 側に無いのでプレゼン側）+ 大ボタン 2 個は寸法皿化
+- 教訓: **`__konpeFail` 型の「DOM 空」ガードと同じ罠が `mic-toggle.on` に無し**（`.mic-toggle.on` は
+  2 クラス指定で正書より常に強い。白地維持は `.on` にも効く）
+- 検査台の穴: `check-dom-diff.ts` の React ベースライン（`baseline-dom/`）はクラス名が変わるため
+  **ボタン語彙分は構造的に古くなる**（手動調査ツールでゲートではない。再台帳するなら新 markup で
+  取り直し）。`doc/plan-p9` §7 記録としてここに明記
+- ゲート: `syncEmbeddedDist`→`checkEmbeddedDist` 緑（7 files）→ **check-browser 55/0/0** → 実機待ち
+
+### ゲート（全バッチ共通）
+
+`:web:syncEmbeddedDist` → `:web:checkEmbeddedDist` → check-browser（55+α 件緑）→
+プレゼン実機（F-KJS §5-5 の 10 項目 + 載せ替えた画面の操作回帰）。konpetolin は CSS 追記のみ・
+`build` 緑（publish/lock 不要）。プレゼン `Kmp` の spotless 緑。
