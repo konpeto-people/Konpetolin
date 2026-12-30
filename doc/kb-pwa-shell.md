@@ -98,3 +98,4 @@ index.html は `<script src="./sw-client.js" defer></script>` 1 行だけ。inli
   **fallback は茶リテラル `#a55f33`** にする — `--kl-on-accent` を知らない旧ページでは
   fallback が発火するため、`#fff` 等の汎用 fallback を置くと旧ページでかえって読めない。
   （出典: sw-client.js・2026-12-30 修正。両テーマ CDP 実測 地#d0e898/文字#a55f33）
+- **更新バーは「旧ページの sw-client」が描く**（P11 B4・2026-12-30 実測）。sw-client.js の様式を変えても、**そのページのバーは読み込まれた時点の旧 sw-client**が描くので新フォームは「1 回リロードした後」の更新から。同様にバーは自己完結 inline style を維持（**旧ページは新しい overlays.css を読んでいる保証が無い**）。CDP で実更新 E2E するときは `skipWaiting:true` の環境だと更新が即座に有効化されてループしやすい（KP は true・KB §-B-18 の「1 タブで update して reload しない」を厳守）
