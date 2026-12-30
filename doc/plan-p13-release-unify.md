@@ -367,6 +367,12 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
 
 ### 11-5. タグ・ピン状態（2026-12-30 時点）
 
+- **初回 bootstrap（必須・published Release が 0 個のリポジトリで 1 回だけ）**:
+  GitHub Release を**版本源の現値で**手動 Publish する（例 konpetolin: tag `v0.2.5`・
+  KM: `v1.0.0`・KP: `v3.0.0`・KT: `v0.9.0`）。無いと release-drafter が前回タグを見つけられず
+  `0.0.1` から採番を始め、**ゲートが正当に赤くする**（2026-12-30 konpetolin スモーク実測:
+  `releaseGate rejected: 解決値 0.0.1 は現値 0.2.5 より古い`）。ゲートを緩めるのは禁止 —
+  「タグと版本源のズレ」こそゲートが守るもの（§2 軸 1）
 - `release-v1` タグは **feat の main マージ後に作成**（B2 コードが main に載らないと
   `@release-v1` は解決できない）。スモーク: konpetolin 自身の `workflow_dispatch`(dry-run) →
   各リポ dry-run → 実マージ 1 件
