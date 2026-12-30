@@ -1,0 +1,101 @@
+# PR に semver ラベルを自動付与し、採番の根拠が揃っているかを検証する。
+# 判定規則本体は .github/release-drafter.yml（autolabeler の branch は正規表現リテラル
+# `/…/` で書く。閉じ `/` を忘れるとただの文字列比較に化けて二度と当たらない）。
+# 手順と約束: doc/plan-p13-release-unify.md §11-5（KM/KP と同家風・Konpetomoide 実測教訓を継承）
+
+name: PR Labels
+
+on:
+  pull_request:
+    # autolabeler が対応するイベント + ラベル付け替えにも反応させる。
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled, ready_for_review]
+
+# default token は読み取りのみ。ラベル書き込みはジョブ単位で付与する。
+permissions:
+  contents: read
+
+jobs:
+  autolabel:
+    name: semver ラベルを自動付与
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    # ジョブ単位の permissions は workflow レベルを置き換える（加算ではない）。
+    # 未指定のスコープは none になるため、pull-requests: write だけ書くと contents が消え、
+    # release-drafter が既定ブランチの .github/release-drafter.yml を読めずに
+    # 「Resource not accessible by integration」で落ちる。contents: read を必ず併記する。
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      # この run で付けたラベル（カンマ区切り）。下の check が採番根拠として数える。
+      labels: ${{ steps.autolabel.outputs.labels }}
+    steps:
+      # ブランチ名から semver:patch / semver:minor / skip-changelog を付ける。
+      # 既に付いたラベルは消さない（人が上書きできる状態を保つ）。
+      # 付けるラベルはリポジトリのラベルとして**先に作ってある**こと。存在しない名前は
+      # API が 422 を返してこのジョブが赤くなる（UI と違い API はラベルを作らない）。
+      - name: Autolabel
+        id: autolabel
+        uses: release-drafter/release-drafter/autolabeler@v7
+
+  check:
+    name: 採番根拠の検証
+    # autolabel が付けたラベルを数えたいので直列にする（並列だと間に合わない）。
+    needs: autolabel
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    # 上の autolabel と同じ理由で、使うスコープをこのジョブでも明示する
+    # （release-drafter は config を contents API から読む）。
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # 設定が壊れていたらラベルの話はできないので、先に release-drafter.yml を読ませる。
+      # base と PR head の両方のスナップショットを検証する（YAML / スキーマ）。
+      # ラベル snapshot の不一致で赤にしないため continue-on-error にし、**設定が読めなかった
+      # ときだけ**次のステップで赤くする: check-pr は config の読み込みに失敗すると labels
+      # output を出さない。読めていればラベル不一致でも output は出る（空なら skip 扱い）。
+      - name: Check PR（release-drafter.yml の妥当性）
+        id: check
+        continue-on-error: true
+        uses: release-drafter/release-drafter/check-pr@v7
+      - name: 設定が読めないときだけ赤くする
+        if: steps.check.outputs.labels == ''
+        run: |
+          echo "::error::.github/release-drafter.yml が読めない / スキーマを通らない（上の Check PR のログに YAML とスキーマのエラーが出る）"
+          exit 1
+      # 採番根拠の有無をここで決める。
+      #
+      # なぜ check-pr に数えさせないか: check-pr は**イベント payload のラベル snapshot
+      # しか見ない**（上流 README 明記）ので、autolabeler が同じ run で付けたラベルが見えない。
+      # そのラベル付与が起こす labeled イベントは**新しい run を作らない**（GITHUB_TOKEN 起源の
+      # pull_request は opened / synchronize / reopened 以外 run にならない・GitHub の再帰防止）。
+      # だから「あとで labeled が走って緑に戻る」は起きない（実測: opened の赤が残った）。
+      #
+      # では payload を書き換えて check-pr に渡すか? → 無理。runner は**各 `uses:` ステップの
+      # 直前に event payload ファイルをメモリ上の github.event から書き戻す**（actions/runner の
+      # ActionRunner.RunAsync → ExecutionContext.WriteWebhookPayload）。塗り替えは成功しても
+      # check-pr に届かなかった（実測）。だからラベルの合否は `run:` の中に置く。
+      # 数える対象は「payload のラベル + autolabeler がこの run で選んだラベル」。
+      - name: 採番根拠のラベルが付いているか
+        env:
+          PAYLOAD_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          AUTOLABELED: ${{ needs.autolabel.outputs.labels }}
+        run: |
+          given=$(jq -rn \
+            --argjson payload "${PAYLOAD_LABELS}" \
+            --arg autolabeled "$AUTOLABELED" \
+            '((($payload // []) + ($autolabeled | split(",") | map(select(. != "")))) | unique | .[])')
+          echo "payload=${PAYLOAD_LABELS} / autolabel=${AUTOLABELED:-（無し）}"
+          echo '採番根拠に数えるラベル:'
+          if [ -n "${given}" ]; then
+            echo "${given}" | sed 's/^/  - /'
+          else
+            echo '  - （無し）'
+          fi
+          if echo "${given}" | grep -Exq 'semver:(major|minor|patch)|skip-changelog'; then
+            echo '採番根拠あり'
+          else
+            echo "::error::採番根拠のラベルが無い。ブランチ名を fix/… feature/… docs/… のいずれかにするか、人が semver:major|minor|patch か skip-changelog を付けてください"
+            exit 1
+          fi
