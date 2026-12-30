@@ -20,6 +20,15 @@ dependencies {
     testImplementation(kotlin("test"))
 }
 
+gradlePlugin {
+    plugins {
+        create("konpetolinRelease") {
+            id = "app.konpetolin.release"
+            implementationClass = "app.konpetolin.release.KonpetolinReleasePlugin"
+        }
+    }
+}
+
 // konpetolin と同じ約束: STRICT ロック（解決が 0 個でも「ロックが無い」を通さない）
 dependencyLocking {
     lockMode = LockMode.STRICT

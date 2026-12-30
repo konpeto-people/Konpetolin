@@ -296,3 +296,78 @@ public 化で構造的分裂は消えたが、**定義ファイルが誰でも�
   `releaseYmlCheck`）+ composite action 同梱 + `release-v1` タグ + konpetolin 自身でドッグフード。
   **B2 完了時に本 plan へ「契約凍結節」を追記する**（タスク署名・生成 yml の書式・spec 表記の実値 —
   KM/KP/KT の並列セッション作業者がこれ 1 本で作業できる状態にする）
+
+## 11. 契約凍結節（B2 完了・2026-12-30）— KM/KP/KT の作業者は**この節だけ**見れば実装できる
+
+konpetolin 側に実体はもう存在する（この節はその実値の写し）。変更は必ず本節を先に更新してから実装。
+
+### 11-1. 配置（実在ファイル）
+
+| 配置 | 内容 |
+|---|---|
+| `release-gradle/` | 単独ビルド。core（`app.konpetolin.release`）+ プラグイン `app.konpetolin.release` |
+| `.github/actions/release-tool/` | composite action（tool 配布・PAT 不要）+ `host/`（tool 実行用 mini host） |
+| `.github/workflows/release-lib.yml` | reusable workflow（配線の正 1 本・`@release-v1` 参照） |
+| `konpetolin-release.yml` | konpetolin 自身のリリース設定（ドッグフード済） |
+| `.github/workflows/release.yml` | **生成物**（`releaseYmlRender` の出力・実物サンプルとして参照可） |
+
+### 11-2. tool の叩き方（tool mode・CI とローカル同一経路）
+
+```sh
+<konpetolin>/gradlew -p <konpetolin>/.github/actions/release-tool/host \
+  -PkonpetolinRelease.repo=<対象リポ> [以下 -P] <task>
+```
+
+| task | 追加 -P | 挙動 |
+|---|---|---|
+| `releaseGate` | `resolved=<drafter解決値>` `outputsFile=<env path>` | `skip/bump/version` を env に追記。Rejected は失敗で落ちる |
+| `releaseBump` | `setVersion=x.y.z` | 版本源を書き換え（唯一の書き手・版以外 1 バイト動かさない） |
+| `releaseCheck` | `konpetolin=<隣接 path>`（既定 `<repo>/../konpetolin`) | 軸 1 版本源 / 軸 2 pin / 軸 3 kotlin。対象無しの軸はスキップ宣言、失敗は exit 1 |
+| `releaseYmlRender` | `config=<yml名>`（既定 `konpetolin-release.yml`) `dryRun=true` | `<repo>/.github/workflows/release.yml` を生成 |
+| `releaseYmlCheck` | — | 再生成 diff ゼロで緑（PR CI に推奨） |
+
+共通: `source=<spec>`（省略可 — 省略時は `konpetolin-release.yml` の `versionSource`）。
+`-Prepo` 無しで host を叩くと盛大に失敗する（事故防止の標識検査）。
+
+### 11-3. 各リポ側の接続（これが増える全部）
+
+1. `konpetolin-release.yml`（新設・正）:
+   ```yaml
+   versionSource: gradleProperty:version        # KM
+   # versionSource: gradleProperty:konpainter.app.version   # KP
+   # versionSource: pbxprojMarketing:KonpeTools.xcodeproj/project.pbxproj  # KT
+   konpetolinRef: release-v1
+   ```
+2. `release.yml` を **`releaseYmlRender` で生成**（旧 bash 版は上書き削除される。~30 行の
+   thin caller: 発火(`push:main` + `workflow_dispatch.dry-run`)・permissions・concurrency・
+   `uses: konpeto-people/Konpetolin/.github/workflows/release-lib.yml@<konpetolinRef>` のみ）
+3. （ローカル便益）`settings.gradle.kts` の `pluginManagement` に
+   `includeBuild("../konpetolin/release-gradle")`、build に `id("app.konpetolin.release")` を適用
+   → `./gradlew releaseCheck` が生える（`konpetolinRelease { versionSource.set(...) }` か
+   `konpetolin-release.yml` を読む）
+4. `release-drafter.yml`（ラベル政策）は**そのまま**。`gradle.properties` 等の版本源の位置もそのまま
+
+### 11-4. reusable workflow の入出力（呼び出し側が触る契約）
+
+- inputs: `version-source: string`（必須）・`dry-run: boolean`（既定 false）
+- job `bump-and-draft`: checkout → drafter dry-run（解決）→ setup-java(temurin 21) →
+  tool gate（outputs env）→ bump(tool) → git commit/push（`chore(release): v<x> [skip ci]`）→
+  drafter draft（`commitish` = bump SHA）。dry-run=true で書き込み系を全部スキップ
+- 権限は呼び出し側の `permissions`（`contents: write` + `pull-requests: read`）に継承従属
+- composite action inputs: `mode=gate|bump|check|render|check-yml` / `repo` / `version-source` /
+  `resolved` / `set-version` / `outputs-file` / `dry-run`
+
+### 11-5. タグ・ピン状態（2026-12-30 時点）
+
+- `release-v1` タグは **feat の main マージ後に作成**（B2 コードが main に載らないと
+  `@release-v1` は解決できない）。スモーク: konpetolin 自身の `workflow_dispatch`(dry-run) →
+  各リポ dry-run → 実マージ 1 件
+- **タグを動かしたら callers は追随 PR（1 行）を出すまで旧版で動き続ける**（意図した挙動・§9-6）
+
+### 11-6. 実測済（B2 ドッグフード）
+
+- konpetolin 自身: `releaseCheck` 緑（0.2.5・軸 2/3 は「自リポに pin キー無し」でスキップ宣言）、
+  `releaseYmlRender`/`releaseYmlCheck` 緑
+- 模擬 consumer リポ E2E: pin 0.2.4 ≠ 0.2.5 で軸 2 赤（文言に直し方）/ gate bump=true+env 出力 /
+  現状維持 / ダウングレード失敗 / render→bump→check-yml 緑 / `-Prepo` 無し host は失敗
+- jvm テスト 26 緑（config 解析・yml 生成の決定的性・置換漏れ検査を含む）

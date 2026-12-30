@@ -1,0 +1,3 @@
+このディレクトリは konpetolin リリース・ツールの mini host です（対象リポジトリではない）。
+実行には -PkonpetolinRelease.repo=<対象リポ path> が必須（付けないと releaseGate 等が失敗します）。
+詳細: doc/plan-p13-release-unify.md §11
