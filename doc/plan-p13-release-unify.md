@@ -99,6 +99,8 @@
   （`--write-locks` と組になる作業なので自動化しない方が安全）
 - **決定④（KT の pbxproj）**: **ツールの VersionSource に入れる（推奨。**「sed で pbxproj を書く」は
   テストすべき部分の筆頭。golden test で守る）/ KT だけ現状 bash のまま**
+- **決定⑤（アプリ版本の wasmJs 参照・§8-2）**: **採用して B7 で実装（推奨）** / やらない
+  （BuildInfo 生成プラグイン。版本の単一正をそのままビルド成果物に流す）
 
 ## 5. 工程（承認後）
 
@@ -113,6 +115,9 @@
 - **B6**: 突合タスク（軸 2/3）を 3 リポの `releaseCheck` に組み込み、P7 宿題「kotlin 突合の機械化」を
   完了として閉じる。doc 更新（各 agents.md「リリース」→ konpetolin 参照 1 行・kb-release.md に
   教訓、release-drafter の落とし穴（正規表現リテラルの罠）も集約）
+- **B7（決定⑤承認時）**: `buildinfo-gradle`（プラグイン `app.konpetolin.buildinfo`）— ビルド時に
+  VersionSource（軸 1 の正）から版本を読み `BuildInfo.kt`（`const val APP_VERSION`）を
+  `build/generated` に生成して wasmJs source set に接続。 consumers は `buildinfo { source.set("gradleProperty:…") }` だけ書く
 - 旧 release.yml の bash ゲートは移植先から**削除**（置換。併存させない）
 
 ## 6. 検証ゲート
@@ -131,3 +136,64 @@
 - release-drafter のラベル語彙の統一（アプリ固有政策として各リポに残す）
 - Maven Central / Plugin Portal 配給（P7 のまま）
 - タグ名の統一（`v*` は drafter 側設定・各リポの現状維持）
+- `CURRENT_PROJECT_VERSION`（build number・KT pbxproj に 2 箇所・現在 1 固定）— 採番対象外。
+  上げる運用が始まったら VersionSource のキー追加で対応（設計変更なしで入る）
+
+## 8. ユーザー質問への回答（2026-12-30）
+
+### 8-1. gradle.properties のプロパティ名は統一するのか → **名前は統一しない（しない方が正しい）**
+
+- ツールの入力が `--source "gradleProperty:<key>"` なので**仕組みとして統一は不要**（差は入力で吸収）。
+  そして統一しないことには**積極的な理由**がある: KM の `version=` は裸の Gradle `project.version`
+  （KM はアプリ単体なので「プロジェクト版本=アプリ版本」で意味が一致）。KP の
+  `konpainter.app.version` は「**アプリ版本 ≠ ライブラリ版本**」の意図的な分離（KP は klib を publish する
+  側で、裸 `version=` にすると自 library の配給版本までアプリ版本を名乗ってしまう）。
+  KT は `MARKETING_VERSION`（Xcode の語彙）。= 3 リポで**キー名の違いは意味の違い**であり、
+  語彙の統一は意味の破壊になる。
+- 本 plan が統一するのは**挙動**（単一正 1 個・厳密 semver・書き手はツールのみ・ゲート同一ロジック）で、
+  名前ではない。「 VersionSource spec（`gradleProperty:key` / `pbxprojMarketing`）」そのものが
+  「リポの_DIFF を吸収する共通接口_」= プラグイン化の本体。
+
+### 8-2. アプリ版本の wasmJs 参照（BuildInfo 生成・決定⑤）
+
+**生成ソース方式**（ランタイム読み込みは作らない）:
+- `app.konpetolin.release` プラグインに `buildinfo` 拡張を追加（B7）。ビルド時タスクが
+  **§2 の VersionSource と同じ読み取りコード**（`konpetolin-release` ライブラリ）で版本を-read し、
+  `commonMain` 向け生成ソースディレクトリに `BuildInfo.kt`（例:
+  `package <アプリの package>` `public object BuildInfo { public const val APP_VERSION: String = "3.0.0" }`）を
+  生成して kotlin source set に接続。consumer の設定は 3 行:
+  ```kotlin
+  buildinfo { packageName.set("com.konpainter.webdom"); versionSource.set("gradleProperty:konpainter.app.version") }
+  ```
+- この配置の根拠:
+  - `const val` なので実行時コストゼロ・**jvmTest からも読める**（`BuildInfo.APP_VERSION` が
+    厳密 semver 形式であることのテストが全リポで書ける=軸 1 のゲートとテストが同じ正を見る）
+  - **konpetolin の版本は入れない**（ユーザー言及どおり不要。境界は「アプリの版本だけ」）
+  - 版本 bump → wasm のバイトが変わる → SW precache が通常どおり更新される。これは**望ましい挙動**
+    （版本が変わったファイルが実際に変わる）。task input は版本文字列+package 名の所以、bump 時以外再コンパイルしない
+  - dev ビルドは gradle.properties の作業現値が入る（ローカル版の判別に使える）
+  - KT も `--source pbxproj` で同じ BuildInfo（プレゼン web の about 表示などが単一正から来る）
+- YAGNI 記録: git hash / build time の注入は**要求が出るまで作らない**
+  （入れると task input が毎回変わり全再ビルドの元凶になる。入れるなら dev only に限定）
+
+### 8-3. Konpetools の xcodeproj 同期は「同期」ではなく「単一正の唯一の書き手」
+
+- まず現状の事実: pbxproj の `MARKETING_VERSION = 0.8.2` は **2 箇所**（Debug/Release の
+  buildSettings）。**既に単一正として運用されている** — Xcode の archive と
+  `scripts/kn-release.sh` が同じ行を読む（スクリプト自身が「pbxproj を単一ソースに読む・
+  散在リテラル禁止・タグ/zip 名と一致させる」と明記）。**双方向の同期機構は元から不要**。
+  必要なのは「書き手の品質」だけ（現状は release.yml の sed が全 occurrences を置換）。
+- `VersionSource.PbxprojMarketing` の実装（テストすべき部分の筆頭なので golden test 付き）:
+  - **read**: 行頭anchored 正規表現 `^\s*MARKETING_VERSION = ([^;]+);$` の**全 occurrences** を収集。
+    値が 1 つでも違う値と混在していれば**エラー**（現 bash の `head -n1` は不一致を黙って隠す。
+    実測 2 箇所一致=0.8.2 なので移行は円滑）
+  - **write**: 全該当行の値部分だけを置換（インデント・`;`・それ以外のバイトは不変）。
+    保存前に「差分が該当行数と一致するか」を検証して書く
+  - **plist パーサで parse しない**（設計判断・教訓候補）: project.pbxproj は OpenStep plist で、
+    ライブラリで parse→serialize すると**ファイル全体の書式が再構成**され、巨大 diff と
+    UUID 並べ替えで Xcode プロジェクトが壊れるリスク源になる。行アンカー置換が最小 diff（2 行）で安全
+  - golden fixture: pbxproj の該当 20 行を抜いた fixture で「bump 前後の diff は 2 行のみ」を assert、
+    不一致 fixture で read がエラーになることを assert
+- 移行後のKT流れ: `releaseGate/releaseBump`（tool build・隣接チェックアウト）→ git commit/push（yaml 側）
+  → Xcode archive と `kn-release.sh` は**今までどおり pbxproj を読むだけ**（変更ゼロ）。
+  さらに B7 の BuildInfo で wasm 側も同じ正を読む、という**1 書き手・多読者**の完結形。
