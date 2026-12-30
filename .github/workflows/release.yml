@@ -32,5 +32,8 @@ jobs:
     uses: konpeto-people/Konpetolin/.github/workflows/release-lib.yml@release-v1
     with:
       version-source: "gradleProperty:version"
+      # BuildInfo 生成（チェックイン生成物・親 plan §11-3）。無しは空文字 = ステップスキップ
+      buildinfo-dir: "konpetolin-shell/src/commonMain/kotlin"
+      buildinfo-package: "app.konpetolin.shell"
       # push 発火は本運用、workflow_dispatch は明示 dry-run（既定 true で事故防止）
       dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}

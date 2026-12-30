@@ -56,4 +56,14 @@ class CallerYmlTest {
     fun `設定→生成は決定的（releaseYmlCheck の diff ゼロ成立の前提）`() {
         assertEquals(renderCallerReleaseYml(config).getOrThrow(), renderCallerReleaseYml(config).getOrThrow())
     }
+
+    @Test
+    fun `buildinfo キーは既定空で乗る（未設定リポはステップスキップ）と設定値はそのまま乗る`() {
+        val plain = renderCallerReleaseYml(config).getOrThrow()
+        assertFalse(plain.contains("{{buildinfoDir}}"))
+        assertTrue(plain.contains("buildinfo-dir: \"\""))
+        val withB =
+            renderCallerReleaseYml(config + ("buildinfoDir" to "shared/src/commonMain/kotlin")).getOrThrow()
+        assertTrue(withB.contains("buildinfo-dir: \"shared/src/commonMain/kotlin\""))
+    }
 }

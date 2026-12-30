@@ -23,6 +23,16 @@ on:
         required: false
         type: boolean
         default: false
+      buildinfo-dir:
+        description: "BuildInfo 生成先のソースルート（対象リポ相対・空で生成なし）"
+        required: false
+        type: string
+        default: ""
+      buildinfo-package:
+        description: "BuildInfo のパッケージ名（buildinfo-dir 設定時に必須）"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   bump-and-draft:
@@ -80,20 +90,33 @@ jobs:
           version-source: ${{ inputs.version-source }}
           set-version: ${{ steps.gate.outputs.version }}
 
+      # 3.5 BuildInfo チェックイン生成物再生成（bump 済み版本源から・push step の `git add -A` で
+      # 同じ commit に入る）。未設定リポはスキップ
+      - name: Generate BuildInfo (konpetolin tool)
+        if: steps.gate.outputs.bump == 'true' && inputs.dry-run != true && inputs.buildinfo-dir != ''
+        uses: konpeto-people/Konpetolin/.github/actions/release-tool@release-v1
+        with:
+          mode: buildinfo
+          buildinfo-dir: ${{ inputs.buildinfo-dir }}
+          buildinfo-package: ${{ inputs.buildinfo-package }}
+
       # 4. bump commit を main へ（GITHUB_TOKEN push なので再発火なし・[skip ci] は保険）
       - name: Push bump commit
         if: steps.gate.outputs.bump == 'true' && inputs.dry-run != true
         id: push
         env:
           VERSION: ${{ steps.gate.outputs.version }}
+          BUILDINFO_DIR: ${{ inputs.buildinfo-dir }}
         run: |
           set -euo pipefail
-          if git diff --quiet; then
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
             echo "差分がありません。bump commit は作りません"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -u
+            # BuildInfo.kt は初回生成時 untracked になり得る（生成物が消えた再誕）ので dir も拾う
+            [ -n "$BUILDINFO_DIR" ] && git add -A "$BUILDINFO_DIR"
             git commit -m "chore(release): v${VERSION} [skip ci]"
             git push origin "HEAD:refs/heads/main"
           fi

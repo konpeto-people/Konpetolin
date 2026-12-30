@@ -20,6 +20,10 @@ plugins {
     id("maven-publish")
 }
 
+// P13 B7: `app.konpetolin.shell.BuildInfo` は**チェックイン生成物**（正は版本源・親 plan §11）。
+// 生成はリリース・ツールの `generateBuildInfo`（tool mode）・漂移は `releaseCheck` 軸 4。
+// アプリビルドに konpetolin プラグインを**適用しない**（KGP 二重ロード事故の回避・§11-7）
+
 // ktlint のルール値はルートの `extra` から読む（1 箇所置きの約束・Konpetomoide と同じ作法）
 @Suppress("UNCHECKED_CAST")
 val ktlintRules = rootProject.extra["ktlintRules"] as Map<String, String>

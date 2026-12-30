@@ -322,11 +322,13 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
 |---|---|---|
 | `releaseGate` | `resolved=<drafter解決値>` `outputsFile=<env path>` | `skip/bump/version` を env に追記。Rejected は失敗で落ちる |
 | `releaseBump` | `setVersion=x.y.z` | バージョン源を書き換え（唯一の書き手・版以外 1 バイト動かさない） |
-| `releaseCheck` | `konpetolin=<隣接 path>`（既定 `<repo>/../konpetolin`) | 軸 1 バージョン源 / 軸 2 pin / 軸 3 kotlin。対象無しの軸はスキップ宣言、失敗は exit 1 |
+| `releaseCheck` | `konpetolin=<隣接 path>`（既定 `<repo>/../konpetolin`) | 軸 1 バージョン源 / 軸 2 pin / 軸 3 kotlin / 軸 4 BuildInfo 一致（yml に `buildinfoDir` があるときだけ）。対象無しの軸はスキップ宣言、失敗は exit 1 |
 | `releaseYmlRender` | `config=<yml名>`（既定 `konpetolin-release.yml`) `dryRun=true` | `<repo>/.github/workflows/release.yml` を生成 |
 | `releaseYmlCheck` | — | 再生成 diff ゼロで緑（PR CI に推奨） |
+| `generateBuildInfo` | `buildinfoDir=<src ルート>` `buildinfoPackage=<pkg>` `className=<既定 BuildInfo>`（省略時は yml から） | `<repo>/<dir>/<pkg path>/<Class>.kt` に `APP_VERSION` const を生成/更新（チェックイン生成物） |
 
 共通: `source=<spec>`（省略可 — 省略時は `konpetolin-release.yml` の `versionSource`）。
+パラメータは `-P` > `konpetolin-release.yml` の順で解決する。
 `-Prepo` 無しで host を叩くと盛大に失敗する（事故防止の標識検査）。
 
 ### 11-3. 各リポ側の接続（これが増える全部）
@@ -337,25 +339,31 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
    # versionSource: gradleProperty:konpainter.app.version   # KP
    # versionSource: pbxprojMarketing:KonpeTools.xcodeproj/project.pbxproj  # KT
    konpetolinRef: release-v1
+   # BuildInfo を使うアプリ（KP 必須・KM は要相談）だけ 2 行追加（KT は iOS なので無し）:
+   buildinfoDir: shared/src/commonMain/kotlin   # 生成先ソースルート（repo 相対）
+   buildinfoPackage: com.konpainter.webdom      # アプリが BuildInfo.APP_VERSION を読む package
    ```
 2. `release.yml` を **`releaseYmlRender` で生成**（旧 bash 版は上書き削除される。~30 行の
    thin caller: 発火(`push:main` + `workflow_dispatch.dry-run`)・permissions・concurrency・
    `uses: konpeto-people/Konpetolin/.github/workflows/release-lib.yml@<konpetolinRef>` のみ）
-3. （ローカル便益）`settings.gradle.kts` の `pluginManagement` に
-   `includeBuild("../konpetolin/release-gradle")`、build に `id("app.konpetolin.release")` を適用
-   → `./gradlew releaseCheck` が生える（`konpetolinRelease { versionSource.set(...) }` か
-   `konpetolin-release.yml` を読む）
+3. BuildInfo を使うアプリのみ初回 1 回: `generateBuildInfo` を実行して生成された
+   `BuildInfo.kt` を**そのままチェックイン**（以後 CI の bump 直後に自動再生成され、
+   同じ bump commit に入る。ズレは `releaseCheck` 軸 4 が赤くする）。
+   **アプリの `settings.gradle.kts` に `pluginManagement { includeBuild(...) }` はしない**（§11-7）
 4. `release-drafter.yml`（ラベル政策）は**そのまま**。`gradle.properties` 等のバージョン源の位置もそのまま
 
 ### 11-4. reusable workflow の入出力（呼び出し側が触る契約）
 
-- inputs: `version-source: string`（必須）・`dry-run: boolean`（既定 false）
+- inputs: `version-source: string`（必須）・`dry-run: boolean`（既定 false）・
+  `buildinfo-dir`/`buildinfo-package: string`（既定 "" = 生成ステップ無し）
 - job `bump-and-draft`: checkout → drafter dry-run（解決）→ setup-java(temurin 21) →
-  tool gate（outputs env）→ bump(tool) → git commit/push（`chore(release): v<x> [skip ci]`）→
+  tool gate（outputs env）→ bump(tool) → **BuildInfo 再生成（tool・設定時）** →
+  git commit/push（`chore(release): v<x> [skip ci]`・`git add -u` + buildinfo dir）→
   drafter draft（`commitish` = bump SHA）。dry-run=true で書き込み系を全部スキップ
 - 権限は呼び出し側の `permissions`（`contents: write` + `pull-requests: read`）に継承される
-- composite action inputs: `mode=gate|bump|check|render|check-yml` / `repo` / `version-source` /
-  `resolved` / `set-version` / `outputs-file` / `dry-run`
+- composite action inputs: `mode=gate|bump|check|render|check-yml|buildinfo` / `repo` /
+  `version-source` / `resolved` / `set-version` / `outputs-file` / `dry-run` /
+  `buildinfo-dir` / `buildinfo-package`
 
 ### 11-5. タグ・ピン状態（2026-12-30 時点）
 
@@ -364,10 +372,26 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
   各リポ dry-run → 実マージ 1 件
 - **タグを動かしたら callers は追随 PR（1 行）を出すまで旧版で動き続ける**（意図した挙動・§9-6）
 
-### 11-6. 実測済（B2 ドッグフード）
+### 11-6. 実測済（B2+B7 ドッグフード）
 
 - konpetolin 自身: `releaseCheck` 緑（0.2.5・軸 2/3 は「自リポに pin キー無し」でスキップ宣言）、
   `releaseYmlRender`/`releaseYmlCheck` 緑
 - 模擬 consumer リポ E2E: pin 0.2.4 ≠ 0.2.5 で軸 2 赤（文言に直し方）/ gate bump=true+env 出力 /
   現状維持 / ダウングレード失敗 / render→bump→check-yml 緑 / `-Prepo` 無し host は失敗
-- jvm テスト 26 緑（config 解析・yml 生成の決定的性・置換漏れ検査を含む）
+- B7: `generateBuildInfo` で `konpetolin-shell/src/commonMain/kotlin/.../BuildInfo.kt` を生成し
+  チェックイン → 手動で APP_VERSION を 0.2.4 にズラすと `releaseCheck` 軸 4 赤 → 再生成で緑（実測）。
+  `BuildInfoTest`（commonTest）が jvmTest で緑。bump→再生成→同一 commit は CI 配線（要スモーク）
+- jvm テスト 27 緑（config 解析・yml 生成の決定的性・置換漏れ・buildinfo 既定値を含む）
+
+### 11-7. 実測教訓 — アプリビルドにツールプラグインを適用しない（§11-3-3 の理由）
+
+`pluginManagement { includeBuild("…/release-gradle") }` でアプリビルドに
+`app.konpetolin.release` を適用する形は**実装したが壊れた**（konpetolin-shell 実測・2026-12-30）:
+
+- `kotlin("jvm")` で組んだ plugin build を includeBuild → 「The Kotlin Gradle plugin was
+  loaded multiple times」で KMP/wasm が死ぬ（版本を 2.4.21 に揃えても同じ）
+- `kotlin-dsl` で組んでも composite では `kotlinWasmNodeJs` 拡張の二重登録で死ぬ
+- 結論: **プラグインの realm 結合をアプリ側に持ち込まない**。ツールは mini host
+  （`.github/actions/release-tool/host`・空プロジェクト）でのみ適用し、生成物（BuildInfo.kt）は
+  チェックイン + `releaseCheck` 軸 4 の漂移検査で守る。アプリの `build.gradle.kts` は
+  素の KMP DSL のまま、追加 0 行で済む（薄い caller 家風と同じ哲学）

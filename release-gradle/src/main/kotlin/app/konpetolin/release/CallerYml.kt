@@ -18,12 +18,18 @@ public fun renderCallerReleaseYml(config: Map<String, String>): Result<String> =
                 "konpetolin-release.yml に必須キー `$key` がありません"
             }
         }
-        REQUIRED_CONFIG_KEYS.fold(loadCallerTemplate()) { text, key ->
-            text.replace("{{$key}}", config.getValue(key))
+        val withDefaults = OPTIONAL_CONFIG_KEYS.entries.fold(config) { acc, entry ->
+            acc + (entry.key to (acc[entry.key]?.takeIf { it.isNotBlank() } ?: entry.value))
+        }
+        (REQUIRED_CONFIG_KEYS + OPTIONAL_CONFIG_KEYS.keys).fold(loadCallerTemplate()) { text, key ->
+            text.replace("{{$key}}", withDefaults.getValue(key))
         }
     }
 
 private const val TEMPLATE_PATH = "caller-release.yml.tmpl"
+
+/** 無くても生成できるキー（既定は空 = reusable workflow 側で「対象無し」扱いのステップスキップ） */
+internal val OPTIONAL_CONFIG_KEYS = mapOf("buildinfoDir" to "", "buildinfoPackage" to "")
 
 /**
  * テンプレを読む（同 package のリソース）。読み込み失敗は実装事故として例外。

@@ -1,0 +1,73 @@
+# GitHub Release のリリースノートと次回バージョンの判定規則（Release Drafter v7）。
+# konpetolin のラベル政策（アプリ 3 リポと同じ語彙・親 plan: doc/plan-p13-release-unify.md）。
+#
+# 読み込み元はデフォルトブランチ（main）上のこのファイル。機能ブランチで編集しても
+# main に落ちるまで効かない。
+# 前提の GitHub ラベル作成（UI 操作・unauthenticated では作れない）:
+#   semver:major / semver:minor / semver:patch / skip-changelog
+
+# タグ名とリリース名は解決されたバージョンから作る。
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+
+# semver ラベルの自動付与。PR のブランチ名だけを見る。
+# 注意（Konpetomoide 実測教訓）: branch/title/body は**正規表現リテラル**（先頭と末尾が `/`）。
+# 末尾の `/` を忘れると「その文字列を含むか」の比較に化けて二度と当たらない（警告も出ない）。
+# 照合は部分一致なので `^` と `$` を付ける。
+autolabeler:
+  - labels: ['skip-changelog']
+    branch:
+      - '/^docs?\/.+$/'
+    stop-on-match: true
+  - labels: ['semver:patch']
+    branch:
+      - '/^(fix|hotfix|chore|ci|deps|build|refactor|test)\/.+$/'
+    stop-on-match: true
+  - labels: ['semver:minor']
+    branch:
+      - '/^(feature|feat)\/.+$/'
+    stop-on-match: true
+
+# 採番ルール。対象範囲（最後に published された Release のタグ → HEAD）で
+# semver-increment の最高値が勝つ（major > minor > patch）。
+categories:
+  - type: 'pre-exclude'
+    when:
+      label: 'skip-changelog'
+  - type: 'version-resolver'
+    semver-increment: 'major'
+    when:
+      label: 'semver:major'
+  - type: 'version-resolver'
+    semver-increment: 'minor'
+    when:
+      label: 'semver:minor'
+  - type: 'version-resolver'
+    semver-increment: 'patch'
+    when:
+      label: 'semver:patch'
+  # ラベル漏れのときのフォールバック（when 無しは最後の受け皿）
+  - type: 'version-resolver'
+    semver-increment: 'patch'
+  # ↓ changelog の見出し（採番の根拠と同じラベルで分ける）
+  - title: '💥 Breaking Changes'
+    when:
+      label: 'semver:major'
+  - title: '🚀 Features'
+    when:
+      label: 'semver:minor'
+  - title: '🐛 Bug Fixes'
+    when:
+      label: 'semver:patch'
+
+change-template: '- $TITLE (#$NUMBER)'
+change-title-escapes: '\<*_&'
+
+template: |
+  ## 変更
+
+  $CHANGES
+
+  ---
+  このドラフトは main へのマージごとに自動更新されます（Publish するまでバージョンは動き続ける）。
+  Publish すると、このドラフトが指すコミットにタグが切られます。

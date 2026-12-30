@@ -17,6 +17,9 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+    // 注: release-gradle をここで includeBuild しない — Kotlin 系プラグイン build を
+    // アプリ realm に取り込むと KGP 二重ロードで wasm が壊れる（P13 実測・plan §11-7）。
+    // リリース・ツールは mini host 経由（`.github/actions/release-tool`）で叩く
 }
 
 dependencyResolutionManagement {

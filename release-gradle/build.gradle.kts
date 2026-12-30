@@ -1,7 +1,7 @@
 /*
  * `app.konpetolin.release` … P13 リリース管理共通化のツールビルド（親 plan §3）。
  *
- * - `app.konpetolin.release` … 純ロジック（semver 統合・ゲート判定・バージョン源 read/write・toml pin 読取）
+ * - `app.konpetolin.release` … 純ロジック（semver 統合・ゲート判定・版本源 read/write・toml pin 読取）
  * - tool タスク（`releaseGate` / `releaseBump` / `releaseYmlRender` …）と consumer プラグインは B2/B7 で追加
  *
  * 整形はこのビルドでは走らせない（konpetolin ルートの spotless target がこの src を洗う）。
