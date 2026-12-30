@@ -22,3 +22,23 @@
 
 ゲート: KM/KP 各 build 緑（KP は `wasmJsTest AppMountTest`）・実機確認はユーザーと相談
 （見た目不変の約束なのでスクショ突合で代替可）。
+
+## 棚卸し結果（2026-12-30 実測）
+
+| リポジトリ | try/catch（main） | 400 行超 | companion object | 所感 |
+|---|---|---|---|---|
+| konpetolin | serve Main 2（Signal の try/finally は catch 無し＝規則対象外） | IdbGlue 475 / Elements 431 / Signal 428 / RtcGlue 400 | 0 | API は既に拡張+top-level の形。残りは serve と IdbGlue だけ |
+| KM | PrintPreviewState 1 / ExportPng 1 | PageGestures 459 / SurfaceProbe 443 / StripDragController 424 / ImageProbe 415 | shared/domain 群（Photo/Album/Transform/KonpeZip） | shared の public は iOS/Swift が読む可能性→public の形は変えない |
+| KP | DebugTelemetry 3 / WebLocalStorage 2（+ AppMountTest 12＝テストハーネスは射程外） | App 490 / AppRuntimePaintGestures 436 / StrokeCleanerControllerSelection 422 | KonpeZip 系 | AppRuntime*/AppUi* の extension 分割流儀が既に根付いている |
+| プレゼン | 範囲内: PresentationRuntime 3 / PresentationHTTP 2 / Mic 1（範囲外 macos 機能にさらに多数） | **Host 1245** / PresentationAPI 675 / PresentationModels 572 / Spike 568（範囲外に SettingsFormWindow 1125・TilingModule 915 等） | PresentationAPI/Models/HistoryStore | **プレゼン関係に射程を絞る**（bind/Tiling/設定窓等のデスクトップ機能は backlog 届出） |
+
+## 実施記録（2026-12-30）
+
+- **konpetolin 分 済**（`6ea5e86`）: serve Main の try/catch 2 → runCatching+fold（従来 catch した
+  例外型以外は再スローする仕分けで挙動厳密保持）。IdbGlue 475 → 責務 3 分割
+  （宣言 `IdbGlue.kt` / 完了待ち・読み直し `IdbAwait.kt` / `window.JSON`・`Date` の橋 `JsGlobalsGlue.kt`・
+  同一 package で呼び出し側無変更）。**Elements 431 / Signal 428 / RtcGlue 400 は分割せず**
+  （単一責務。skill の「行数減らしだけの分割はしない」）
+- **KM / KP / プレゼン 分**: 並行作業者（subagent）に委譲。挙動不変・public シグネチャ不変
+  （呼び構文が変わる移動は repo 内 grep+コンパイル担保のみ）・触った宣言の KDoc・テスト変更禁止の
+  制約で実行中。ゲート緑の確認とコミットは本セッションでやる
