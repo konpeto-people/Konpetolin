@@ -73,6 +73,8 @@
   `app.konpetolin.release`（`releaseCheck` 等の wrapper タスク登録・includeBuild）は置く
 
 **B. CI 側**（各リポ release.yml が ~25 行の呼び出しになる）:
+<!-- 2026-12-30 注: この「隣接チェックアウト」は §9-3 の composite action 配布（PAT 不要）に置換した。
+     骨格（gate→bump→git dance→drafter の分工）はそのまま -->
 ```yaml
 # 前提 steps: checkout(自リポ) + checkout(konpetolin, ref: inputs.konpetolin-ref 例 "release-v1", path: _tools/konpetolin)
 #           + setup-java(temurin 17)
@@ -197,3 +199,58 @@
 - 移行後のKT流れ: `releaseGate/releaseBump`（tool build・隣接チェックアウト）→ git commit/push（yaml 側）
   → Xcode archive と `kn-release.sh` は**今までどおり pbxproj を読むだけ**（変更ゼロ）。
   さらに B7 の BuildInfo で wasm 側も同じ正を読む、という**1 書き手・多読者**の完結形。
+
+## 9. YAML 統一の可能性（ユーザー質問「yml を konpetolin-release から生成できるようにしたい」への回答・2026-12-30 実測）
+
+**できる。ただし「統一」には 2 経路あり、可視性の事実が形を決める。**
+
+### 9-1. 実測事実
+
+- リモートは組織 **`konpeto-people`**（個人アカウントでなかったことが決定的に重要）
+- 可視性: **Konpetolin / Konpetomoide / Konpainter = private、Konpetools = public**（API 突合）
+- GitHub公式ルール（Reusing workflows / Actions settings）:
+  1. **同一組織内なら private リポジトリの reusable workflow（`workflow_call`）も composite action も
+     他リポジトリから利用できる**（呼び出し側 GITHUB_TOKEN とは別に、GitHub が内部トークンで解決する）。
+     ただし**呼び出される側（Konpetolin）の Settings→Actions のアクセス許可を
+     「konpeto-people 組織内のリポジトリからアクセス可能」に設定**するのが前提
+  2. **private リポジトリの workflow/action は public リポジトリの workflow から参照できない**。
+     → **public の Konpetools にはこの経路が構造的に使えない**（Konpetolin を public にしない限り）
+
+### 9-2. 3 経路の比較
+
+| 経路 | 中身 | 長所 | 短所 |
+|---|---|---|---|
+| A1 reusable workflow（`workflow_call`） | Konpetolin に正体 1 本。各リポ yml は ~15 行の呼び出し | コピー真（0 個）。ロジック修正=1 ファイル | private 間アクセス許可の設定・検証。main に push する job の挙動がリポ外ファイルで決まり PR 差分に見えない。tool 取得の PAT 問題（↓9-3 で解消可） |
+| A2 composite action | Konpetolin に action 1 個。各リポ job 内で 1 step として呼ぶ | 同上の配布利。job 骨格は各リポ可視 | yml は各リポに残る（薄い） |
+| B 生成（ユーザー発案） | `releaseYmlRender` が各リポへ yml を書き出す。`releaseYmlCheck`（再生成 diff ゼロ）で漂移検出 | 全リポ可視・PR でレビュー可・リポジトリ毎にピン更新（浮かない）・**public/PRIVATE を問わない**・CI が Konpetolin を読みに行かない | 実行時点のコピーは存在する（生成物）。手動再生成を忘れると旧 yml が動く（チェックタスクで検出） |
+
+### 9-3. 推奨スタック（A と B は競合でなく**重ねる**もの）
+
+- **tool 配布は composite action 化**（`Konpetolin/.github/actions/release-tool/` に
+  release-gradle を束ね、`github.action_path` 経由で `-p "$ACTION_PATH/release-gradle"` を実行）。
+  → runner が action 配布機構で Konpetolin を取得するので **CI からの cross-repo チェックアウトが不要
+  = PAT secret を作らない**（§3B の「隣接チェックアウト」をこれで置換）。tag（`release-vN`）でバージョン固定
+- **business logic は reusable workflow に 1 本**（checkout→gate→bump→git dance→drafter の配線全体）
+- **yml 生成はその呼び出し側の rendering**: `releaseYmlRender --repo` が
+  各リポの**リリース設定ファイル 1 個**（`konpetolin-release.yml`: source spec / pin 対象 / tool ref ピン）から
+  `.github/workflows/release.yml`（thin caller ~15 行）を生成。設定が正で yml は従属物。
+  `releaseYmlCheck` は再生成 diff ゼロ（ローカル+任意で PR CI の 6 行ワークフロー）
+- **升级の作法**: tool/action を上げたいリポだけ ref を 1 行更新（PR に丸見え）→ 全リポ同時更新にはならない
+- **KT（public）の分岐**: Konpetolin が private のままなら Konpetools の yml は**生成の自包含版**
+  （自己完結 bash・現状の gate を統合 semver に直したもの。tool 参照なし・PAT なし・public 安全）。
+  Konpetolin を **public にすれば（決定⑥）KT も KM/KP と同一スタック**（thin caller 15 行）で、
+  自包含 bash テンプレという第二実装を根本から消せる ← 推奨
+
+### 9-4. 追加決定点
+
+- **決定⑥（Konpetolin を public にするか）**: **public 化を推奨**（中身はライブラリ・ツール・CSS・doc のみで
+  機密なし。アプリ 3 リポは private のまま。public 化で 9-3 の分裂が消え、CI 配給の P7 宿題
+  （GitHub Packages）にも後で连接しやすい）/ private 維持なら KT だけ自包含生成版の二階構造を受け入れる
+- **決定⑦（yml の最終形）**: **生成 thin caller + reusable workflow + composite action の重ね技（推奨）** /
+  生成のみ（全リポ self-contained・bash テンプレ残る）/ workflow_call 手書き維持（生成しない）
+
+### 9-5. 実装前の実験ゲート（各 5 分・B3 の前に済ませる）
+
+1. private→private `workflow_call`: 破片ワークフロー 1 本で疎通（konpetolin 側のアクセス許可設定込み）
+2. private composite action が同一組織 private caller から **PAT なし**で解決されること
+3. （⑥=public なら）public Konpetools→(public)Konpetolin の call が通ること
