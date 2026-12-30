@@ -88,3 +88,47 @@ KM・KP はこれまで「ユーザーのリファクタ領域」扱いだった
 4. **リファクタリング完了。以後 KM・KP をいじることを許可**。ただし実装は **kotlin-code-style
    skill 準拠**（日本語 KDoc・拡張関数・runCatching・400 行分割）。コードスタイル整理自体は
    別計画として起票 → **plan-p12-km-kp-code-style.md**
+
+## 6. バッチ実施記録（2026-12-30・**試用中=未コミット**。見た目で判断してから確定）
+
+### B1（konpetolin+KM）— **KM 差分ゼロ証明済み**
+
+- `overlays.css` に「bottom sheet 幾何正書」新設（基準=KM アルバム作成の実測 computed を字节等価で昇格。
+  キーボード inset/shift・sticky 操作行・自然幅ボタン `flex:none` を正書の既定に＝P9-d の逆上書き地雷が構造的消滅）
+- KM styles.css の `.sheet-backdrop/.sheet/.sheet-actions(+button)` 幾何を削除（実測バグ教訓コメントは正書側へ継承）。
+  固有修飾（title/error/options/色）のみ残置。**z-index は正書に置かない**（このファイルの約束=積み順はアプリ所有。
+  KM=10 を自前 1 行に戻した）
+- 突合: CDP `cdp_km_sheet.mjs` before(8080=HEAD dist)/after(8081=devDist 新 CSS) **computed JSON diff 0**
+  （preview/p11/km_sheet_*.json）。`components.css` の KP 系 `.sheet-scrim/.sheet/.sheet-actions` 几何は削除し、
+  語彙ポインターへ（560/82dvh/flex:1 の時代はここで終わり）
+
+### B2（KP）— **KM 基準に一致。見た目の意図的変化あり**
+
+- KP はすでに konpetolin-ui `BottomSheet` 読みと判明（色値/Parameter/移動先）。**部品側正書で統一**する形
+- KP `index.html` に `overlays.css` link（styles.css の後ろ）。KP styles.css の sheet 几何削除・
+  `z-index:30` だけ残す。`Main.kt` に `installKeyboardInset()`（RGB 入力欄のキーボード対策が KM と同じ口で有効に）
+- 突合: `cdp_kp_sheet.mjs` before(9086=HEAD 静的+新 wasm)/after(9085)。after は backdrop grid/padding16/scrim .25・
+  sheet 358(=390-32)px/420 cap/角丸18/padding 18 18 0/sticky+space-between/ボタン自然幅（`flexGrow 0`）で
+  **KM と同一値**。スクショ 4 枚 preview/p11/kp_{color,param}_{before,after}.png
+- **意図的変化**: 暗幕 0.4→0.25（KM の「面板ごし確認」設計）、面板 85% 半透明（キャンバスの透け是認か要確認）、
+  幅 560→420、角丸 32→18、操作行 sticky+自然幅、REQ-7 の `margin-bottom 28px` は KM 基準（backdrop padding 16px）へ
+
+### B3（KM レイヤー編集画面）— **実質ほぼ基準と同値。着底か浮动かユーザー判断待ち**
+
+- `.layer-panel` は既に 420・角丸 18（上）・padding 18・暗幕 .25（E-10 scrub 特例 .12）で基準と共有範囲大。
+  残差分=**画面底に着き幅 16px ギャップなし・下角丸なし**（safe-area は panel 内 padding）。
+  浮动（sheet と同じ 16px ギャップ+全角丸）へ統一するかはスクショdeep-path 撮beforeにユーザー目視判断でよい
+
+## 7. 試用中にユーザー目視待ち（2026-12-30）
+
+0. **高さの窓半分ルール（ユーザー要求・実装済）**: 正書 `.sheet` の `max-height: 100%` を
+   **`min(50dvh, 100%)`** に（超えたら全画面に伸ばさず中でスクロール。`min(...,100%)` で
+   キーボード圧縮時は可用高優先＝溢出再発防止）。実測: KP Parameter（長内容）=390px（=50dvh）に
+   収まり内部スクロール・操作行 sticky 常時可視／KP 色値・KM 作成（短内容）は無変化（**KM diff 0 維持**）。
+   **留意**: sticky 操作行の下地が 85% 透過なので、スクロール内容が薄く透ける（スクショ param_after の
+   Reset 下の「Edge fade」）。下地を不透明（`--kl-surface`）にするのは正書の変更として要判断
+1. **KP シートの半透明（85% `--kl-sheet`）** — キャンバスアプリなので地が透けて文字の読みやすさが KM より課題。
+   不透明寄りがよければ「シート不透明オプション」を正書に置く話（決定①のオプション新設延長）
+2. **レイヤー編集パネルの着底**（B3）— 浮动（16px ギャップ+全角丸）に統一するか現状着底のままか
+3. OK なら全バッチ分をコミット（3 リポジトリ）→ B4（dialog sheet 化）へ
+
