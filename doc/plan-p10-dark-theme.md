@@ -71,7 +71,11 @@
 - **P10-② 実装**（2026-12-30）: `tokens.css` に `html[data-theme=dark]` 1 枚 + `--kl-on-accent`
   新設 + `components.css` 黄緑地 3 箇所を on-accent へ（ライト同値・既存アプリ見た目不変）。
   コントラスト実測表は `doc/kb-theme-palette.md` §6。`build` 緑
-- **残 P10-③**: 適用ヘルパ（`applyTheme`/`watchSystemTheme` の konpetolin-ui 化）。
-  当面はプレゼン `Theme.kt` が `data-theme` 属性をたたく（P9-a 配線）
-- **残 P10-④**: 各アプリ入口。KP/KM は **既定ライト維持**（既存決定）で、ダーク入口
-  （設定トグル / システム追随 / 既定ダーク）はユーザー裁定。順序 D-U3（KP 実機 → KM）
+- **残 P10-③**: 適用ヘルパ → **実装**（2026-12-30・0.2.5 配給）: `konpetolin-ui` に
+  `applyTheme(light)` / `watchSystemTheme()`（wasmJs）+ 純ロジック `Boolean.dataThemeAttr`
+  （commonMain・jvmTest 緑）。ライトも明示 `data-theme="light"` を置く — Safari の適応型ダーク
+  （ブラウザ強制濃色・ユーザー実測で「ダークっぽく見えた」正体）へ「自分はライトを塗る」と宣言する意味。
+  プレゼン `Theme.kt` の `data-theme` は既存配線そのまま
+- **P10-④ 着手**（順序はユーザー決定 2026-12-30「UI 確認はやりやすい Konpainter で進め、
+  OK が出たらプレゼンの UI チェックへ」）: KP に `watchSystemTheme()` 配線 → KP 0.2.5 追随 →
+  9080 実機。次 KM。KM 配線時に印刷の約束（print はライトトークンのまま）を順守
