@@ -42,3 +42,10 @@
 - **KM / KP / プレゼン 分**: 並行作業者（subagent）に委譲。挙動不変・public シグネチャ不変
   （呼び構文が変わる移動は repo 内 grep+コンパイル担保のみ）・触った宣言の KDoc・テスト変更禁止の
   制約で実行中。ゲート緑の確認とコミットは本セッションでやる
+- **KP 分 済**（`7eae175`・緑確認済）: App.kt 490 を宣言移動分割（状態入れ物 `AppRuntime.kt` +
+  組立手順 App.kt 112 行）。拡張/top-level 化 7 件（`compositePreview`/`allLayerCanvasEdits`→
+  `StrokeCleanerState` 拡張＝真のレシーバーは状態側・`rgbColorFrom`→拡張プロパティ 等）。
+  **教訓: KP の try/catch 5 箇所はすべて `js()`/`@JsFun` 内 JS 文字列**（Kotlin の runCatching は
+  wasm 境界を越えて使えない＝JS 例外の型/タイミングが変わるので変換対象ゼロ）。AppRuntimePaintGestures
+  427/ControllerSelection 422 は単一状態機械・密集 use-case のため「行数目的の分割はしない」で同居維持。
+  ゲート: build 緑・wasmJsBrowserTest 139+jvmTest 131 全緑
