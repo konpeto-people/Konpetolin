@@ -50,7 +50,7 @@ components.css のクラスで KM `styles.css` と同名: `button-primary` `butt
 - プレゼン: `:web:syncEmbeddedDist` → `checkEmbeddedDist` → `check-browser`（51+4 件緑）→ 8791 実機
 - konpetolin: `build` 緑（docs のみなら実質 no-op）・progress-flow（この plan → 実施記録 → PROGRESS）
 
-## 4. 実施記録（2026-12-30・実機待ち）
+## 4. 実施記録（2026-12-30・**完了 ✅** ユーザー実機 OK・KM+プレゼン）
 
 - **P9-c**:
   - KM `720ebfb`: base.css link・`<p class="booting">` 化（inline style 廃止）
