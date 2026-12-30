@@ -12,8 +12,11 @@
  *   （登録前から controller が在ったときだけ＝初回の制御取得では出さない）→ バー表示 →
  *   ボタンは通常 reload。「あとで」でバーを閉じられる。
  *
- * 様式は自己完結の inline style。`--kl-*`（konpetolin CSS）が読める環境ではテーマに追随し、
- * 読めない環境ではフォールバック色で standalone に動く。`#root` の外に出すのでアプリの
+ * 様式は自己完結の inline style だが、形は **bottom sheet 浮动面板の写し**（P11 B4・左右 16px ギャップ・
+ * 全角丸 18・`--kl-sheet` 地）。バーは更新前の**旧ページ**に描かれるので `overlays.css` 幾何正書を
+ * 読める保証が無い ―― 値をインラインに写し、`--kl-*`（konpetolin CSS）が読める環境ではテーマに追随、
+ * 読めない環境ではフォールバック色で standalone に動く。**暗幕は張らない**（非ブロッキング:
+ * 「あとで」を置いたまま作業を続けられるのがこの UI の存在理由）。`#root` の外に出すのでアプリの
  * 画面差し替えに消されない。
  */
 (function () {
@@ -73,19 +76,27 @@
       bar.id = "sw-update";
       bar.setAttribute(
         "style",
+        // 様式=シート幾何正書（`overlays.css`）の**浮动面板と同じ収まり**（P11 B4・ユーザー要求
+        // 「SW のリロードも同じオーバーレイにできるか」→ **非ブロッキングなので暗幕なし**が条件）。
+        // ただしバーは**更新前の旧ページ**に描くので、そのページが今の `overlays.css` を読む保証が無い
+        // （読めなくても standalone に動く必要）。よって幾何値は**インライン写し**（正書と値を揃える:
+        // 左右 16px・下 16px+安全地帯・全角丸 18・`--kl-sheet` 地・ink alpha 細縁）。
+        // 教訓: `--kl-*` が読める環境はテーマ追随、読めなければ明色フォールバック（kb-pwa-shell）
         [
           "display:flex",
           "position:fixed",
-          "inset:auto 0 0 0",
+          "inset:auto 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px",
           "z-index:2147483647",
           "align-items:center",
           "justify-content:space-between",
           "gap:12px",
-          "padding:12px 16px calc(12px + env(safe-area-inset-bottom))",
-          "background:var(--kl-surface,#1c2026)",
-          "color:var(--kl-text,#e8eaed)",
+          "padding:14px 16px",
+          "border-radius:18px",
+          "border:1px solid rgba(0, 0, 0, 0.16)",
+          "background:var(--kl-sheet,rgba(252,250,247,0.95))",
+          "color:var(--kl-text,#4a3a2e)",
           "font:14px system-ui",
-          "box-shadow:0 -2px 8px rgba(0,0,0,.4)",
+          "box-shadow:0 4px 16px rgba(0,0,0,0.25)",
         ].join(";"),
       );
       var label = document.createElement("span");

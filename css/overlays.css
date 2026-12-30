@@ -10,7 +10,7 @@
  *
  * クラス語彙（KM 系のアプリ用。KP 系は `components.css` の `.sheet`/`.dialog-card` が同じ
  * `--kl-sheet` を読む別経路。どちらもちょうど 1 箇所から透明度を操れる）:
- * - `.insert-menu` / `.layer-panel` / `.sheet` … 面板（`--kl-sheet` + ink alpha の細縁）
+ * - `.insert-menu` / `.layer-panel` / `.sheet` / `.dialog-card` … 面板（`--kl-sheet` + ink alpha の細縁）
  * - `.sheet-backdrop` / `.layer-backdrop` … 暗幕。薄め（25%）なのは「面板ごしのキャンバス確認」
  *   設計（KM E-10 の scrub）。`.is-scrubbing` でさらに薄くする
  * - `.sheet-actions` … シート操作行の下地（面板の地を継承して黒帯を防ぐ）
@@ -19,7 +19,8 @@
 
 .insert-menu,
 .layer-panel,
-.sheet {
+.sheet,
+.dialog-card {
   background: var(--kl-sheet);
   /* 縁: ink alpha の細縁 1 本。面板が透けると輪郭が消えて「どこまでが UI か」が
      分からなくなるので縁だけ残す（KP の ink 2px 枠に対する明色ガラス側の割り切り） */
@@ -28,7 +29,8 @@
 
 .sheet-backdrop,
 .layer-backdrop,
-.sheet-scrim {
+.sheet-scrim,
+.dialog-overlay {
   background: rgba(0, 0, 0, 0.25);
 }
 
@@ -49,13 +51,15 @@
  * 字节一致（plan-p11 §2 表の scrim 欄は実測 rgba(0,0,0,.25) に訂正 — 上の肌セクションが後勝ち）。
  * `--keyboard-inset`/`--keyboard-shift` は `konpetolin-dom` の `installKeyboardInset()` が載せる
  * （iOS のみ実値、他は 0 で表示不変）。読む順が本体 CSS より後ろの位置に置くこと（このファイルの約束）。
- * クラスは 3 語彙が同一形状を読む: `.sheet-backdrop`（KM 系・マウント/除去で開閉）と
+ * クラスは 4 語彙が同一形状を読む: `.sheet-backdrop`（KM 系・マウント/除去で開閉）と
  * `.sheet-scrim`（konpetolin-ui `BottomSheet`・`is-open` クラスで開閉）と
- * `.layer-backdrop`（KM レイヤー編集・E-10 scrub の touch-action 等はアプリ側のまま）。
+ * `.layer-backdrop`（KM レイヤー編集・E-10 scrub の touch-action 等はアプリ側のまま）と
+ * `.dialog-overlay`（konpetolin-ui `Dialog`・**中央配置退役の下出し化** P11 B4 決定①・`is-open` 開閉）。
  * KP は本ファイルを読み、z-index など自アプリの積み順だけ上書きする */
 .sheet-backdrop,
 .sheet-scrim,
-.layer-backdrop {
+.layer-backdrop,
+.dialog-overlay {
   position: fixed;
   inset: 0;
   display: grid;
@@ -73,19 +77,22 @@
 /* z-index は正書に置かない（このファイルの約束どおり**積み順はアプリ所有**）:
    KM=10（自 styles.css）、KP=30（面板系 20 台の上に被せるため自 styles.css で上書き） */
 
-/* 開閉機構の分工: KM 系はマウント/除去で出すので既定表示。`BottomSheet`（`.sheet-scrim`）は
-   常時マウントで `is-open` クラス開閉 ―― `display: none` はここで既定化し、`is-open` で
-   grid 化（grid なのは何もしないと flex にすると `grid-template-rows: 100%` が無効になるため。
-   配置は上の幾何と同一でなければならない） */
-.sheet-scrim {
+/* 開閉機構の分工: KM 系はマウント/除去で出すので既定表示。`BottomSheet`（`.sheet-scrim`）と
+   `Dialog`（`.dialog-overlay`）は常時マウントで `is-open` クラス開閉 ―― `display: none` はここで
+   既定化し、`is-open` で grid 化（grid なのは何もしないと flex にすると `grid-template-rows: 100%` が
+   無効になるため。配置は上の幾何と同一でなければならない） */
+.sheet-scrim,
+.dialog-overlay {
   display: none;
 }
 
-.sheet-scrim.is-open {
+.sheet-scrim.is-open,
+.dialog-overlay.is-open {
   display: grid;
 }
 
-.sheet {
+.sheet,
+.dialog-card {
   width: 100%;
   max-width: 420px;
   border-radius: 18px;
@@ -108,7 +115,8 @@
    消えて OS ガスチャ帯と内容が重なる（REQ-7 の再発・2026-12-30 ユーザー実機 FB）。
    操作行が無いときだけシート自身が 18px 持つ（`:has` は iOS 15.4+。操作行があるシート=KM 基準は
    1px も変わらない） */
-.sheet:not(:has(> .sheet-actions)) {
+.sheet:not(:has(> .sheet-actions)),
+.dialog-card:not(:has(> .sheet-actions)) {
   padding-bottom: 18px;
 }
 
@@ -116,6 +124,10 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
+  /* ラベルが長い/ボタン 3 個の行（KP の取り込み方法）は 390px 窓で 1 列に収まらない。
+     `flex:none`（自然幅）と組むとはみ出すので折り返しを許可。1 列に収まる行（KM 基準）は
+     折り返しが発火せず表示 1px も変わらない */
+  flex-wrap: wrap;
   /* 中をスクロールしても操作行は下端に常に見せる。`padding-top`+同値 `margin-top:-` で
      gap の隙間も背景で覆い、見かけの余白は 1px も変えない */
   position: sticky;
@@ -130,6 +142,15 @@
    全幅が欲しいアプリは自前で `flex:1` を置く侧） */
 .sheet-actions > button {
   flex: none;
+}
+
+/* 操作行の**縦並び・全幅オプション**（P11 B4・2026-12-30 ユーザー要求「取り込み方法の 3 択は
+   横一杯の縦並び」）。選択肢が長く/多い行はアプリ側が `is-stacked` を付けるだけで縦積みに
+  （column+stretch でボタンが全幅になる）。付けるアプリの付ける行だけが変わり、
+   横並びの既定行（KM 基準・KP 他ダイアログ）は 1px も変わらない */
+.sheet-actions.is-stacked {
+  flex-direction: column;
+  align-items: stretch;
 }
 
 /* メニュー行の押下状態。iOS はタップ後も `:active` が残るので淡いハイライト 1 色に抑える */

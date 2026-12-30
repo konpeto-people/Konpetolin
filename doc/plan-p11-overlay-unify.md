@@ -142,5 +142,32 @@ KM・KP はこれまで「ユーザーのリファクタ領域」扱いだった
    下地を不透明 `--kl-surface` にするか）
 5. **KP シート全体の透け感**（85%。キャンバスが透ける。不透明寄りオプションを正書に足すか）
 
+## 8. B4（dialog 下出し化）+ SW 更新バー sheet 化（2026-12-30・ユーザー「OK完璧」→ **P11 完了 ✅**）
+
+- **dialog 下出し化（決定①の実行）**: `Dialog`（konpetolin-ui）は DOM 語彙（`dialog-overlay/dialog-card`）
+  そのまま、ボタンを `.sheet-actions` 操作行へ遅延格納（`BottomSheet` と同パターン）。`overlays.css` 正書に
+  `.dialog-overlay`（暗幕幾何・`is-open` 開閉も `BottomSheet` と共通）と `.dialog-card`（`.sheet` と同一幾何）
+  を参加させた。`components.css` の中央配置几何は退役（見出し/本文の肌のみ残置）。
+  **KP styles.css の中央配置几何も退役、`z-index:40`（積み順=アプリ所有）のみ残留**
+- **実バグ 1 件をスクショで発見・修正**: 全幅クラス `.wide`（components.css `width:100%`）が横並び操作行と
+  衝突し「キャンセル」がカード外へ → dialog ボタンから `wide` 除去（決定②自然幅に合流）+
+  正書 `.sheet-actions` に `flex-wrap:wrap`（3 ボタン行の折り返し。1 列に収まる行=KM 基準は表示不変）
+- **縦積みオプション**（ユーザー要求「取り込み方法 3 択は横一杯の縦並び」）: 正書
+  `.sheet-actions.is-stacked`（column+stretch=全幅縦積み）+ `Dialog.stackActions()`。
+  採用は KP の取り込み方法のみ。実測 3 ボタン全幅 320px 縦積み
+- **SW 更新バーの sheet 化**（ユーザー質問「同じオーバーレイにできるか」→できます）: `sw-client.js` のバーを
+  浮动 sheet カード（左右/下 16px・角丸 18・`--kl-sheet` 地・細縁）へ。**暗幕なしの非ブロッキング**
+  （「あとで」放置で作業続行できるのが存在理由）、**自動 reload 禁止不変**、**インライン自己完結**
+  （バーは更新前の旧ページに描かれ旧ページは正書 CSS を読めないため幾何値の写し。教訓 kb-pwa-shell 相当）。
+  CDP 実更新 E2E: 新版 sw.js 焼成→`update()`→バー box [16,692,374,764]・「あとで」で消える・無再読 ✓。
+  **注意（仕様）**: バーはページ上の sw-client が描くので、新フォームは「1 回リロードした後」の更新から
+- **検証**: CDP（`preview/tools/cdp_kp_dialog.mjs`/`cdp_kp_bar.mjs`）— 保存ダイアログ box [16,541,374,764]
+  （他シートと同一の収まり）・裏タップ閉／取り込み方法 3 ボタン fits:true・スクショ
+  `preview/p11/kp_dialog*_b4.png`/`kp_sw_bar_b4.png`。ゲート: konpetolin build/publish・KM sync・
+  KP dist・プレゼン checkEmbeddedDist 全緑（プレゼンは dialog 語彙も overlays.css も使わないため差分 0 確認）
+- **P11 締め**: B1（KM 幾何移管 diff0）/B2（KP 正書一致）/B3（レイヤー浮动+下余白）/B4（dialog 化）済。
+  挿入メニュー（`.insert-menu`）は決定③どおり**射程外**（MenuLayer 独自のまま）。透過系オプション
+  （#4/#5）は現状维持（要望が出たら正書にオプション）
+
 
 
