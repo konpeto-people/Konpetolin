@@ -33,6 +33,9 @@ public class SegmentedToggle(
     /** セグメントボタン群（index = labels の並び順）。 */
     private val buttons = labels.mapIndexed { index, label ->
         row.appendButton(label, "toggle").also { btn ->
+            // `type="button"` は必须: 既定の submit だと、フォーム内に置いたトグル押下が
+            // 送信を起こす（プレゼン参加画面で踏むところだった・2026-12-30）
+            btn.type = "button"
             btn.setAttribute("aria-pressed", "false")
             btn.addEventListener("click", { onIndex(index) })
         }

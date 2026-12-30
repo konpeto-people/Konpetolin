@@ -36,8 +36,9 @@
   wasm-dom は 2026-12-29 退役済みで網から外れた・P8-④）。
   klib のメタデータ版本が合わないと読む側のコンパイラが弾く。機械突合は無い（P7 の宿題）。
   **上げる日は全部同じ日**に。
-- 配給の更新手順: ここで `publishToMavenLocal`（`gradle.properties` の `version` を上げる）→
-  読む側の `libs.versions.toml` を更新 → 読む側で `--write-locks`。
+- 配給の更新手順: ここで `publishToMavenLocal`（**同じ版本のまま上書き**・2026-12-30 ユーザー決定。
+  版本番号を増やさない）→ 読む側は `--refresh-dependencies`付きで再ビルド（`libs.versions.toml` は
+  触らない）。版本を上げるのは区切りを残したいときだけ（gradle.properties の `version`）。
 
 ## 配給
 

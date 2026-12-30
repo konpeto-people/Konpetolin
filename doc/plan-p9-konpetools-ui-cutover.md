@@ -275,6 +275,27 @@ C-5 は本計画の実装完了後に別途議論（ピッカー新部品の要�
 5. 列余白の着地: flex 復活後の 0.85rem は目視「無い」に等しく、拡大→広げすぎ→**konpetolin 規定の
    12px に決定**（送る前だけ 16px・誤タップ緩衝）（`74fc561`→`4accc35`）
 
+### バッチ 2 実施記録（C-3 パッド トグル→SegmentedToggle・2026-12-30・実機待ち）
+
+- 契約→検査→実装の順。契約 §2 のトグル行を書換え（`div.mode.toggle-row[role=group]`+
+  `div.toggle-thumb`+`button.toggle`×2・選択=`is-selected`+`aria-pressed`・`type="button"` 明記）。
+  check-browser に `is-selected` 検査 2 件追加（55→**57**）。既存 `.mode button` クリック検査は無変更で通る
+- **部品修正（正書側）**: `SegmentedToggle` のボタンに `type="button"` — 既定 submit だと
+  pad-form 内でトグル押下が送信になる（潜伏地雷）。**配給はユーザー決定の新方式**: 版本を上げず
+  0.2.5 のまま `publishToMavenLocal` 上書き → 読む側は `--refresh-dependencies`（AGENTS.md 更新済み）
+- konpetools: toml 0.2.4→0.2.5（一度だけの実勢への整列）+ `konpetolin-ui` 依存追加。
+  Pad.kt は「器を先に作って構築は render 宣言の後」（local fun は宣言前参照不可）。
+  旧 `.mode` 肌は styles.css から離脱
+- **道連れ地雷**: 司会の件数タブ（C-5 議論待ち）が同じ `.mode` 肌を使っていた →
+  `.host-tabs` へリネームして見た目そのまま維持（media 内の display 後勝ち順序も不変）
+- **幾何の落とし穴**: 親が shrink-to-fit だと `.toggle{flex:1}` の伸縮余地ゼロでセグメントが
+  コンテンツ幅（コメント 88/質問 56px）になり、thumb の半分位置が「質問」区切りに届かない。
+  同 row の `.pad-nick` と同じ `.mode{flex:1}` で残り幅を埋めて等分（155/155px）、
+  thumb とセグメント境界が一致（実測 [217,372]）
+- **検査の罠**: CDP の対象タブが hidden だと Chrome は transition を進めず、スクショが永遠に
+  移動前の位置（computed も始点値）。`transition:none` で最終位置を撮る（kb-wasm-bridge §B-18）
+- ゲート: `syncEmbeddedDist`→`checkEmbeddedDist` 緑 → **check-browser 57/0/0** → 実機待ち
+
 ### ゲート（全バッチ共通）
 
 `:web:syncEmbeddedDist` → `:web:checkEmbeddedDist` → check-browser（55+α 件緑）→

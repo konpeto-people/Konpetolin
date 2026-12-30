@@ -204,6 +204,19 @@ React 移植で `form.style.display = "block"`（非表示 `"none"`）を出し�
 - デフォルトが `block` の要素（`p` など）への `style.display="block"` は無害だが、
   **flex/grid を組んでいる要素の子**では触らない方が無難
 
+## B-18. **hidden タブでの CDP 撮証: transition は凍り、スクショは永遠に移動前**（2026-12-30 実測）
+
+`document.visibilityState === "hidden"`（バックグラウンドタブ）の Chrome は **transition を進めない**。
+
+- `translateX(100%)` を inline に設定済みでも、1.5s 待っても `getComputedStyle` の transform は
+  始点値（identity）のまま。`Page.captureScreenshot` も移動前の姿を返す（強制ペイントはされるが
+  transition のタイムラインは動かない）
+- 「ピルが動かない部品バグ」と誤認して 30 分溶かした。** animation 要素が動かないときはまず
+  `visibilityState` を見る**
+- 最終位置の検証は `el.style.transition = "none"`（即座に最終値へ飛ぶ）か、タブを前面に出して撮る
+- DOM の inline style・layout 自体は正常（`getAttribute("style")` に値は入っている）。
+  疑う順序: inline style 有無 → visibilityState → transition 凍結
+
 ---
 
 ## 移設の記録（append-only）
