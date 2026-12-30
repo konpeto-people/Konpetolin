@@ -219,6 +219,22 @@ React 移植で `form.style.display = "block"`（非表示 `"none"`）を出し�
 
 ---
 
+## B-19. **SW は origin(ポート)単位で残る。dev 差し替え検証が全部旧表示になる**（2026-12-30 実測）
+
+`localhost:8080` で一度本番（`sw.js` あり）を配信した origin には、**Service Worker の登録と precache が
+居座る**。同じポートに SW なしの dev を立てても、ブラウザのページは SW に制御されたまま =
+**precache された旧 CSS/旧 wasm を返し続ける**。`Network.setCacheDisabled` も HTTP キャッシュの無効化で
+**SW は素通りしない**。
+
+- 検証前に必ず: `navigator.serviceWorker.getRegistrations()` を全 unregister + `caches.keys()` を全 delete
+  してから reload（CDP スクリプトなら `Runtime.evaluate` で 1 発）
+- **ポートを変えるのも手**（SW は origin 単位なので新ポートは無垢。ただし使い回すとまた汚れる）
+- 見分け: `curl` は新しいうちにブラウザだけ古い → SW 疑い（HTTP キャッシュなら curl も古い）
+- 類似の罠 3 兄弟: ①HTTP キャッシュ（`setCacheDisabled` で解消）②hidden タブの transition 凍結（§B-18）
+  ③SW precache（本項）。**「反映されていない」を見たらこの順で疑う**
+
+---
+
 ## 移設の記録（append-only）
 
 - **2026-11-26**: アプリ側 `doc/kb-kmp-webview.md` **§17（出力で踏んだ JS 口）の橋部分**
