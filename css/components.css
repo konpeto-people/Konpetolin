@@ -241,3 +241,17 @@
     /* `--slider-accent` を行ごとに JS がセットする運用（未設定なら黄緑） */
     accent-color: var(--slider-accent, var(--kl-accent));
 }
+
+/* ---- キャンバス透明市松（KP プレビュー-pane 由来・P10 で共通化 2026-12-30）----
+ * 「透明」を表す市松地。地は `--kl-surface`（ライト=薄紙の白 → ダーク=灰で自追随）。
+ * 市松の目 = 空色 45% を**リテラル**で置く — mascot 6 色の空は白地でも灰地でも効くため、
+ * テーマ分岐を作らず 1 値で両テーマ成立（ライトの見た目は KP 従来と字节一致）。
+ * セル 40px 固定（skiko 原版は画面短辺/10 だが CSS では固定で十分近い） */
+.checker {
+    background-color: var(--kl-surface, #ffffff);
+    background-image:
+        linear-gradient(45deg, rgba(168, 216, 248, 0.45) 25%, transparent 25%, transparent 75%, rgba(168, 216, 248, 0.45) 75%),
+        linear-gradient(45deg, rgba(168, 216, 248, 0.45) 25%, transparent 25%, transparent 75%, rgba(168, 216, 248, 0.45) 75%);
+    background-size: 80px 80px;
+    background-position: 0 0, 40px 40px;
+}

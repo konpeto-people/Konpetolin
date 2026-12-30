@@ -61,3 +61,4 @@ KP の `tool-bar` / `palette-row` / `palette-chip` / `color-swatch` / `history-r
   ブロック積み（行間 0）で、暗地の inset ピル背景が行を分けて見せていたため気づかれなかった。
   白-card 化で「マージンが 0」という実機報告に。→ base で `.layers-panel` とおなじ flex column +
   gap 10px を宣言（横長 media と同じ結論）。**行間を持たせる意図の無い要素は base で列化を宣言する**こと。
+- \`.checker\`（components.css・P10 共通化 2026-12-30・KP プレビュー市松由来）: 透明を表す市松地。地=var(--kl-surface)（テーマ自追随）、目=空 45% リテラル（白地/灰地どちらでも成立）。KP \`.preview-pane\` は幾何だけ残り \`.checker\` と 2 クラスがけ
