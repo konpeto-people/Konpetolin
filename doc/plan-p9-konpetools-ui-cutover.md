@@ -108,6 +108,31 @@
 - **P9-c ローダ統一**（#14）: `index.html` 起動行を `.booting/.boot-error` に + no-wasmgc 検査追加。小
 - 順番: a → b → c（a が P10 ダークテーマの土台）
 
+### P9-a 実施記録（2026-12-30・自動ゲート緑・ユーザー実機待ち）
+
+実装（すべて DOM 不変・契約不変）:
+
+- konpetools `Kmp/web/build.gradle.kts`: `copyKonpetolinCss`（隣接 `../../konpetolin/css/tokens.css` を
+  dist 直下へ。`sync/checkEmbeddedDist` の前に走るよう dependsOn。実体の repo 複製を避けるため
+  同梱時は `index.html` の `<link>` 先頭読み）
+- konpetools `index.html`: `/assets/tokens.css` を styles.css の**前**に追加（konpetolin の読む順约定）
+- konpetools `styles.css`: `html.light` 13 変数のうち 8 を `--kl-*` へ写す（bg=空色・fg/text=茶・
+  accent=黄緑・surface=白・line=タン・sel/onair/fresh=accent/highlight の alpha 派生）。
+  映写機可読性優先の `--question/--error/--warn` はパレット外の中深色のまま維持。
+  新ツマミ `--panel`（dark=`--surface` 従来 / light=`--kl-sheet` 85%）を ☰ 面板と URLs モーダルに適用、
+  backdrop と host-scrim は `--kl-scrim-strong/--kl-scrim` へ（fallback 値で単体も可）
+- konpetolin `css/base.css`: `.sr-only` 共通化（§5 ギャップの ① 小物）
+- **実測バグ修正（light 再検証中に見つかった既存バグ・プレゼン側）**: 司会画面は boot の
+  snapshot GET が `setState` を通らず `state = base` 直代入のため `paintTheme` が走らず、
+  **サーバが light でも再読込すると暗いまま**だった（React の「mount 時 theme 初期値 dark」の系譜）。
+  Host.kt の boot GET と SSE `snapshot` の 2 箇所へ `paintTheme(base.theme)` を追加。
+  Display 側は `setState` 経路で元から安全（実測: 修正前も上映画面は light で塗れていた）
+
+ゲート実測: `:web:syncEmbeddedDist` 緑 → 同梱 `tokens.css` は konpetolin 実体と diff 一致・
+serve 200 → `checkEmbeddedDist` 緑 → **check-browser 51/0**（修正前後とも）。CDP スクリーンショットで
+light 司会/☰ 面板/上映と reload-起動 light を目視（塗れ確認）。**残=ユーザー実機**（ライト/ダーク
+切替・☰ 面板・URL モーダル・入力欄の見た目）。
+
 ### 選び方
 
 - ~~番号を複数指定~~ → 2026-12-29 選択済（上の「選別結果」）。**P9-0 完了**
