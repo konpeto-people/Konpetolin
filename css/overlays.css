@@ -27,7 +27,8 @@
 }
 
 .sheet-backdrop,
-.layer-backdrop {
+.layer-backdrop,
+.sheet-scrim {
   background: rgba(0, 0, 0, 0.25);
 }
 
@@ -36,9 +37,99 @@
   background: rgba(0, 0, 0, 0.12);
 }
 
-/* 操作行の下地は面板の computed 背景をそのまま継承（シート内スクロール内容隠しの黒帯防止） */
+/* 操作行の下地は面板の computed 背景をそのまま継承（シート内スクロール内容隠しの黒帯防止）。
+   幾何（sticky・パディング・自然幅）は下の「bottom sheet 幾何正書」セクション（P11・B1） */
 .sheet-actions {
   background: inherit;
+}
+
+/* ---- bottom sheet 幾何正書（P11 B1/B2・2026-12-30・基準=KM アルバム作成シート） ----
+ * KM の実測バグ修正の構造をそのまま昇格した（P9-d 判定表の butし書き「正書に吸収できる日が来たら
+ * 載せる」の実行）: キーボード inset/shift・sticky 操作行・上溢出防止。値は KM 実測 computed と
+ * 字节一致（plan-p11 §2 表の scrim 欄は実測 rgba(0,0,0,.25) に訂正 — 上の肌セクションが後勝ち）。
+ * `--keyboard-inset`/`--keyboard-shift` は `konpetolin-dom` の `installKeyboardInset()` が載せる
+ * （iOS のみ実値、他は 0 で表示不変）。読む順が本体 CSS より後ろの位置に置くこと（このファイルの約束）。
+ * クラスは 3 語彙が同一形状を読む: `.sheet-backdrop`（KM 系・マウント/除去で開閉）と
+ * `.sheet-scrim`（konpetolin-ui `BottomSheet`・`is-open` クラスで開閉）と
+ * `.layer-backdrop`（KM レイヤー編集・E-10 scrub の touch-action 等はアプリ側のまま）。
+ * KP は本ファイルを読み、z-index など自アプリの積み順だけ上書きする */
+.sheet-backdrop,
+.sheet-scrim,
+.layer-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  /* 行高を確定させる（`.sheet` の `max-height: 100%` を効かせるため）。行が auto だと % が循環して
+     キーボード圧縮時に上へ溢出した（KM 2026-11-23 実測） */
+  grid-template-rows: 100%;
+  /* 上: safe area + iOS が固定層ごと押し上げる分（`--keyboard-shift`）。下: キーボード+入力支援バーの
+     分（`--keyboard-inset`）。両変数 0 なら従来どおり 16px のみ */
+  padding:
+    calc(16px + env(safe-area-inset-top, 0px) + var(--keyboard-shift, 0px)) 16px
+    calc(16px + var(--keyboard-inset, 0px));
+}
+
+/* z-index は正書に置かない（このファイルの約束どおり**積み順はアプリ所有**）:
+   KM=10（自 styles.css）、KP=30（面板系 20 台の上に被せるため自 styles.css で上書き） */
+
+/* 開閉機構の分工: KM 系はマウント/除去で出すので既定表示。`BottomSheet`（`.sheet-scrim`）は
+   常時マウントで `is-open` クラス開閉 ―― `display: none` はここで既定化し、`is-open` で
+   grid 化（grid なのは何もしないと flex にすると `grid-template-rows: 100%` が無効になるため。
+   配置は上の幾何と同一でなければならない） */
+.sheet-scrim {
+  display: none;
+}
+
+.sheet-scrim.is-open {
+  display: grid;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 18px;
+  /* 下 0: 操作行の `padding-bottom` が下端まで覆う（内部スクロール内容が透けて見える事故防止。
+     合計の余白は従来と同じ 18px） */
+  padding: 18px 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* 高さが足りないときだけ中でスクロール（収まる場合は max-height/overflow は効かず表示不変）。
+     **窓の半分を超えたら全画面に伸ばさず中でスクロール**（P11 §7・2026-12-30 ユーザー要求）。
+     `min(...,100%)` はキーボードで可用高が半分を切るときは可用高を優先する約束
+     （2026-11-23 の「上に溢出」再発防止——100% 側が常に天井になる） */
+  max-height: min(50dvh, 100%);
+  overflow-y: auto;
+}
+
+/* 下パディング 0 は「操作行の `padding-bottom: 18px` が下端まで覆う」前提の設計。
+   **操作行の無いシート**（KP 色値のように live 反映で OK ボタンが無いもの）ではその 18px が
+   消えて OS ガスチャ帯と内容が重なる（REQ-7 の再発・2026-12-30 ユーザー実機 FB）。
+   操作行が無いときだけシート自身が 18px 持つ（`:has` は iOS 15.4+。操作行があるシート=KM 基準は
+   1px も変わらない） */
+.sheet:not(:has(> .sheet-actions)) {
+  padding-bottom: 18px;
+}
+
+.sheet-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  /* 中をスクロールしても操作行は下端に常に見せる。`padding-top`+同値 `margin-top:-` で
+     gap の隙間も背景で覆い、見かけの余白は 1px も変えない */
+  position: sticky;
+  bottom: 0;
+  padding-top: 14px;
+  margin-top: -14px;
+  padding-bottom: 18px;
+}
+
+/* 操作ボタンの正書既定=自然幅（基準 KM・P11 §5 決定②・**試用中**: 全幅 `flex:1` は
+   「逆上書き flex:none」地雷の発生源。正書を自然幅にすれば地雷が構造的に消える。
+   全幅が欲しいアプリは自前で `flex:1` を置く侧） */
+.sheet-actions > button {
+  flex: none;
 }
 
 /* メニュー行の押下状態。iOS はタップ後も `:active` が残るので淡いハイライト 1 色に抑える */
