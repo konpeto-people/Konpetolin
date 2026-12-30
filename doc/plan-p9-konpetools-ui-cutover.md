@@ -259,6 +259,22 @@ C-5 は本計画の実装完了後に別途議論（ピッカー新部品の要�
   取り直し）。`doc/plan-p9` §7 記録としてここに明記
 - ゲート: `syncEmbeddedDist`→`checkEmbeddedDist` 緑（7 files）→ **check-browser 55/0/0** → 実機待ち
 
+### バッチ 1 ✅（2026-12-30 ユーザー実機 OK）— 実機 FB  Follow-up 5 件
+
+実機で出た見た目の指摘を同じゲート（embed 一致+check-browser 55/0/0）で順に解消した:
+
+1. **大ボタンの 2px タン枠**が `.pad-foot` の区切り線と重なり「太くはみ出す線」→ 枠を従来の皿に
+   戻す（`pad-send`=0・`mic-toggle`=細枠 1px）。教訓「**大ボタン（wide）に 2px タン枠は重ねない**」（konpetools `5df57a8`）
+2. `.pad-foot` の区切り線を**廃止**（ユーザー決定「要らなくない」。余白は残し文字だけ下に）（`dfd79d3`）
+3. **参加画面の上下マージン**問題: 犯人は `.pad` の **safe-area-inset-top 漏れ**（ホーム画面 PWA で
+   カードがノッチに直撃。下は有ったので上が漏れ・KM K3-1 教訓の再発）（`3ce18a3`）。
+   ※取り違えて司会余白を変えた変更は revert（`2f35b78`）
+4. **flex 殺し latent bug**: P2 React 移植時の `form.style.display="block"`（インラインスタイル）が
+   `.pad-form` の flex+gap を永遠に殺していた（実測 名前欄→送る 0px）。`hidden` 属性へ（`cf9930e`）
+   → 知見を konpetolin `doc/kb-wasm-bridge.md` **§B-17** に移管
+5. 列余白の着地: flex 復活後の 0.85rem は目視「無い」に等しく、拡大→広げすぎ→**konpetolin 規定の
+   12px に決定**（送る前だけ 16px・誤タップ緩衝）（`74fc561`→`4accc35`）
+
 ### ゲート（全バッチ共通）
 
 `:web:syncEmbeddedDist` → `:web:checkEmbeddedDist` → check-browser（55+α 件緑）→

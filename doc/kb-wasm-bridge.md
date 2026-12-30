@@ -189,6 +189,23 @@ B-7 の「コンストラクタを呼ぶ手が無い」への答え。**グロ�
 
 ---
 
+## B-17. **`style.display` の表示切替は flex 親を殺す ―― `hidden` 属性を使え**（2026-12-30・プレゼン参加画面実測）
+
+React 移植で `form.style.display = "block"`（非表示 `"none"`）を出しかたにしていたら、
+**インラインスタイルはスタイルシートより強い**ため `.pad-form { display: flex; gap: … }` が
+起動から永遠に `block`（gap 無効）だった。子要素は全部 0px で詰まり、ボタンが大きくなるまで
+露見しなかった（React 版も同じ書き方だったので latent）。
+
+- 出しかた・隠しかたは **`hidden` 属性**（`el.hidden = true/false`）。UA の `display:none` が
+  効いて、解除すればスタイルシートの display がそのまま复活する
+- 詰まったら CSS を疑う前に **computed style とインライン style をCDPで実測**する
+  （`getComputedStyle` と `getAttribute("style")` を並べて見る）。matched rules に勝ちルールが
+  無いならインライン/`!important` の疑い
+- デフォルトが `block` の要素（`p` など）への `style.display="block"` は無害だが、
+  **flex/grid を組んでいる要素の子**では触らない方が無難
+
+---
+
 ## 移設の記録（append-only）
 
 - **2026-11-26**: アプリ側 `doc/kb-kmp-webview.md` **§17（出力で踏んだ JS 口）の橋部分**
