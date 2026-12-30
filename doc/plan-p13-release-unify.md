@@ -207,7 +207,8 @@
 ### 9-1. 実測事実
 
 - リモートは組織 **`konpeto-people`**（個人アカウントでなかったことが決定的に重要）
-- 可視性: **Konpetolin / Konpetomoide / Konpainter = private、Konpetools = public**（API 突合）
+- 可視性: **Konpetolin = public（2026-12-30 決定⑥で public 化・API 実測 200)**、
+  Konpetomoide / Konpainter = private、Konpetools = public（決定⑥前の実測では Konpetolin も private だった）
 - GitHub公式ルール（Reusing workflows / Actions settings）:
   1. **同一組織内なら private リポジトリの reusable workflow（`workflow_call`）も composite action も
      他リポジトリから利用できる**（呼び出し側 GITHUB_TOKEN とは別に、GitHub が内部トークンで解決する）。
@@ -236,21 +237,37 @@
   `.github/workflows/release.yml`（thin caller ~15 行）を生成。設定が正で yml は従属物。
   `releaseYmlCheck` は再生成 diff ゼロ（ローカル+任意で PR CI の 6 行ワークフロー）
 - **升级の作法**: tool/action を上げたいリポだけ ref を 1 行更新（PR に丸見え）→ 全リポ同時更新にはならない
-- **KT（public）の分岐**: Konpetolin が private のままなら Konpetools の yml は**生成の自包含版**
-  （自己完結 bash・現状の gate を統合 semver に直したもの。tool 参照なし・PAT なし・public 安全）。
-  Konpetolin を **public にすれば（決定⑥）KT も KM/KP と同一スタック**（thin caller 15 行）で、
-  自包含 bash テンプレという第二実装を根本から消せる ← 推奨
+- **KT（public）の分岐**: ~~Konpetolin が private のままなら Konpetools の yml は生成の自包含版~~
+  → **解消（決定⑥実行・2026-12-30)**: Konpetolin public により KT も KM/KP と同一スタック
+  （thin caller 15 行）。自包含 bash テンプレという第二実装は**作らない**
 
 ### 9-4. 追加決定点
 
-- **決定⑥（Konpetolin を public にするか）**: **public 化を推奨**（中身はライブラリ・ツール・CSS・doc のみで
-  機密なし。アプリ 3 リポは private のまま。public 化で 9-3 の分裂が消え、CI 配給の P7 宿題
-  （GitHub Packages）にも後で连接しやすい）/ private 維持なら KT だけ自包含生成版の二階構造を受け入れる
+- **決定⑥（Konpetolin を public にするか）**: ✅ **決定済（2026-12-30・ユーザー実行）**。
+  API 実測 `200`（public 反映済）。これにより §9-3 の「KT だけ自包含 bash」という
+  **第二実装は作らない**（全リポ同一スタックが成立）。付随する運用上の注意は §9-6 に整理
 - **決定⑦（yml の最終形）**: **生成 thin caller + reusable workflow + composite action の重ね技（推奨）** /
   生成のみ（全リポ self-contained・bash テンプレ残る）/ workflow_call 手書き維持（生成しない）
 
-### 9-5. 実装前の実験ゲート（各 5 分・B3 の前に済ませる）
+### 9-6. Konpetolin public 化に伴う運用規則（2026-12-30・決定⑥の実行受け）
 
-1. private→private `workflow_call`: 破片ワークフロー 1 本で疎通（konpetolin 側のアクセス許可設定込み）
-2. private composite action が同一組織 private caller から **PAT なし**で解決されること
-3. （⑥=public なら）public Konpetools→(public)Konpetolin の call が通ること
+public 化で構造的分裂は消えたが、**定義ファイルが誰でも読める/PR できる**ことの規則が 1 組増える:
+
+1. **ref は必ず `release-vN` タグピン（`@main` 引用禁止)**: 誰かの PR が Konpetolin の
+   reusable workflow を改変しても、タグを動かすまで callers は無傷。軸④のピンが
+   「Good 運用」から「**セキュリティ前提**」に昇格。公開タグは動かさない（更新=新タグ）
+2. **secrets は名前明示で渡す（`secrets: inherit` 禁止)**: 定義が公開にある以上、
+   「渡された secret を workflow が何に使うか」も公開・変更可。明示受け渡しで表面積を最小化。
+   （release 機構自体は caller の GITHUB_TOKEN で足りるので、事実上 secret 受け渡しは無い想定）
+3. **Konpetolin 自身の `pull_request` trigger ワークフローに secrets を渡さない**（ビルド・
+   jvmTest のみ・fork PR はトークン read-only）。`push`（main 限定）でしか秘密を使う job を書かない
+4. 実測済: **全 git 履歴（81 commits）を秘密スキャン済み**（トークン/秘密鍵/LAN IP/ts.net
+   ホスト名なし）。doc 内の tailscale/ポート番号の記述は主机名の露出なしで運用上無害と判定
+5. 副次効果: public 化で P7 の CI 配給宿題（GitHub Packages/Maven Central/Plugin Portal）が
+   「公開リポジトリからの配布」として自然に连接できる（本 plan の射程外・将来接続点として記録）
+
+### 9-5. 実験ゲート（縮小・2026-12-30 決定⑥受け）
+
+- ①③（private 間 call・KT→private call）は public 化で消滅。残る smoke test 1 本のみ:
+  **B3 で初めて caller が `uses: konpeto-people/Konpetolin/…@release-v1` を貼るとき、
+  reusable workflow の疎通と composite action の `action_path` 解決を dry-run で確認**
