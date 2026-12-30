@@ -14,7 +14,7 @@ import java.security.MessageDigest
  * `app.konpetolin.pwa` … PWA の殻を配るための convention プラグイン（P2）。
  *
  * [KonpetolinPwaExtension] の設定に対し `generateServiceWorker` を 1 本置く:
- * dist 全ファイルの SHA-256 から `sw.js` を焼いて版本（cache 名）を埋め、
+ * dist 全ファイルの SHA-256 から `sw.js` を焼いてバージョン（cache 名）を埋め、
  * `sw-client.js` を dist へ同梱コピーする。焼くだけなので単独でも叩ける
  * （`./gradlew :webDom:generateServiceWorker`）。
  *
@@ -83,11 +83,11 @@ class KonpetolinPwaPlugin : Plugin<Project> {
     ) {
         val marker = "// __PRECACHE__"
         val template = templateFile.readText()
-        // **黙って無版本を配らない**（テンプレの穴が消えた / dist が無い・空 / 殻の入口が無い）
+        // **黙ってバージョンなしを配らない**（テンプレの穴が消えた / dist が無い・空 / 殻の入口が無い）
         check(template.contains(marker)) { "sw.js を焼けません: $templateFile に $marker がありません" }
         check(distDir.isDirectory) { "sw.js を焼けません: dist ディレクトリがありません: $distDir" }
 
-        // 同梱物は**走査の前に**置く ―― dist のハッシュ走査に入ってから precache 一覧・版本に入る
+        // 同梱物は**走査の前に**置く ―― dist のハッシュ走査に入ってから precache 一覧・バージョンに入る
         val swClientTarget = swClientFile?.let { src ->
             check(src.isFile) { "sw-client.js を同梱できません: $src がありません" }
             distDir.resolve("sw-client.js").also { it.writeBytes(src.readBytes()) }
@@ -120,7 +120,7 @@ class KonpetolinPwaPlugin : Plugin<Project> {
             ),
         )
         val clientNote = if (swClientTarget != null) " / sw-client.js 同梱" else ""
-        log("sw.js を焼きました: 版本 $version / ${distFiles.size} ファイル$clientNote")
+        log("sw.js を焼きました: バージョン $version / ${distFiles.size} ファイル$clientNote")
     }
 }
 

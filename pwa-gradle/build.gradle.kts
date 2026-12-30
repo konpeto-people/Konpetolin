@@ -2,7 +2,7 @@
  * `app.konpetolin.pwa` convention プラグイン（P2・`doc/plan-p2-pwa-shell.md`）。
  *
  * 中身は `generateServiceWorker` 1 本: dist 全ファイルの SHA-256 から `sw.js` を焼き、
- * 版本（cache 名）を埋め、`sw-client.js` を dist へ同梱コピーする。ロジックは
+ * バージョン（cache 名）を埋め、`sw-client.js` を dist へ同梱コピーする。ロジックは
  * Konpetomoide / Konpainter の実証済みコピペの集約で、挙動は同一（教訓: `doc/kb-pwa-shell.md`）。
  *
  * 整形はこのビルドでは走らせない（konpetolin ルートの spotless target がこの src を洗う）。

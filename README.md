@@ -2,7 +2,7 @@
 
 Kotlin/Wasm + 実 DOM + Service Worker の **WPA 殻フレームワーク**。
 [Konpetomoide](https://github.com/gutugutu3030/Konpetomoide) と
-[Konpainter](https://github.com/gutugutu3030/Konpainter) に重複実在する
+[Konpainter](https://github.com/gutugutu3030/Konpainter) に重複して実在する
 「PWA の殻・UI 部品・CSS」を切り出す（計画: [`doc/plan-konpetolin.md`](doc/plan-konpetolin.md)）。
 
 ## 入っているもの（P1 時点）

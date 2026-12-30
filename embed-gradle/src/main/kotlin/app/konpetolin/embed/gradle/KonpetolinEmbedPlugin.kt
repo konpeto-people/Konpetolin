@@ -45,7 +45,7 @@ abstract class KonpetolinEmbedExtension {
     /** dist 直下のファイルを寄せるアセット下ディレクトリ名 */
     abstract val assetsDirName: Property<String>
 
-    /** SOURCE.txt に書く来歴ライン（アプリが自分の系譜を書く: 生成元・依存版本・kotlin 版本など） */
+    /** SOURCE.txt に書く来歴ライン（アプリが自分の系譜を書く: 生成元・依存バージョン・kotlin バージョンなど） */
     abstract val provenance: ListProperty<String>
 
     /** 同梱から除くファイル名パターン（例: `"*.map"`）。check の期待値からも同じく除外される */

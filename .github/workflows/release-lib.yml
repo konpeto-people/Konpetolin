@@ -1,0 +1,114 @@
+# P13 リリース reusable workflow — 採番→ゲート→bump→ドラフトの**配線の正 1 本**。
+#
+# 呼び出し側は各リポの `release.yml`（konpetolin `releaseYmlRender` の生成物・thin caller）。
+# **呼び出し側は `@release-vN` タグピンが必須**（親 plan §9-6: `@main` 引用禁止 —
+# public リポジトリの定義ファイルを誰でも PR できるため、タグを動かすまで callers は無傷）。
+#
+# 権限は呼び出し側 job の `permissions` から継承（contents: write / pull-requests: read）。
+# バージョンの読み書き・ゲート判定のロジックはここにも書かない — release tool タスク（composite
+# action 配布・PAT 不要）が正。このファイルが持つのは GitHub API / git の配線だけ。
+#
+# 手順の歴史（bash ゲート時代）: KM/KP/KT の release.yml コピー → 漂移 → 本ファイルへ集約。
+name: Release (konpetolin shared)
+
+on:
+  workflow_call:
+    inputs:
+      version-source:
+        description: "バージョン源 spec（gradleProperty:<key> / pbxprojMarketing:<path>）"
+        required: true
+        type: string
+      dry-run:
+        description: "dry-run（bump commit / ドラフト更新を書かない）"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  bump-and-draft:
+    name: 採番してドラフト Release を維持
+    # 採番は GitHub API + 小型 Gradle ビルド 1 個。macOS ランナーは使わない（従来約束）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      # 1. 次のバージョンを解決するだけ（Release への書き込みなし・従来と同じ）
+      - name: Resolve next version (dry-run)
+        id: resolve
+        uses: release-drafter/release-drafter@v7
+        with:
+          dry-run: true
+
+      # 2. ゲート（非厳密 semver / ダウングレードは tool が失敗で落とす＝従来ゲートの正）
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Release gate (konpetolin tool)
+        uses: konpeto-people/Konpetolin/.github/actions/release-tool@release-v1
+        with:
+          mode: gate
+          version-source: ${{ inputs.version-source }}
+          resolved: ${{ steps.resolve.outputs.resolved_version }}
+          outputs-file: ${{ runner.temp }}/kprl-gate.env
+
+      - name: Expose gate outputs
+        id: gate
+        env:
+          GATE_ENV: ${{ runner.temp }}/kprl-gate.env
+        run: |
+          set -euo pipefail
+          if [ -f "$GATE_ENV" ]; then
+            cat "$GATE_ENV" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "bump=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 3. bump（書き手は tool のみ・sed をここに置かない）。dry-run では書かない
+      - name: Bump version (konpetolin tool)
+        if: steps.gate.outputs.bump == 'true' && inputs.dry-run != true
+        uses: konpeto-people/Konpetolin/.github/actions/release-tool@release-v1
+        with:
+          mode: bump
+          version-source: ${{ inputs.version-source }}
+          set-version: ${{ steps.gate.outputs.version }}
+
+      # 4. bump commit を main へ（GITHUB_TOKEN push なので再発火なし・[skip ci] は保険）
+      - name: Push bump commit
+        if: steps.gate.outputs.bump == 'true' && inputs.dry-run != true
+        id: push
+        env:
+          VERSION: ${{ steps.gate.outputs.version }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "差分がありません。bump commit は作りません"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -u
+            git commit -m "chore(release): v${VERSION} [skip ci]"
+            git push origin "HEAD:refs/heads/main"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # 5. ドラフト作成/更新（公開は人が行う・commitish は bump commit を含む SHA）
+      - name: Update release draft
+        if: steps.gate.outputs.skip != 'true' && inputs.dry-run != true
+        uses: release-drafter/release-drafter@v7
+        with:
+          commitish: ${{ steps.push.outputs.sha || github.sha }}
+
+      - name: Dry-run summary
+        if: inputs.dry-run == true
+        env:
+          DRY_SUMMARY: |
+            dry-run: bump=${{ steps.gate.outputs.bump }} version=${{ steps.gate.outputs.version }} skip=${{ steps.gate.outputs.skip }}
+        run: echo "$DRY_SUMMARY"

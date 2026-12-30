@@ -37,14 +37,14 @@ konpetolinEmbed {
 ```
 
 - プラグインは **includeBuild 配給**（serve-gradle と同じ型）。`publishToMavenLocal` は不要で、
-  klib 変更が無い限り konpetolin 版本を上げる必要もない（P8 で判明・計画の「0.2.5 公開」は不要だった）
+  klib 変更が無い限り konpetolin バージョンを上げる必要もない（P8 で判明・計画の「0.2.5 公開」は不要だった）
 
 ## 実測（P8-① スモーク・konpetools 実データ 2026-12-29）
 
 - `syncEmbeddedDist` → 手作業コピー済みの `Resources/PresentationWeb` と **SOURCE.txt 以外完全一致**
 - `checkEmbeddedDist` → `OK: 内蔵成果物は再ビルドと一致（4 files）`
 - 改竄注入（`web.js` に 1 行足す）→ `内容差: assets/web.js` で **BUILD FAILED**（検出 OK・上書きせず）
-- 橋（wasm-dom `feature/present-bridge-apis` の 9 文件）は konpetolin-dom とコメント/package 名を
+- 橋（wasm-dom `feature/present-bridge-apis` の 9 ファイル）は konpetolin-dom とコメント/package 名を
   除き**バイト一致**（機械突合 0 行差）。内蔵経路でも konpetolin-dom 座標でそのまま動く見込み
 
 ## 落とし穴（実測で踏んだ/踏みかけたもの）

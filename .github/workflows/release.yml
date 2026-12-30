@@ -1,0 +1,36 @@
+# このファイルは konpetolin `releaseYmlRender` の**生成物** — ここで直接編集しない。
+# 正: `konpetolin-release.yml`（本リポ）+ konpetolin 側テンプレ（public）。
+# 更新: `konpetolin-release.yml` を編集 → `releaseYmlRender` で再生成 → diff を PR に載せる。
+# 漂移検査: `releaseYmlCheck`（再生成 diff ゼロで緑）。
+# 配線の中身（採番→ゲート→bump→ドラフト）は reusable workflow 側に 1 本
+# （親 plan: github.com/konpeto-people/Konpetolin/blob/main/doc/plan-p13-release-unify.md）。
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "dry-run（書かず・ゲートと突合だけ確認）"
+        type: boolean
+        default: true
+
+# reusable workflow の job に継承される権限（contents: write = bump commit push + ドラフト）
+permissions:
+  contents: write
+  pull-requests: read
+
+# 採番（main への push）同士を衝突させない直列化（従来 release.yml と同じ約束）
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # ピン必須（親 plan §9-6: `@main` 引用禁止・更新は release-vN を新タグにして 1 行 PR で各リポが上げる）
+    uses: konpeto-people/Konpetolin/.github/workflows/release-lib.yml@release-v1
+    with:
+      version-source: "gradleProperty:version"
+      # push 発火は本運用、workflow_dispatch は明示 dry-run（既定 true で事故防止）
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}

@@ -28,7 +28,7 @@ private const val REVOKE_DELAY_MS = 10_000
  * `a.href` を踏めば開けるので、**false でも書き出し自体は試みる**（開いたファイルを「ファイルに保存」
  * する導線になる）
  *
- * @return `download` 属性が在るか
+ * @return `download` 属性が存在するか
  */
 fun supportsDownload(): Boolean {
     val probe = runCatching { document.createElement("a").unsafeCast<MaybeDownload>() }.getOrNull() ?: return false

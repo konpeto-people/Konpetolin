@@ -21,7 +21,7 @@ import kotlin.js.JsAny
  *   `createElement(tagName: String)` と同じ）
  * - 同じ理由で **`JsArray` の要素を 1 個ずつ `String` で読む方法が無い**。なので**一覧の受け取りは
  *   `JSON.stringify` して 1 本の文字列で受ける**（`jsJsonStringify`。**割るのは呼び出し側**）
- * - **Kotlin 側から JS のオブジェクトリテラルを書けない**（`@JsFun` はこの版本に無い）。
+ * - **Kotlin 側から JS のオブジェクトリテラルを書けない**（`@JsFun` はこのバージョンに無い）。
  *   ただし **`JSON.parse("{}")` で空オブジェクトを作ってプロパティを代入すれば作れる**（[jsJsonParse]。
  *   K1-5 で実測）。これで `{key, cachedAt, blob}` の行（TS 側と同じ形）が載せられるようになった。
  *   **数値は `Double` で読む**こと（wasm の `Long` は JS の number とinteropしない。epoch ms は
@@ -91,7 +91,7 @@ external interface IdbVersionEvent : JsAny {
 /** `IDBObjectStoreNames`（`DOMStringList` 相当）。 */
 external interface IdbStringList : JsAny {
     /**
-     * その名前のストアが在るか。
+     * その名前のストアが存在するか。
      *
      * @param name ストア名
      * @return 在れば true
@@ -101,7 +101,7 @@ external interface IdbStringList : JsAny {
 
 /** `IDBDatabase`。 */
 external interface IdbDatabase : JsAny {
-    /** 今この DB に在るストア名。 */
+    /** 今この DB に存在するストア名。 */
     val objectStoreNames: IdbStringList?
 
     /**

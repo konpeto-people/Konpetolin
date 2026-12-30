@@ -51,7 +51,7 @@ abstract class KonpetolinServeExtension {
     /** prod の待ち受けポート（tailscale serve 運用など、アプリの実運用番号を渡す） */
     abstract val prodPort: Property<Int>
 
-    /** 配給される `konpetolin-serve` の版本。**konpetolin `gradle.properties` の version と同じ日に上げる**（機械突合なし） */
+    /** 配給される `konpetolin-serve` のバージョン。**konpetolin `gradle.properties` の version と同じ日に上げる**（機械突合なし） */
     abstract val serveVersion: Property<String>
 }
 

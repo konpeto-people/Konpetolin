@@ -5,7 +5,7 @@ import app.konpetolin.dom.elementById
 import org.w3c.dom.HTMLElement
 
 /**
- * wasm アプリの起動足場（P4・重複 D4 の框架化）。
+ * wasm アプリの起動足場（P4・重複 D4 の枠組み化）。
  *
  * Konpetomoide / Konpainter の `Main.kt` がまったく同じ判断で持っていた型をそのまま移す:
  * `#root` を取り、`mount` を走り、**落ちたら白い（まっ青の）画面にしない** ―― wasm の例外は

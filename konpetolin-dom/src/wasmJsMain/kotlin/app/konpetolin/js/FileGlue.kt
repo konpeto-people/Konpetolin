@@ -67,7 +67,7 @@ external interface BlobSize : JsAny {
     val size: Double
 }
 
-/** `window` を、`fetch` が在るかだけ見る口。 */
+/** `window` を、`fetch` が存在するかだけ見る口。 */
 private external interface MaybeFetch : JsAny {
     /** `window.fetch`。 */
     val fetch: JsAny?
@@ -259,9 +259,9 @@ suspend fun readAsDataUrl(blob: Blob): String? {
 }
 
 /**
- * この環境に `fetch` が在るか（**data URL を読む手が使えるか**の事前確認・probe に出す）。
+ * この環境に `fetch` が存在するか（**data URL を読む手が使えるか**の事前確認・probe に出す）。
  *
- * @return 関数として在るか
+ * @return 関数として存在するか
  */
 fun hasFetch(): Boolean =
     runCatching { window.unsafeCast<MaybeFetch>().fetch }.getOrNull() != null

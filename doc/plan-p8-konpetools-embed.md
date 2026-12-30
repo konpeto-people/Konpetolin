@@ -27,8 +27,8 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
   `check-web-artifact.sh` が「index.html 直下 + assets/**」へ正規化して照合、
   `Resources/PresentationWeb` は**コミット済み成果物**（SOURCE.txt 来歴・決定的ビルド実測済）。
   SW・manifest・konpetolin-serve なし。mime（`wasm → application/wasm`）はホスト側で対応済
-- 版本: konpetools kotlin **2.4.21** = konpetolin と同じ（AGENTS「上げる日は全部同じ日」網に合流）。
-  konpetolin-dom 0.2.4 に橋は既に入っている（embed プラグインは includeBuild 配給で **klib の版本据え置き 0.2.4 がそのまま使える**）
+- バージョン: konpetools kotlin **2.4.21** = konpetolin と同じ（AGENTS「上げる日は全部同じ日」網に合流）。
+  konpetolin-dom 0.2.4 に橋は既に入っている（embed プラグインは includeBuild 配給で **klib のバージョン据え置き 0.2.4 がそのまま使える**）
 - 検査台: `:contract` golden・`check-web-artifact.sh`・`scripts/lt-check`（check-api/check-start/
   check-browser）・実機 F-KJS §5-5 の 10 項目（M26 P3 でユーザー通過済）
 
@@ -37,7 +37,7 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 | # | 決定 | 提案 |
 |---|---|---|
 | D-P8a | 橋の置き所 | 新モジュールを作らず **konpetolin-dom `app.konpetolin.js` のまま**（吸収済。§2 の一致が根拠） |
-| D-P8b | embed モードの実装形 | `embed-gradle/` 規約プラグイン **`app.konpetolin.embed`**（pwa-gradle/serve-gradle と同格の別ビルド）。仕事は 2 つだけ: ① flat dist を「index.html 直下 + assets/**」へ正規化して**ホスト指定ディレクトリへ Sync** ② **SOURCE.txt 来歴自動生成**（座標・版本・kotlin・生成コマンド）。serve/PWA/css は一切絡ませない |
+| D-P8b | embed モードの実装形 | `embed-gradle/` 規約プラグイン **`app.konpetolin.embed`**（pwa-gradle/serve-gradle と同格の別ビルド）。仕事は 2 つだけ: ① flat dist を「index.html 直下 + assets/**」へ正規化して**ホスト指定ディレクトリへ Sync** ② **SOURCE.txt 来歴自動生成**（座標・バージョン・kotlin・生成コマンド）。serve/PWA/css は一切絡ませない |
 | D-P8c | プレゼンフロントの UI 部品 | **P8 本体は DOM 出力契約（konpetools `doc/web-dom-contract.md`）完全不変**（基盤切替の回帰網として）。konpetolin-ui 部品への載せ替えは**否定せず段階移行** ―― 洗い出し表からユーザー選別で `plan-p9-konpetools-ui-cutover.md` が担う（2026-12-29 ユーザー方針「まず konpetolin 使用、その後 UI 段階移行」）。`:web` の場所・モジュール名は不変 |
 | D-P8d | 配給 | konpetools の mavenLocal は維持し、供給元を **wasm-dom → konpetolin** に切替（konpetools DESIGN の D-26 改訂として記録） |
 
@@ -53,8 +53,8 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 2. ドキュメント: `doc/kb-embed-mode.md`（内蔵モード契約: SW なし・mime/配信はホスト責務・
    アセット名は wasm モジュール名由来で安定・決定的ビルド・SOURCE.txt 来歴）+ 親計画 P8 行 +
    AGENTS コマンド欄に `./gradlew -p embed-gradle build`
-3. ~~版本 0.2.5 に上げて publishToMavenLocal~~ → **実装で不要と判明**: プラグインは serve/pwa と同じ
-   **includeBuild 配給**（publish しない）で、klib 変更ゼロなので konpetolin 版本は 0.2.4 のまま。
+3. ~~バージョン 0.2.5 に上げて publishToMavenLocal~~ → **実装で不要と判明**: プラグインは serve/pwa と同じ
+   **includeBuild 配給**（publish しない）で、klib 変更ゼロなので konpetolin バージョンは 0.2.4 のまま。
    konpetools は `konpetolin-dom 0.2.4`（公開済・橋を含む）で足ります
 - **完了条件と実績**: `./gradlew -p embed-gradle build` 緑・STRICT ロック・audit 緑。
   **konpetools 実データのスモーク通過**（sync→手作業コピーと SOURCE.txt 以外完全一致 /
@@ -68,7 +68,7 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 
 ### P8-③ konpetools: :web を konpetolin へ切替（実機ゲート）
 
-1. catalog: `wasm-dom = "0.3.0"` 削除 → `konpetolin = "0.2.4"`（dom klib）。embed プラグインは includeBuild（版本参照なし）。
+1. catalog: `wasm-dom = "0.3.0"` 削除 → `konpetolin = "0.2.4"`（dom klib）。embed プラグインは includeBuild（バージョン参照なし）。
    settings の pluginManagement に konpetolin プラグインの mavenLocal 経路（KP/KM と同じ書式）
 2. `:web` の import 読替 `app.konpeto.konpetomoide.webapp.{async,dom,js}.*` →
    `app.konpetolin.{async,dom,js}.*`（機械的・契約不変）。`PresentationServe.contentType()` は不変
@@ -83,13 +83,13 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 **P8-③ 実施記録（2026-12-29・実機確認待ち 🔵）**
 
 - konpetools `feature/presentation-wasm`・コミット `e80037a`（切替配線・成果物・docs）。
-  import 読替（15 文件 `app.konpetolin.*` 化）は前コミット `a6986aa` に既INCLUDED。
+  import 読替（15 ファイル `app.konpetolin.*` 化）は前コミット `a6986aa` に取り込み済み。
   catalog `konpetolin = "0.2.4"`・settings に embed-gradle includeBuild・
   `konpetolinEmbed` 配線（excludes `*.map`）・`check-web-artifact.sh` は `checkEmbeddedDist` へ委譲
 - 成果物漂移は想定どおり: wasm ハッシュ `aedaf30b…`→`98489029…`・**-1411B**
   （座標文字列 `app.konpetolin.*` が旧 `app.konpeto.konpetomoide.webapp.*` より短い＝実体同一の傍証）
 - ゲート実測（konpetools lt-serve debug・8791・headless Chrome）: macosArm64Test 緑・
-  `checkEmbeddedDist` OK（4 文件）・`check-api` **180/0**・`check-browser` **51/0**。
+  `checkEmbeddedDist` OK（4 ファイル）・`check-api` **180/0**・`check-browser` **51/0**。
   初回の「参加 QR」FAIL 1 件は再実行緑 + curl 200 + CDP で `naturalWidth=150` 実測 →
   **非再現（一時的）・本切替起因でなし**と切り分け記録（konpetools plan「実測」節）
 - 残: ユーザー実機 10 項目（F-KJS §5-5）→ **✅ 2026-12-29 ユーザー実機 OK → P8-③ 完了**
@@ -112,7 +112,7 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 
 ## 5. リスク
 
-- **kotlin 版本の四重約束**: konpetolin/KP/KM/wasm-dom(消える)/konpetools が全て 2.4.21。
+- **kotlin バージョンの四重約束**: konpetolin/KP/KM/wasm-dom(消える)/konpetools が全て 2.4.21。
   P8 で wasm-dom が網から外れると**約束は 3  repo になる**（P7 の機械突合宿題の射程も縮む）
 - **bridge の実走未検証部分**: 橋のブラウザ実走は M26 P1 で konpetools 側済・実機 10 項目も通過済。
   本計画はバイト一致の座標読み替えなので実走リスクは低いが、**RTC/SSE/Speech の実機再確認は
@@ -126,4 +126,4 @@ P8-④ と合同でやると効率がよい（wasm-dom の最終利用者が kon
 
 - embed プラグインに `serveEmbeddedDev`（ブラウザ計測用の簡易配信）を足すか → **当面足さない**
   （konpetools は lt-check/CDP と `--lt-serve --lt-webroot` で計測済。必要になったアプリが現れた日に P7 宿題行き）
-- SOURCE.txt に git rev を載せるか（来歴の厳密化）→ P8-① 実装時に deciding（载せる方が機械検証に強い）
+- SOURCE.txt に git rev を載せるか（来歴の厳密化）→ P8-① 実装時に決定（載せる方が機械検証に強い）

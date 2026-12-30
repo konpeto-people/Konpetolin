@@ -35,13 +35,18 @@ extra["ktlintVersion"] = ktlintVersion
 
 spotless {
     kotlin {
-        // `pwa-gradle` / `serve-gradle` / `embed-gradle` は別ビルドなのでkonpetolinのspotlessが整形を引き取る（ビルドは `-p` で個別）
-        target("pwa-gradle/src/**/*.kt", "serve-gradle/src/**/*.kt", "embed-gradle/src/**/*.kt")
+        // `pwa-gradle` / `serve-gradle` / `embed-gradle` / `release-gradle` は別ビルドなのでkonpetolinのspotlessが整形を引き取る（ビルドは `-p` で個別）
+        target(
+            "pwa-gradle/src/**/*.kt",
+            "serve-gradle/src/**/*.kt",
+            "embed-gradle/src/**/*.kt",
+            "release-gradle/src/**/*.kt",
+        )
         ktlint(ktlintVersion).editorConfigOverride(ktlintRules)
     }
 
     kotlinGradle {
-        target("*.gradle.kts", "pwa-gradle/*.gradle.kts", "serve-gradle/*.gradle.kts", "embed-gradle/*.gradle.kts")
+        target("*.gradle.kts", "pwa-gradle/*.gradle.kts", "serve-gradle/*.gradle.kts", "embed-gradle/*.gradle.kts", "release-gradle/*.gradle.kts")
         ktlint(ktlintVersion).editorConfigOverride(ktlintRules)
     }
 }
@@ -100,6 +105,7 @@ val audit by tasks.registering(Exec::class) {
         File(scanRoot, "konpetolin-serve/gradle.lockfile"),
         File(scanRoot, "pwa-gradle/gradle.lockfile"),
         File(scanRoot, "serve-gradle/gradle.lockfile"),
+        File(scanRoot, "release-gradle/gradle.lockfile"),
     )
     // osv-scanner の候補: PATH → Homebrew → ~/.local/bin。PATH は設定時に読む（設定キャッシュが
     // 環境変数の追跡ができるため）。実行ファイルの有無判定は実行時 ―― 未インストールでも build は止めない

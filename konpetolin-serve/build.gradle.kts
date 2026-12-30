@@ -67,10 +67,10 @@ java {
 }
 
 dependencies {
-    // Ktor サーバ（KP `:webServer` 実機証明済みの座標・版本・CIO エンジン）
+    // Ktor サーバ（KP `:webServer` 実機証明済みの座標・バージョン・CIO エンジン）
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
-    // slf4j の実装（Ktor のログをコンソールへ）。KP 実証済み版本
+    // slf4j の実装（Ktor のログをコンソールへ）。KP 実証済みバージョン
     runtimeOnly(libs.logback.classic)
 
     testImplementation(kotlin("test"))

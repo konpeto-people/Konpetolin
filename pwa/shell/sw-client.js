@@ -12,8 +12,8 @@
  *   （登録前から controller が在ったときだけ＝初回の制御取得では出さない）→ バー表示 →
  *   ボタンは通常 reload。「あとで」でバーを閉じられる。
  *
- * 様式は自己完結の inline style だが、形は **bottom sheet 浮动面板の写し**（P11 B4・左右 16px ギャップ・
- * 全角丸 18・`--kl-sheet` 地）。バーは更新前の**旧ページ**に描かれるので `overlays.css` 幾何正書を
+ * 様式は自己完結の inline style だが、形は **bottom sheet フローティングパネルの写し**（P11 B4・左右 16px ギャップ・
+ * 四隅角丸 18・`--kl-sheet` 地）。バーは更新前の**旧ページ**に描かれるので `overlays.css` 幾何正書を
  * 読める保証が無い ―― 値をインラインに写し、`--kl-*`（konpetolin CSS）が読める環境ではテーマに追随、
  * 読めない環境ではフォールバック色で standalone に動く。**暗幕は張らない**（非ブロッキング:
  * 「あとで」を置いたまま作業を続けられるのがこの UI の存在理由）。`#root` の外に出すのでアプリの
@@ -50,8 +50,8 @@
     });
 
     registrationPromise.then(function (registration) {
-      // 経路①: skipWaiting=false の更新。待機中の新 SW が在るときだけ出す
-      // （controller が在るとき＝初回 install ではなく更新、と判る）
+      // 経路①: skipWaiting=false の更新。待機中の新 SW が存在するときだけ出す
+      // （controller が存在するとき＝初回 install ではなく更新、と判る）
       if (registration.waiting && navigator.serviceWorker.controller) {
         showBar(registration);
       }
@@ -76,11 +76,11 @@
       bar.id = "sw-update";
       bar.setAttribute(
         "style",
-        // 様式=シート幾何正書（`overlays.css`）の**浮动面板と同じ収まり**（P11 B4・ユーザー要求
+        // 様式=シート幾何正書（`overlays.css`）の**フローティングパネルと同じ収まり**（P11 B4・ユーザー要求
         // 「SW のリロードも同じオーバーレイにできるか」→ **非ブロッキングなので暗幕なし**が条件）。
         // ただしバーは**更新前の旧ページ**に描くので、そのページが今の `overlays.css` を読む保証が無い
         // （読めなくても standalone に動く必要）。よって幾何値は**インライン写し**（正書と値を揃える:
-        // 左右 16px・下 16px+安全地帯・全角丸 18・`--kl-sheet` 地・ink alpha 細縁）。
+        // 左右 16px・下 16px+安全地帯・四隅角丸 18・`--kl-sheet` 地・ink alpha 細縁）。
         // 教訓: `--kl-*` が読める環境はテーマ追随、読めなければ明色フォールバック（kb-pwa-shell）
         [
           "display:flex",
@@ -110,7 +110,7 @@
         "style",
         // 黄緑地の上の文字は `--kl-on-accent`（P10 正書・両テーマ茶）。経緯: 旧版は `--kl-text` 参照で、
         // ①バーは定義上**更新前の旧ページ**に出るため旧トークン（旧ライト text=黒）で黒文字に見えた
-        // ②ダークでは星黄文字が黄緑地になって约定違反。fallback は茶リテラル（旧ページでも読める）
+        // ②ダークでは星黄文字が黄緑地になって約束違反。fallback は茶リテラル（旧ページでも読める）
         "padding:8px 16px;border:0;border-radius:8px;background:var(--kl-accent,#4f8cff);color:var(--kl-on-accent,#a55f33);font:14px system-ui",
       );
       var laterBtn = document.createElement("button");

@@ -25,10 +25,10 @@ konpetomoide のアルバム作成画面のものがマージン的にもよい�
 
 ### 正書の現状（2 経路に分裂している＝今回の構造的犯人）
 
-- `components.css` `.sheet`/`.dialog-card` … KP 系経路（560/82dvh 系几何）
-- `overlays.css` `.insert-menu`/`.layer-panel`/`.sheet` … KM 系の**肌のみ**（面板地・暗幕・押下）。
-  **几何は今も KM 自前**（P9-d 判定表の但し書き「キーボード inset/shift・sticky 操作行・面板不透明は
-  KM の実測バグ修正の構造で、正書の 82dvh/半透明几何では壊れる。正書に吸収できる日が来たら載せる」）
+- `components.css` `.sheet`/`.dialog-card` … KP 系経路（560/82dvh 系幾何）
+- `overlays.css` `.insert-menu`/`.layer-panel`/`.sheet` … KM 系の**肌のみ**（パネル地・暗幕・押下）。
+  **幾何は今も KM 自前**（P9-d 判定表の但し書き「キーボード inset/shift・sticky 操作行・パネル不透明は
+  KM の実測バグ修正の構造で、正書の 82dvh/半透明幾何では壊れる。正書に吸収できる日が来たら載せる」）
 
 ## 2. 基準（KM アルバム作成）と KP sheet の差分
 
@@ -41,7 +41,7 @@ konpetomoide のアルバム作成画面のものがマージン的にもよい�
 | 高さ | `max-height:100%`（overflow auto） | `max-height:82dvh` |
 | 角丸 | 18px | `32px 32px 28px 28px` |
 | 内側 | `padding:18px 18px 0`・`gap:14px` | `padding:20px`・`gap:14px` |
-| 面板地 | `--surface`（不透明） | `--kl-surface` |
+| パネル地 | `--surface`（不透明） | `--kl-surface` |
 | 操作行 | sticky bottom・地继承・自然幅 space-between（正書 `flex:1` への逆上書き） | `button flex:1` 全幅 |
 | キーボード | `--keyboard-inset`/`--keyboard-shift`（KeyboardInset.kt）で上溢出・操作行隠れ対策済み | 対策なし（入力欄あるのに未対応） |
 
@@ -51,14 +51,14 @@ konpetomoide のアルバム作成画面のものがマージン的にもよい�
 ## 3. 実施方針（バッチ）
 
 - **B1（konpetolin）**: `overlays.css` に「bottom sheet」幾何正書を新設 — 基準の backdrop/sheet/
-  actions 構造 + **KM のキーボード変数（inset/shift）を吸収**（P9-d の butし書き「吸収できる日」の
-  実行。変数はアプリ側 JS が載せる约定のまま `KeyboardInset.kt` 由来を明記）。KM の逆上書き
+  actions 構造 + **KM のキーボード変数（inset/shift）を吸収**（P9-d の但し書き「吸収できる日」の
+  実行。変数はアプリ側 JS が載せる約束のまま、`KeyboardInset.kt` 由来を明記）。KM の逆上書き
   （`.sheet-actions>button flex:none`）は正書の既定にするか議論（§5 決定②）。
-  KM は自前 `.sheet` 幾何を削除して正書へ（**見た字节一致**・CDP diff 0 ゲート）
+  KM は自前 `.sheet` 幾何を削除して正書へ（**見たバイト一致**・CDP diff 0 ゲート）
 - **B2（KP）**: 色値・線画 Parameter の `.sheet-scrim/.sheet` を正書へ載せ替え（見た目変更の
   before/after スクショ提示）。KP にキーボード変数が必要か（色値パネルに RGB 入力欄あり）調査・導入
 - **B3（パネル系）**: KM レイヤー編集画面（`.layer-panel`）を基準の暗幕語彙（scrim-strong or 薄幕の
-  ままか）含む「面板系」として整理。E-10 scrub の薄幕特例は維持。**挿入メニューは形状別**
+  ままか）含む「パネル系」として整理。E-10 scrub の薄幕特例は維持。**挿入メニューは形状別**
   （ドロップダウン）なので対象外の案（§5 決定③）
 - **B4（dialog）**: KP `.dialog-card`（中央モーダル）と KM `ConfirmDialog`（基準 sheet 系）の系統を
   どちらに寄せるか決定してから実装（§5 決定①）
@@ -83,7 +83,7 @@ KM・KP はこれまで「ユーザーのリファクタ領域」扱いだった
    flex:none` 逆上書き」地雷の発生源。正書を自然幅にすれば地雷が構造的に消える）
 3. 挿入メニュー（`MenuLayer.kt`=タップ位置に出る「挿入」「アイテム操作」ポップアップ。
    下出しシートではなく**指の根元に固定配置するメニュー**）は**本次元の射程外**を推奨
-   （面板地・暗幕・押下は overlays.css で既に共有済み。幾何は「画面内へ寄せる固定配置」で
+   （パネル地・暗幕・押下は overlays.css で既に共有済み。幾何は「画面内へ寄せる固定配置」で
    別物）。ユーザー再確認待ち
 4. **リファクタリング完了。以後 KM・KP をいじることを許可**。ただし実装は **kotlin-code-style
    skill 準拠**（日本語 KDoc・拡張関数・runCatching・400 行分割）。コードスタイル整理自体は
@@ -93,37 +93,37 @@ KM・KP はこれまで「ユーザーのリファクタ領域」扱いだった
 
 ### B1（konpetolin+KM）— **KM 差分ゼロ証明済み**
 
-- `overlays.css` に「bottom sheet 幾何正書」新設（基準=KM アルバム作成の実測 computed を字节等価で昇格。
+- `overlays.css` に「bottom sheet 幾何正書」新設（基準=KM アルバム作成の実測 computed をバイト等価で昇格。
   キーボード inset/shift・sticky 操作行・自然幅ボタン `flex:none` を正書の既定に＝P9-d の逆上書き地雷が構造的消滅）
 - KM styles.css の `.sheet-backdrop/.sheet/.sheet-actions(+button)` 幾何を削除（実測バグ教訓コメントは正書側へ継承）。
   固有修飾（title/error/options/色）のみ残置。**z-index は正書に置かない**（このファイルの約束=積み順はアプリ所有。
   KM=10 を自前 1 行に戻した）
 - 突合: CDP `cdp_km_sheet.mjs` before(8080=HEAD dist)/after(8081=devDist 新 CSS) **computed JSON diff 0**
-  （preview/p11/km_sheet_*.json）。`components.css` の KP 系 `.sheet-scrim/.sheet/.sheet-actions` 几何は削除し、
+  （preview/p11/km_sheet_*.json）。`components.css` の KP 系 `.sheet-scrim/.sheet/.sheet-actions` 幾何は削除し、
   語彙ポインターへ（560/82dvh/flex:1 の時代はここで終わり）
 
 ### B2（KP）— **KM 基準に一致。見た目の意図的変化あり**
 
 - KP はすでに konpetolin-ui `BottomSheet` 読みと判明（色値/Parameter/移動先）。**部品側正書で統一**する形
-- KP `index.html` に `overlays.css` link（styles.css の後ろ）。KP styles.css の sheet 几何削除・
+- KP `index.html` に `overlays.css` link（styles.css の後ろ）。KP styles.css の sheet 幾何削除・
   `z-index:30` だけ残す。`Main.kt` に `installKeyboardInset()`（RGB 入力欄のキーボード対策が KM と同じ口で有効に）
 - 突合: `cdp_kp_sheet.mjs` before(9086=HEAD 静的+新 wasm)/after(9085)。after は backdrop grid/padding16/scrim .25・
   sheet 358(=390-32)px/420 cap/角丸18/padding 18 18 0/sticky+space-between/ボタン自然幅（`flexGrow 0`）で
   **KM と同一値**。スクショ 4 枚 preview/p11/kp_{color,param}_{before,after}.png
-- **意図的変化**: 暗幕 0.4→0.25（KM の「面板ごし確認」設計）、面板 85% 半透明（キャンバスの透け是認か要確認）、
+- **意図的変化**: 暗幕 0.4→0.25（KM の「パネル越し確認」設計）、パネル 85% 半透明（キャンバスの透けを容認するか要確認）、
   幅 560→420、角丸 32→18、操作行 sticky+自然幅、REQ-7 の `margin-bottom 28px` は KM 基準（backdrop padding 16px）へ
 
-### B3（KM レイヤー編集画面）— **実質ほぼ基準と同値。着底か浮动かユーザー判断待ち**
+### B3（KM レイヤー編集画面）— **実質ほぼ基準と同値。着底かフローティングかユーザー判断待ち**
 
 - `.layer-panel` は既に 420・角丸 18（上）・padding 18・暗幕 .25（E-10 scrub 特例 .12）で基準と共有範囲大。
   残差分=**画面底に着き幅 16px ギャップなし・下角丸なし**（safe-area は panel 内 padding）。
-  浮动（sheet と同じ 16px ギャップ+全角丸）へ統一するかはスクショdeep-path 撮beforeにユーザー目視判断でよい
+  フローティング（sheet と同じ 16px ギャップ+四隅角丸）へ統一するかはスクショdeep-path 撮beforeにユーザー目視判断でよい
 
 ## 7. 試用中にユーザー目視待ち（2026-12-30・**第 2 ラウンド**）
 
 **固定した修正（ユーザー FB により試用内に反映済）**:
-- **B3 レイヤー編集パネル浮动化**（FB:「マージンが古い状態で統一感が無い」）: 正書の暗幕幾何に
-  `.layer-backdrop` を参加（左右 16px ギャップ）。パネルは全角丸 18・padding 18 フラット・
+- **B3 レイヤー編集パネルフローティング化**（FB:「マージンが古い状態で統一感が無い」）: 正書の暗幕幾何に
+  `.layer-backdrop` を参加（左右 16px ギャップ）。パネルは四隅角丸 18・padding 18 フラット・
   地は正書 skin の 85% に統一（着底/下角無しの旧形状を退役）。E-10 scrub の touch-action/薄幕特例は
   アプリ側のまま。実測 panel box=[16,546,374,764]（他シートと同一の収まり）
 - **KP 色値の下マージン**（FB:「OS の操作と重なる再発」）: 原因は構造——「シート padding-bottom 0 +
@@ -135,7 +135,7 @@ KM・KP はこれまで「ユーザーのリファクタ領域」扱いだった
 **目視待ち（第 2 ラウンド）→ 2026-12-30 ユーザー OK（確認環境。全ゲート緑: konpetolin/KM/KP build+プレゼン 57/0/0+embed 一致でコミット）**
 1. **KM アルバム作成シートも「半分ルール」で中でスクロールするようになった**（内容 422px>半分の 390px の
    ため。ルール自体の要求どおりだが KM の見た目の変更なので確認を）
-2. **レイヤー編集パネルの浮动**（スクショ preview/p11/km_layerpanel_float.png=モック DOM。実物の行の見た目は
+2. **レイヤー編集パネルのフローティング**（スクショ preview/p11/km_layerpanel_float.png=モック DOM。実物の行の見た目は
    KM 実機で）
 3. **KP 色値の下余白**（スクショ kp_color_fix.png）
 4. **操作行下地の透け**（Parameter のようにスクロールするシートで Reset/Process の下を内容が通るとき透ける。
@@ -147,8 +147,8 @@ KM・KP はこれまで「ユーザーのリファクタ領域」扱いだった
 - **dialog 下出し化（決定①の実行）**: `Dialog`（konpetolin-ui）は DOM 語彙（`dialog-overlay/dialog-card`）
   そのまま、ボタンを `.sheet-actions` 操作行へ遅延格納（`BottomSheet` と同パターン）。`overlays.css` 正書に
   `.dialog-overlay`（暗幕幾何・`is-open` 開閉も `BottomSheet` と共通）と `.dialog-card`（`.sheet` と同一幾何）
-  を参加させた。`components.css` の中央配置几何は退役（見出し/本文の肌のみ残置）。
-  **KP styles.css の中央配置几何も退役、`z-index:40`（積み順=アプリ所有）のみ残留**
+  を参加させた。`components.css` の中央配置幾何は退役（見出し/本文の肌のみ残置）。
+  **KP styles.css の中央配置幾何も退役、`z-index:40`（積み順=アプリ所有）のみ残留**
 - **実バグ 1 件をスクショで発見・修正**: 全幅クラス `.wide`（components.css `width:100%`）が横並び操作行と
   衝突し「キャンセル」がカード外へ → dialog ボタンから `wide` 除去（決定②自然幅に合流）+
   正書 `.sheet-actions` に `flex-wrap:wrap`（3 ボタン行の折り返し。1 列に収まる行=KM 基準は表示不変）
@@ -156,7 +156,7 @@ KM・KP はこれまで「ユーザーのリファクタ領域」扱いだった
   `.sheet-actions.is-stacked`（column+stretch=全幅縦積み）+ `Dialog.stackActions()`。
   採用は KP の取り込み方法のみ。実測 3 ボタン全幅 320px 縦積み
 - **SW 更新バーの sheet 化**（ユーザー質問「同じオーバーレイにできるか」→できます）: `sw-client.js` のバーを
-  浮动 sheet カード（左右/下 16px・角丸 18・`--kl-sheet` 地・細縁）へ。**暗幕なしの非ブロッキング**
+  フローティング sheet カード（左右/下 16px・角丸 18・`--kl-sheet` 地・細縁）へ。**暗幕なしの非ブロッキング**
   （「あとで」放置で作業続行できるのが存在理由）、**自動 reload 禁止不変**、**インライン自己完結**
   （バーは更新前の旧ページに描かれ旧ページは正書 CSS を読めないため幾何値の写し。教訓 kb-pwa-shell 相当）。
   CDP 実更新 E2E: 新版 sw.js 焼成→`update()`→バー box [16,692,374,764]・「あとで」で消える・無再読 ✓。
@@ -165,9 +165,9 @@ KM・KP はこれまで「ユーザーのリファクタ領域」扱いだった
   （他シートと同一の収まり）・裏タップ閉／取り込み方法 3 ボタン fits:true・スクショ
   `preview/p11/kp_dialog*_b4.png`/`kp_sw_bar_b4.png`。ゲート: konpetolin build/publish・KM sync・
   KP dist・プレゼン checkEmbeddedDist 全緑（プレゼンは dialog 語彙も overlays.css も使わないため差分 0 確認）
-- **P11 締め**: B1（KM 幾何移管 diff0）/B2（KP 正書一致）/B3（レイヤー浮动+下余白）/B4（dialog 化）済。
+- **P11 締め**: B1（KM 幾何移管 diff0）/B2（KP 正書一致）/B3（レイヤーフローティング+下余白）/B4（dialog 化）済。
   挿入メニュー（`.insert-menu`）は決定③どおり**射程外**（MenuLayer 独自のまま）。透過系オプション
-  （#4/#5）は現状维持（要望が出たら正書にオプション）
+  （#4/#5）は現状維持（要望が出たら正書にオプション）
 
 
 
