@@ -62,3 +62,4 @@ KP の `tool-bar` / `palette-row` / `palette-chip` / `color-swatch` / `history-r
   白-card 化で「マージンが 0」という実機報告に。→ base で `.layers-panel` とおなじ flex column +
   gap 10px を宣言（横長 media と同じ結論）。**行間を持たせる意図の無い要素は base で列化を宣言する**こと。
 - \`.checker\`（components.css・P10 共通化 2026-12-30・KP プレビュー市松由来）: 透明を表す市松地。地=var(--kl-surface)（テーマ自追随）、目=空 45% リテラル（白地/灰地どちらでも成立）。KP \`.preview-pane\` は幾何だけ残り \`.checker\` と 2 クラスがけ
+- `.field-input`（**`fields.css`**・P9-b 2026-12-30・KM `.field-input` の正書移管）: 入力欄（input/textarea 兼用）。地=`--kl-bg`・枠=タン 1px・角丸 10・`font:inherit`・min-height 62。**components.css に畳まず薄い 1 ファイルにした**——KM は `.sheet`/`.button-danger` 等が既存画面に衝突するため（2026-12-30 実測）。アプリ側の約束: **地は「器と 1 段違う」面を選ぶ**（白カード上=空色。空ページ上なら surface 側へ寄せる。プレゼン実測の教訓）

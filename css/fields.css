@@ -1,0 +1,24 @@
+/*
+ * konpetolin 入力欄（P9-b・2026-12-30）。
+ *
+ * 値の正書は KM `webapp/app/styles.css` の `.field-input`（TextSheet/ColorSheet/AlbumList で
+ * 使用実証）→ konpetolin へ移管。アプリは `<link>` で素読みする（読む順: tokens → fields → …、
+ * ターンは tokens → base → components の間に置いてよい）。
+ * KM の見た目は**字节一致**（旧 `--bg`/`--text`/`--surface-hi` 別名がトークン同一値だったため）。
+ * ダークでは親トークンに自追随する（地=灰・文字=星黄・枠=タン）。
+ *
+ * 注意: components.css の `.button-*`/.sheet 類と違い**この 1 クラスだけの薄いファイル**にした —
+ * KM は既存画面に同名クラス（`.sheet`/`.button-danger` 等）が多数あり、components.css 全体を
+ * 後から読むと肌が変わる（2026-12-30 衝突調査）。薄く切ることで既存アプリの無傷を保証する。
+ */
+.field-input {
+    background: var(--kl-bg);
+    color: var(--kl-text);
+    border: 1px solid var(--kl-muted); /* タンの枠（KM `--surface-hi` の正体） */
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: inherit;
+    /* テキストアイテムの文言は textarea（改行あり）。高さはフォーム側で決めさせない */
+    min-height: 62px;
+    resize: vertical;
+}
