@@ -133,6 +133,13 @@ serve 200 → `checkEmbeddedDist` 緑 → **check-browser 51/0**（修正前後�
 light 司会/☰ 面板/上映と reload-起動 light を目視（塗れ確認）。**残=ユーザー実機**（ライト/ダーク
 切替・☰ 面板・URL モーダル・入力欄の見た目）。
 
+**dark 肌のユーザー要求（2026-12-30・実機確認中のフィードバック）**: 黒背景をやめ、①背景を灰色
+`#2e3237`、②面板 `--panel` を灰の 85% 半透明（light の `--kl-sheet` と同じ透明感の约定）、
+③通常文字を mascot 星黄 `--kl-highlight`、④黄緑ボタン（accent を `--kl-accent` に統一）の文字を
+light と同じ茶 `--kl-text` に変更。sel/onair は黄緑の alpha 派生へ寄せた。可読性維持組
+（question/error/warn・dim・弾幕 shadow）は不変。DOM・契約不変のまま check-browser 51/0 再走、
+司会/☰ 面板/URL モーダルの CDP スクリーンショットで塗れ目視確認済み。
+
 ### 選び方
 
 - ~~番号を複数指定~~ → 2026-12-29 選択済（上の「選別結果」）。**P9-0 完了**
