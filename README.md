@@ -27,3 +27,8 @@ Kotlin/Wasm + 実 DOM + Service Worker の **WPA 殻フレームワーク**。
 
 約束・手順は [`agents.md`](agents.md)。進捗は [`doc/PROGRESS.md`](doc/PROGRESS.md)、
 教訓は `doc/kb-*.md`（統一テーマの配色: [`doc/kb-theme-palette.md`](doc/kb-theme-palette.md)）。
+
+## ライセンス
+
+本リポジトリは**オープンソース化しない**（ライセンス未付与 = All rights reserved）。
+使用ライブラリ・プラグインの通知は [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
