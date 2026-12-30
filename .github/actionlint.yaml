@@ -1,0 +1,5 @@
+# actionlint 設定。ubuntu-slim は GitHub の実ランナーラベルだが actionlint の既知一覧に
+# 無いため「カスタムラベル」として宣言する（unknown ラベル誤検知の抑止）
+self-hosted-runner:
+  labels:
+    - ubuntu-slim
