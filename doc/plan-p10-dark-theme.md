@@ -84,3 +84,8 @@
   5 画面 CDP ダーク目視。KM: 0.2.5 追随 + `main()` 配線 + `@media print` で `data-theme=dark` を
   打ち消し（紙=白の約定）+ 黄緑地の上の黄文字 2 箇所（`.button-primary`/`.fab`）を on-accent 化。
   残=プレゼン+KM のユーザー実機
+- **P10-④ 完了 ✅（2026-12-30 ユーザー実機 OK・3 本そろう）**: プレゼン最終 FB 1 件
+  （`url-hint` が白パネル上で黄緑 → `--kl-text` の茶。ダークは星黄のまま）を解消して承認。
+  システム連動ダーク: KP/KM=`watchSystemTheme()`、プレゼン Host/Display=サーバ `theme`・
+  参加者（Pad/Mic）=端末追随。正書は konpetolin `tokens.css` の `html[data-theme=dark]` 1 枚。
+  教訓（ブラウザ強制濃色）: Safari「Webサイト外観を適応型に」は実機検証前にオフで見る
