@@ -32,6 +32,8 @@ jobs:
     # Publish 済み新タグへ各リポが 1 行 PR + 再生成）
     uses: konpeto-people/Konpetolin/.github/workflows/release-lib.yml@{{konpetolinRef}}
     with:
+      # tool ツリーの checkout ref。wire と tool を 1 ピンで同期する（§11-4・ref は v0.2.8 以上が必要）
+      tool-ref: "{{konpetolinRef}}"
       version-source: "{{versionSource}}"
       # BuildInfo 生成（チェックイン生成物・親 plan §11-3）。無しは空文字 = ステップスキップ
       buildinfo-dir: "{{buildinfoDir}}"

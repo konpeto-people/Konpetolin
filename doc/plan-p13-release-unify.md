@@ -344,8 +344,8 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
    versionSource: gradleProperty:version        # KM
    # versionSource: gradleProperty:konpainter.app.version   # KP
    # versionSource: pbxprojMarketing:KonpeTools.xcodeproj/project.pbxproj  # KT
-   konpetolinRef: release-v1                    # ピン先=konpetolin の Release タグ（§9-6 改訂）。
-                                                # 迁移完了後は v0.2.8 等（tool-ref も同値になる）
+   konpetolinRef: v0.2.8                        # ピン先=konpetolin の published Release タグ（§9-6 改訂）。
+                                                # 現行= v0.2.8 以上（テンプレは tool-ref を同値で出力するため）
    # BuildInfo を使うアプリ（KP 必須・KM は要相談）だけ 2 行追加（KT は iOS なので無し）:
    buildinfoDir: shared/src/commonMain/kotlin   # 生成先ソースルート（repo 相対）
    buildinfoPackage: com.konpainter.webdom      # アプリが BuildInfo.APP_VERSION を読む package
@@ -383,9 +383,9 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
   `0.0.1` から採番を始め、**ゲートが正当に赤くする**（2026-12-30 konpetolin スモーク実測:
   `releaseGate rejected: 解決値 0.0.1 は現値 0.2.5 より古い`）。ゲートを緩めるのは禁止 —
   「タグと版本源のズレ」こそゲートが守るもの（§2 軸 1）
-- `release-v1` タグは **feat の main マージ後に作成**（B2 コードが main に載らないと
-  `@release-v1` は解決できない）。スモーク: konpetolin 自身の `workflow_dispatch`(dry-run) →
-  各リポ dry-run → 実マージ 1 件
+- **現状（2026-12-31）: ピン=`v0.2.8`**。`release-v1` は legacy（不変のまま・KM/KT の
+  移行 PR まで参照され続ける）。全リポの `konpetolinRef: v0.2.8` + `tool-ref: v0.2.8` 移行済みのち、
+  ピン更新は「konpetolin の Publish → 各リポ 1 行 PR + 再生成」の定常運用になる
 - **タグを動かしたら callers は追随 PR（1 行）を出すまで旧版で動き続ける**（意図した挙動・§9-6）
 
 ### 11-6. 実測済（B2+B7 ドッグフード）

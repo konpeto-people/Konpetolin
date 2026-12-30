@@ -6,8 +6,8 @@
 # バージョン源: ルート gradle.properties の version=（konpetolin のアプリ版本＝配給版本）
 versionSource: gradleProperty:version
 
-# リリース・ツールのピン（§9-6: タグピン必須・更新は新タグ + 1 行 PR）
-konpetolinRef: release-v1
+# リリース・ツールのピン（§9-6 改訂: konpetolin の published Release タグ・更新は新タグへ 1 行 PR）
+konpetolinRef: v0.2.8
 
 # BuildInfo チェックイン生成物（B7・§8-2）: 生成先ソースルートとパッケージ。
 # 再生成は CI の bump 直後・漂移は releaseCheck 軸 4

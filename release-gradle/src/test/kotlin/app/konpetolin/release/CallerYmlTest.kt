@@ -39,6 +39,8 @@ class CallerYmlTest {
     fun `生成 yml は thin caller - reusable workflow のピンと入力だけ`() {
         val yml = renderCallerReleaseYml(config).getOrThrow()
         assertTrue(yml.contains("uses: konpeto-people/Konpetolin/.github/workflows/release-lib.yml@release-v1"))
+        // tool-ref は reusable ピンと同値が乗る（wire と tool の 1 ピン同期・§11-4）
+        assertTrue(yml.contains("tool-ref: \"release-v1\""))
         assertTrue(yml.contains("version-source: \"pbxprojMarketing:KonpeTools.xcodeproj/project.pbxproj\""))
         // 生成物にテンプレ痕跡が残っていないこと＝置換漏れ検査
         // （`{{` 全体を見ない — GitHub Actions 式 `${{ ... }}` は正当な含まれ方をする）
