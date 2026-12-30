@@ -45,3 +45,26 @@ B1: konpetolin（`app.konpetolin.icon` プラグイン+unit+AGENTS.md に使い�
 B2: KM（`gradle.properties` に 1 行+ビルド+`sips` で寸法検証+iOS 実機再追加でホーム画面目視）→
 B3: KP → B4: プレゼン（favicon/manifest）。
 ゲート: jvmTest 緑・各アプリ build 緑・dist アイコン寸法（`sips -g pixelWidth -g pixelHeight`）・KM 実機
+
+## 6. 実施記録（2026-12-30）
+
+- **B1 済（緑）**: `konpetolin/icon-gradle`（`app.konpetolin.icon`）新設。`IconNorm`（センター クリップ/
+  下限 180 拒否/`files` 解析）のテスト 10 件緑。`generateKonpetolinIcon`（ImageIO+Graphics2D bicubic）と
+  `installKonpetolinIcons`（dist へ nio 上書き）を dist タスクの finalizer で結ぶ。`./gradlew -p icon-gradle build` 緑・
+  ルート spotless 緑・STRICT ロック整える
+- **実測の落とし穴**: `includeBuild` 跨ぎだと `Sync_Decorated is Copy == false`（Gradle API 型が
+  クラスローダ違いで別物）。`from()` 後勝ち差し込みも `configureEach` の結線順が怪しかったため、
+  **型判定・型キャスト不要の「finalizer + nio コピー」に設計change**。`generateServiceWorker` には
+  `mustRunAfter(installIcons)` で「アイコン→SW 焼き」の順を明示
+- **B2 KM 検証済（結線のみコミット・プロパティ未登録）**: settings に `includeBuild(icon-gradle)`、
+  webapp の plugins に `id("app.konpetolin.icon")`。`-Pkonpetolin.icon=app/icon-512.png
+  -Pkonpetolin.icon.dist=app/dist` で 180/192/512 が dist に焼き替わり（md5 突合）、`files` 上書きで
+  `favicon-192.png` 等も生成、90px 画像では「小さすぎ」で BUILD FAILED、プロパティ無しは完全 no-op
+  （dist の焼き置き復帰）を確認。**実際のマイ アイコン画像の登録（gradle.properties 1 行）はユーザー**
+- **B3（KP・別セッション向け手順）**: `settings.gradle.kts` の pluginManagement に
+  `includeBuild("../konpetolin/icon-gradle")`、`webDom/build.gradle.kts` plugins に
+  `id("app.konpetolin.icon")`、`gradle.properties` に `konpetolin.icon=<画像>` と
+  `konpetolin.icon.dist=build/dist/wasmJs/productionExecutable`（`wasmJsBrowserDistribution` は既定で自動結線）
+- **B4 プレゼン（未）**: konpetools/Kmp settings に includeBuild 追加、embed 組み立ての dist タスク名を
+  `konpetolin.icon.tasks` で指定、`konpetolin.icon.files=icon-192.png:192,icon-512.png:512`
+  （apple-touch なし・決定②）。`Resources/PresentationWeb` への焼き先の `konpetolin.icon.dist` 確認から

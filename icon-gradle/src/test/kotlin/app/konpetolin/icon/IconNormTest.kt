@@ -1,0 +1,93 @@
+package app.konpetolin.icon
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+/**
+ * [IconNorm] の単体テスト（「よしな」規則の固定）。
+ *
+ * センター クリップの正方形化と下限拒否、`konpetolin.icon.files` の書式解析を検証する。
+ * 描画（ImageIO/Graphics2D）は JVM 実体に依存するためここでは叩かない。
+ */
+class IconNormTest {
+    @Test
+    fun `正方形はそのまま一辺になる`() {
+        assertEquals(512, IconNorm.squareSide(512, 512))
+    }
+
+    @Test
+    fun `横長は高さが一辺になり左右を中央で捨てる`() {
+        val side = IconNorm.squareSide(1000, 400)
+        assertEquals(400, side)
+        assertEquals(300, IconNorm.cropX(1000, side))
+        assertEquals(0, IconNorm.cropY(400, side))
+    }
+
+    @Test
+    fun `縦長は幅が一辺になり上下を中央で捨てる`() {
+        val side = IconNorm.squareSide(400, 1000)
+        assertEquals(400, side)
+        assertEquals(0, IconNorm.cropX(400, side))
+        assertEquals(300, IconNorm.cropY(1000, side))
+    }
+
+    @Test
+    fun `若干縦横比が違う程度なら切り出しはわずかで済む`() {
+        // 実写写真の典型 4:3 より甘い 1080x1000。1 辺 1000・左右 40px ずつの切り出し
+        val side = IconNorm.squareSide(1080, 1000)
+        assertEquals(1000, side)
+        assertEquals(40, IconNorm.cropX(1080, side))
+    }
+
+    @Test
+    fun `奇数寸法の余りは切り捨てて中央に寄せる`() {
+        val side = IconNorm.squareSide(401, 400)
+        assertEquals(400, side)
+        assertEquals(0, IconNorm.cropX(401, side))
+    }
+
+    @Test
+    fun `下限ちょうどの短い辺は通る`() {
+        assertEquals(IconNorm.MIN_SIDE, IconNorm.squareSide(180, 1000))
+    }
+
+    @Test
+    fun `下限未満は小さすぎで弾く`() {
+        val e = assertFailsWith<IllegalArgumentException> { IconNorm.squareSide(64, 90) }
+        checkNotNull(e.message).let {
+            assertEquals(true, it.contains("小さすぎ"))
+            assertEquals(true, it.contains("64px"))
+        }
+    }
+
+    @Test
+    fun `files 指定の無いは既定の 3 枚`() {
+        assertEquals(
+            listOf(
+                IconFile("apple-touch-icon.png", 180),
+                IconFile("icon-192.png", 192),
+                IconFile("icon-512.png", 512),
+            ),
+            IconNorm.parseFiles(null),
+        )
+        assertEquals(IconNorm.DEFAULT_FILES, IconNorm.parseFiles("   "))
+    }
+
+    @Test
+    fun `files 指定は名前とpxのペアを順に読む`() {
+        assertEquals(
+            listOf(IconFile("icon-192.png", 192), IconFile("icon-512.png", 512)),
+            IconNorm.parseFiles("icon-192.png:192, icon-512.png:512"),
+        )
+    }
+
+    @Test
+    fun `files 指定の書式違反と下限未満pxは弾く`() {
+        assertFailsWith<IllegalArgumentException> { IconNorm.parseFiles("icon-192.png") }
+        assertFailsWith<IllegalArgumentException> { IconNorm.parseFiles("icon-192.png:abc") }
+        assertFailsWith<IllegalArgumentException> { IconNorm.parseFiles(":192") }
+        assertFailsWith<IllegalArgumentException> { IconNorm.parseFiles("icon-96.png:96") }
+        assertFailsWith<IllegalArgumentException> { IconNorm.parseFiles("icon-2048.png:2048") }
+    }
+}

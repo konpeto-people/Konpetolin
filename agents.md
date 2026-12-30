@@ -52,6 +52,24 @@
   3 プラグインとも **includeBuild 配給**（publish 不要・隣リポジトリ前提の D-U4 前提同じ）。
 - **ライブラリは `binaries.executable()` を呼ばない**（呼ぶのは読む側 1 個だけ・wasm-dom 時代からの約束）。
 
+## アプリアイコン（ビルド時焼き込み・`app.konpetolin.icon`）
+
+- **Project Property で登録する**（アプリ内に設定画面は作らない・P13）。読む側の `gradle.properties`:
+  ```properties
+  konpetolin.icon=app/icon-src.png   # 元画像（相対はプロジェクトディレクトリ基準）
+  konpetolin.icon.dist=app/dist      # dist ディレクトリ
+  ```
+  プロパティが無ければ完全に無動作（焼き置きアイコン維持）。あれば dist 組み立てタスク
+  （既定で `syncDist` / `wasmJsBrowserDistribution`）の finalizer で `generateKonpetolinIcon` →
+  `installKonpetolinIcons` が走り、**センター クリップ正方形**の 180/192/512 を dist へ焼く
+  （SW 焼きの直前に順序を寄せるので版本にも乗る）。短い辺 180px 未満の元画像はビルド失敗
+- 出力差分が欲しいアプリ（プレゼン=web icon のみ等）は `konpetolin.icon.files=名前:px,...` と
+  `konpetolin.icon.tasks=<dist task 名>` を使う
+- 単体ゲート: `./gradlew -p icon-gradle build`（別ビルド。純ロジック `IconNorm` の jvm テスト同梱）。
+  **includeBuild 跨ぎでは Gradle API 型が別ローダ由来で `instanceof` が偽になる**ことに注意
+  （プラグイン内では型判定をせず finalizer+nio で結んでいる。実測教訓を plan-p13 に記録）
+- iOS ホーム画面のアイコンは「追加の瞬間」に取られる。更新は**ホーム画面から削除→再追加**（制約・受容済）
+
 ## コードの約束（既存リポジトリの教訓を継承）
 
 - **ライブラリは `kotlinx-coroutines` / `kotlinx-serialization` を引かない**。
