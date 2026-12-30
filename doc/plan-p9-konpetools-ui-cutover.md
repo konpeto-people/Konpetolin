@@ -235,6 +235,17 @@ C-5 は本計画の実装完了後に別途議論（ピッカー新部品の要�
 - 契約は「§2/§1 の该 rows に**正書参照**の注記」のみ（DOM 差分ゼロ・検査不変）。
   新色なし（up=accent/down=danger・既存マスコット色）
 
+#### バッチ 3 実施記録（2026-12-30・実機待ち）
+
+- `components.css` に `.badge`（large・letter-spacing・accent——プレゼンの実測肌を字节等価で昇格）と
+  `.dot`/`.dot.down`（up=`--kl-accent`・down=`--kl-danger`）を新設。KM/KP は `.badge/.dot` 自前定義なし
+  （衝突調査済み・P9-b と同じ手順）
+- プレゼン: 旧 `.badge` 地と `.dot` 地を削除（kind 色 `question`/`toc` pill・`.screen.sharing` 縮小・
+  blink は固有修飾として残置）。契約 §1 2 行 + §4 額に正書参照の注記のみ（検査不変）
+- 意図的な見た目変化は**灯の色のみ**（#5cd685/#ff6b6b → accent/danger・§7 承認済み）。
+  実測: dot up=rgb(208,232,152)・badge 24px/4.32px の地は不変
+- ゲート: embed 一致 → **check-browser 57/0/0** → 実機待ち
+
 ### バッチ 4（C-7）: 空状態・ステータス行 — クラス名保持の追記方式
 
 - 原案の `.kl-empty/.kl-statusline` 新設改名は**取り下げ**、`components.css` に `.empty`（淡 1 行）と
