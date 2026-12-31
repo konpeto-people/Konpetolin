@@ -14,7 +14,7 @@ import kotlin.system.exitProcess
  *
  * KP `:webServer` と KM `:devserver` の**同じ仕事の別実装**を 1 本に統一したもの。
  * 配信の心臓部は KP の実機証明済みコード（Ktor CIO + `LocalFileContent`）。
- * 機能の全集と判断（2026-12-29 の Ktor 回帰込み）は `doc/plan-p5-serve-unify.md` §2・§6。
+ * 機能の全集と判断（2026-12-29 の Ktor 回帰込み）は `doc/kb-serve.md` §1・§3。
  *
  * **引数は明示必須・打ち間違いは起動せずに死ぬ**（KM 判断 D-118 の継承）:
  * 黙って既定ポートに立つと「効いているのに古いのが出る」の切り分けが壊れる。

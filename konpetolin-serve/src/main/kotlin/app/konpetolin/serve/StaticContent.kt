@@ -20,7 +20,7 @@ import java.nio.file.Path
  * 「純関数 + 薄い IO」の純関数側（mimeFor / resolveWithin / injectUpdateNotifyScript /
  * bakeBuildStamp / snapshotMillis）は jvmTest で緑を出す。
  *
- * 振る舞いの出自（`doc/plan-p5-serve-unify.md` §2・§6）:
+ * 振る舞いの出自（`doc/kb-serve.md` §1・§3）:
  * - 全レスポンス COOP/COEP（SharedArrayBuffer に備える・KP 継承）
  * - dev: 全レスポンス `no-store`（Safari のヒューリスティックで再生成 dist が古く再生る事故防止・
  *   kb-wasm-dom W-5）+ `index.html` へ**更新通知ダイアログ注入**（`__changed` 1 秒ポーリング。
@@ -31,7 +31,7 @@ import java.nio.file.Path
  *   **既定テーブルは当てにしない**（KM 実測: `.map` が `x-navimap` になった）
  * - **`LocalFileContent` で返す**こと自体が重要: ここが `Last-Modified`/`ETag`/304
  *   （条件付きリクエスト）を出す。Safari の SW 更新チェックがそこに依存していて、
- *   JDK `HttpServer` で自作したとき更新バーが出なくなった（2026-12-29 実機回帰・§6）
+ *   JDK `HttpServer` で自作したとき更新バーが出なくなった（2026-12-29 実機回帰・`doc/kb-serve.md` §3）
  */
 
 /** dist 直下ファイルの最終更新時刻の最大値（ms）。`__changed` と `__BUILD__` 焼成が使う。 */

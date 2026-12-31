@@ -1,6 +1,6 @@
 # kb-pwa-shell — PWA の殻の統合判断と教訓（P2）
 
-出典タスク: P2（2026-12-29）。進捗は `doc/PROGRESS.md`。計画は `doc/plan-p2-pwa-shell.md`。
+出典タスク: P2（2026-12-29）。進捗は `doc/PROGRESS.md`。旧 plan md は知見集約済み（削除・git 履歴に保存）。
 Konpetomoide / Konpainter の 2 本の実証構成を統合した記録。**挙動を変えたらここに戻る**。
 
 ## 1. 統合の採用判断（2 本の差の実測）
@@ -87,7 +87,7 @@ index.html は `<script src="./sw-client.js" defer></script>` 1 行だけ。inli
   （同一バージョンで開き直しても「出ない」が正しい）。
 - **結果**: Ktor 版 serveProd・新バージョン `4980363f3897` で home screen PWA 実機確認 OK。
   ログ系列 `/sw.js → / → precache 19 本 → /（リロード）→ /sw.js（変化なし）` を目視。
-  JDK 自作サーバは正式に退役（plan-p5 §6）。
+  JDK 自作サーバは正式に退役（`doc/kb-serve.md` §3）。
 
 ## 8. 更新バーは「旧ページの CSS 文脈」で描かれる（P10 派生 FB・2026-12-30）
 

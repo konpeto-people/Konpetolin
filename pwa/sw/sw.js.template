@@ -1,5 +1,5 @@
 /*
- * konpetolin 統一 Service Worker テンプレ（P2・`doc/plan-p2-pwa-shell.md`）。
+ * konpetolin 統一 Service Worker テンプレ（P2・統合判断: `doc/kb-pwa-shell.md`）。
  * Konpetomoide `webapp/sw/sw.js` と Konpainter `webDom/sw/sw.js.template` の統合 1 本。
  * 採用判断と教訓の出典は `doc/kb-pwa-shell.md`。
  *

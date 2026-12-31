@@ -1,7 +1,7 @@
 package app.konpetolin.geom
 
 /*
- * 座標写像・解像度制約・ラスタ走査の**共通地**（純 Kotlin・P6.9・`doc/plan-p6.9-coord-commonize.md`）。
+ * 座標写像・解像度制約・ラスタ走査の**共通地**（純 Kotlin・P6.9・教訓: `doc/kb-geom-gesture.md`）。
  *
  * 出自: Konpetomoide `webapp/editor/HitBox.kt`（screen→ページ正規化）・`shared/domain/Photo.kt`/
  * `Print.kt`（縮小解像度）・`shared/domain/ContentBox.kt`（α bbox）と、
@@ -88,7 +88,7 @@ fun constrainSize(
 
 /**
  * 整数px 矩形。`right`/`bottom` は**排他**（幅 = right − left が素で成立する形）。
- * 既存の KM `Rect`（正規化）・KP `DirtyRect`（px）の突き合わせはアプリ側でやる（±1px 事故に注意・計画 §6）。
+ * 既存の KM `Rect`（正規化）・KP `DirtyRect`（px）の突き合わせはアプリ側でやる（±1px 事故に注意・教訓: `doc/kb-geom-gesture.md` §4）。
  */
 data class IntRect(
     val left: Int,
