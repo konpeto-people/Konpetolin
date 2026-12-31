@@ -37,6 +37,26 @@ class TomlTest {
         assertTrue(versionsTomlVersion(tomlFile, "nope").isFailure)
         assertTrue(versionsTomlVersion(File(repo, "missing.toml"), "kotlin").isFailure)
     }
+
+    @Test
+    fun `versions 内の重複キーは failure - 他のセクションの同名は数えない`() {
+        // 重複（単一の正の破壊）
+        val dup = tempRepo(mapOf("t.toml" to "[versions]\nkotlin = \"2.4.21\"\nkotlin = \"2.4.22\"\n"))
+        assertTrue(versionsTomlVersion(File(dup, "t.toml"), "kotlin").isFailure)
+        // 同名キーが他セクションにあれば 2 行に見えるが、[versions] の 1 個だけ数える（ブロック境界の契約）
+        val sections =
+            tempRepo(mapOf("t.toml" to "[versions]\nkotlin = \"2.4.21\"\n\n[env]\nkotlin = \"other\"\n"))
+        assertEquals("2.4.21", versionsTomlVersion(File(sections, "t.toml"), "kotlin").getOrThrow())
+    }
+
+    @Test
+    fun `key= の無スペース形と値の空は境界 - 無スペースは読み空は failure`() {
+        val noSpace = tempRepo(mapOf("t.toml" to "[versions]\nkonpetolin=\"0.3.0\"\n"))
+        assertEquals("0.3.0", versionsTomlVersion(File(noSpace, "t.toml"), "konpetolin").getOrThrow())
+
+        val blank = tempRepo(mapOf("t.toml" to "[versions]\nkonpetolin = \"\"\n"))
+        assertTrue(versionsTomlVersion(File(blank, "t.toml"), "konpetolin").isFailure)
+    }
 }
 
 class VersionSourceSpecTest {

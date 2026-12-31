@@ -26,6 +26,14 @@ class ReleaseConfigTest {
         assertTrue(parseReleaseConfig("a: 1\n  b: 2").isFailure)
         assertTrue(parseReleaseConfig("key without colon").isFailure)
     }
+
+    @Test
+    fun `キー名空とタブインデントも failure - 値なし key colon は空文字値`() {
+        assertTrue(parseReleaseConfig(": value").isFailure, "キー名が無い行は通してはならない")
+        assertTrue(parseReleaseConfig("a: 1\n\tb: 2").isFailure, "タブのネストも平坦契約の違反")
+        // `key:`（値なし）はキーだけ指定の意味で空文字。欠損（キー無し）とは区別される
+        assertEquals("", parseReleaseConfig("buildinfoDir:").getOrThrow().getValue("buildinfoDir"))
+    }
 }
 
 class CallerYmlTest {

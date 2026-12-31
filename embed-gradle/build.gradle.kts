@@ -1,5 +1,5 @@
 /*
- * `app.konpetolin.embed` convention プラグイン（P8・`doc/plan-p8-konpetools-embed.md`）。
+ * `app.konpetolin.embed` convention プラグイン（P8・契約: `doc/kb-embed-mode.md`）。
  *
  * wasm の**内蔵（embed）配り方**を担う: dist をホストの同梱ディレクトリへ正規化 Sync して
  * SOURCE.txt 来歴を書く（`syncEmbeddedDist`）／再ビルド一致を検証する（`checkEmbeddedDist`）。

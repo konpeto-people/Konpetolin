@@ -12,7 +12,7 @@ import org.gradle.api.tasks.JavaExec
  *
  * サーバ本体は `app.konpeto.konpetolin:konpetolin-serve`（konpetolin の JVM module・
  * mavenLocal 配給）。このプラグインは JavaExec で `--dev|--prod --dir --port` を渡して
- * 起動するだけで、サーバの実装知識をここでは持たない（振る舞い: `doc/plan-p5-serve-unify.md` §2）。
+ * 起動するだけで、サーバの実装知識をここでは持たない（振る舞い: `doc/kb-serve.md` §2）。
  *
  * 読む側の配線:
  * ```

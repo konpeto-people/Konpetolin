@@ -71,4 +71,16 @@ class PbxprojSourceTest {
         assertTrue(source.read(repo).isFailure)
         assertTrue(source.write(repo, Semver(1, 0, 0)).isFailure)
     }
+
+    @Test
+    fun `CRLF の pbxproj でも値だけ書き換わる（改行コードを正規化しない）`() {
+        // Xcode 実物は CRLF 混在がありうる。行アンカー置換が改行を触らないこと（版以外 1 バイトも動かさない契約）
+        val original =
+            "\t\t\tbuildSettings = {\r\n\t\t\t\tMARKETING_VERSION = 0.9.0;\r\n\t\t\t};\r\n"
+        val repo = tempRepo(mapOf("KonpeTools.xcodeproj/project.pbxproj" to original))
+
+        assertTrue(source.write(repo, Semver(1, 0, 0)).isSuccess)
+        val written = File(repo, "KonpeTools.xcodeproj/project.pbxproj").readText()
+        assertEquals("\t\t\tbuildSettings = {\r\n\t\t\t\tMARKETING_VERSION = 1.0.0;\r\n\t\t\t};\r\n", written)
+    }
 }

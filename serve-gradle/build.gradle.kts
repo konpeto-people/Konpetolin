@@ -1,5 +1,5 @@
 /*
- * `app.konpetolin.serve` convention プラグイン（P5・`doc/plan-p5-serve-unify.md`）。
+ * `app.konpetolin.serve` convention プラグイン（P5・契約: `doc/kb-serve.md`）。
  *
  * タスク 2 本（`serveDev` / `serveProd`）を登録するだけ。中身のサーバは
  * `app.konpeto.konpetolin:konpetolin-serve`（konpetolin 側モジュール・mavenLocal 配給）を

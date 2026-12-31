@@ -261,3 +261,54 @@ React 移植で `form.style.display = "block"`（非表示 `"none"`）を出し�
   アプリ固有型の住処としてそのまま）。条目本文の旧 package 表記は**歴史事実として書き換えない**。
 - 改名はソース移動 + import 一括置換のみ（API の増減なし）。バージョンは 0.2.0 → **0.2.1**
   （読む側 KP / KM と同じ日に上げる・`serve-gradle` の既定バージョンも対）。
+
+---
+
+## B-20. **ブラウザテストの口は明示 opt-in。「実ブラウザ挙動」の部品だけ走らせる**（2026-12-31 実測）
+
+D-12 の実態は「wasm にテスト実行の口が無い」でなく「**Karma + Chrome を毎 build で走らせない**」
+だった。口自体は普通に動く: `location.hash` / `hashchange` にしか触れない konpetolin-ui の
+`HashRouter` を `wasmJsBrowserTest` の opt-in で実 ChromeHeadless 159 に走らせ、6 件緑を出した。
+
+- **opt-in の形**: `wasmJs { browser { testTask { enabled = プロパティ } } }`。既定 false のまま
+  （build / CI は Chrome 無しで緑・D-12 の意図は維持）、明示実行だけ
+  `-Pkonpetolin.browserTests=true`。毎 build に Chrome を要求しないのが要点
+- **何を testing し/しないか**: ブラウザが非同期に配信する hashchange 自体は KBR の仕事。
+  `js()` で `new HashChangeEvent('hashchange')` を自前に発火して購読口を**同期に**起こし、
+  1 JS ターンで observable な契約（起動時 hash・`#` 正規化・同一場所の描き直し回避・
+  未購読なら動かない）だけを固める。テストに coroutines も Promise 待ちも要らない
+- **歯の確認**: `sync()` を空実装にする mutation → `dispatchedHashChangeSyncsRoute` だけが赤。
+  テストが飾りでないことを実測で確認（単一 JS ターン内なので非同期イベントに汚染されない）
+- **道具コスト**: node/yarn/karma は Kotlin/Wasm tooling が自前で用意（システム node 不要・
+  初回のみネットワーク）。Gradle lockfile とコミット済み yarn.lock は**漂移ゼロ**
+  （`browser {}` 宣言時点で解決済みだった）
+- **開く条件**: 実ブラウザ挙動が射程の部品を持つモジュールだけ。`reactive` / `geom` のような
+  純ロジックは jvmTest のまま（B-9）。便乗で commonTest もブラウザで走るのは無害
+- 環境: `CHROME_BIN` は macOS の既定インストールパスなら明示無くても可（実測では指定した）
+
+出典タスク: browser test opt-in（2026-12-31・konpetolin-ui `HashRouter`・branch `add/test`）
+
+---
+
+## 出典: konpetolin P6（2026-12-29）— 移行・吸収の判断記録（§B-21〜）
+
+### B-21. 吸収の源と版本の扱い（wasm-dom → `:konpetolin-dom`）
+
+- **吸収の源は wasm-dom 現 working tree の 0.3.0 内容**（D-P6a）。0.3.0 は 0.2.1 の**追加のみ**と
+  見てKP 互換を保つ（崩れたら同日に源を 0.2.1 へ切替・切替 1 行）
+- **中身が変わったら版本も同日一括で上げる**（D-P6b）: 0.1.0 のまま配るのは
+  「効いているのに古いのが出る」の温床（B-1 系）。konpetolin 0.2.0 + KP/KM カタログ +
+  plugin 既定バージョンを同じ日に揃える（AGENTS「バージョンの約束」の実行例）
+- **座標差替と package rename は 2 段階分離**（D-P6c）: ①import ゼロで座標だけ差替→実機 →
+  ②rename を**機能変更と分離した commit** で（親計画 §5 の教訓）。rename 射程は
+  **吸収した土台のみ**で、アプリ本体の package は固有型の住処として残す（D-P6j・境界）
+- **SW cache 名移行は自己洗浄される**: KM を `konpetomoide-dom-<version>` 系へ移しても、
+  activate 時に旧名の cache を全消しするため旧世代は残らない（D-P6g）
+
+### B-22. KM dev ループを単一 dist に寄せた記録（D-P6d）
+
+konpetolin-serve は dist 1 ルート前提なので、KM に **`syncWebDist`**（app/ のコピー +
+開発版コンパイル成果物の集積）を作り `serveDev` が 1 つの dist だけを見張る形にした。
+dev→通知は `/__changed`（1 秒ポーリング・自動リロードなし）。再取得が「rebuild 後に通知」で
+continuous compile 見張りより一手増えるが、サーバ 1 本・挙動統一の方が値打ち上。
+運用が重ければ watch タスク化は事後判断（入れていない）。ポート慣行は `doc/kb-serve.md` §2

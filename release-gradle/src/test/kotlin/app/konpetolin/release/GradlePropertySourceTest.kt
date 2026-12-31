@@ -55,4 +55,26 @@ class GradlePropertySourceTest {
         val empty = tempRepo(mapOf("gradle.properties" to "version=\n"))
         assertTrue(source.read(empty).isFailure)
     }
+
+    @Test
+    fun `ルート外を指す fileName は read・write とも failure（親階層へ這い上がらせない）`() {
+        val repo = tempRepo(mapOf("gradle.properties" to "version=1.0.0\n"))
+        // ルートの 1 階層上に実物を置いて誘う（通ったら単一の正がリポジトリ外の値になる）
+        val outside = File(repo.parentFile, "outside-${repo.name}.properties")
+        outside.writeText("version=9.9.9\n")
+        outside.deleteOnExit()
+        val escape = GradlePropertySource("version", "../${outside.name}")
+
+        assertTrue(escape.read(repo).isFailure, "ルート外读取は failure のはず")
+        assertTrue(escape.write(repo, Semver(2, 0, 0)).isFailure)
+        assertEquals("version=9.9.9\n", outside.readText(), "ルート外に書いていてはならない")
+    }
+
+    @Test
+    fun `キー名はリテラル照合（正規表現メタ文字を含むキーも素直に読む）`() {
+        // 既定キーには無い形だが、キー名に `.` `+` 等は現れうる。
+        // Regex.escape が効いていないと `a+b(1)` が `ab1` 行を掴んで化ける
+        val repo = tempRepo(mapOf("gradle.properties" to "a+b(1)=1.0.0\nab1=9.9.9\n"))
+        assertEquals("1.0.0", GradlePropertySource("a+b(1)").read(repo).getOrThrow())
+    }
 }

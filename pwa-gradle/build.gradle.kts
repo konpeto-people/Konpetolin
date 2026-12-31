@@ -1,5 +1,5 @@
 /*
- * `app.konpetolin.pwa` convention プラグイン（P2・`doc/plan-p2-pwa-shell.md`）。
+ * `app.konpetolin.pwa` convention プラグイン（P2・契約: `doc/kb-pwa-shell.md`）。
  *
  * 中身は `generateServiceWorker` 1 本: dist 全ファイルの SHA-256 から `sw.js` を焼き、
  * バージョン（cache 名）を埋め、`sw-client.js` を dist へ同梱コピーする。ロジックは

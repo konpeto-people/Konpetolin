@@ -1,5 +1,5 @@
 /*
- * konpetolin 統一の SW ページ側クライアント（P2・`doc/plan-p2-pwa-shell.md` §2）。
+ * konpetolin 統一の SW ページ側クライアント（P2・更新フロー: `doc/kb-pwa-shell.md` §1〜3）。
  *
  * 役割は 2 つだけ: ①`./sw.js` の登録（http(s) 限定・無ければ黙る）②更新の知らせのバー。
  * **自動 reload はどこにもしない** ―― reload するのはユーザーがバーのボタンを押した瞬間だけ

@@ -52,7 +52,7 @@
 - **mavenLocal のみ**（決定 D-U4・2026-12-29）。CI 配給（GitHub Packages）は P7 の宿題。
   座標 `app.konpeto.konpetolin:konpetolin-shell`（target ごとに `-jvm` / `-wasm-js`）。
 - **`konpetolin-serve`（P5・dev/prod 配信サーバ）は JVM 1 本**（Ktor CIO・KP `:webServer` の実機証明済み移植。
-  JDK 自作は Safari 更新バー回帰で撤回・plan-p5 §6）。coroutines は JVM ツール側の推移依存で klib 網に載らない。
+  JDK 自作は Safari 更新バー回帰で撤回・`doc/kb-serve.md` §3）。coroutines は JVM ツール側の推移依存で klib 網に載らない。
   読む側は `app.konpetolin.serve` プラグイン（`serve-gradle/`）経由で `serveDev` / `serveProd` を使う。
 - **内蔵（embed）配り方**（P8・SW なしでホスト同梱）は `app.konpetolin.embed` プラグイン（`embed-gradle/`）。
   契約は `doc/kb-embed-mode.md`（mime/配信はホスト責務・決定的ビルド・SOURCE.txt 来歴）。
@@ -84,7 +84,9 @@
 - **アプリの型を知らない**のが境界（ドメイン・保存・`.konpe` を呼ばない）。
 - package は `app.konpetolin.*`（決定 D-U1=C・rename 前提の新層命名）。
 - 純ロジックは `commonMain` に置き **jvmTest で緑を出す**（wasm にテスト実行の口が無い・D-12）。
-  wasmJs の browser test は無効化し続ける。
+  wasmJs の browser test は**既定は無効**のまま（build/CI は Chrome 不要）。実ブラウザ挙動
+  （`location.hash`/`hashchange`）が射程の部品だけ明示 opt-in で走らせる:
+  `./gradlew :konpetolin-ui:wasmJsBrowserTest -Pkonpetolin.browserTests=true`（kb-wasm-bridge §B-20）。
 - ktlint ルール値は**ルートの `extra` と `.editorconfig` の 2 箇所**（揃える。編集時の手順:
   ルート `build.gradle.kts` のコメント）。
 - **バンドルも minify もしない**（CSS は `<link>` の素ファイル・SW はテンプレ＋生成 1 行差し替え）。

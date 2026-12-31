@@ -7,7 +7,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /*
- * ピンチ等の**ジェスチャ数学**（純 Kotlin・P6.8・`doc/plan-p6.8-gesture-commonize.md`）。
+ * ピンチ等の**ジェスチャ数学**（純 Kotlin・P6.8・教訓: `doc/kb-geom-gesture.md`）。
  *
  * 出自は Konpetomoide `shared/domain/Pinch.kt` / `Transform.pivotedAround`（K2-5・テスト済）と
  * Konpainter `App.kt`（viewport zoom）/ `Selection.pivotSelectionAfterPinch`（選択ピンチ）。

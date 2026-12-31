@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /*
- * `:konpetolin-serve` … dev/prod 共通の静的配信サーバ（P5・`doc/plan-p5-serve-unify.md`）。
+ * `:konpetolin-serve` … dev/prod 共通の静的配信サーバ（P5・契約: `doc/kb-serve.md`）。
  *
  * **実装は Ktor（CIO）**。出自は KP `:webServer` の実機証明済みコード（COOP/COEP・明示 MIME・
  * no-cache 規則・`LocalFileContent` の `ETag`/`Last-Modified`/304・更新通知注入）で、そこに
@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
  * ログへ・loopback 既定）を CLI として載せ替えたもの。
  * 2026-12-29 決定変更: 一旦 JDK `HttpServer` で依存ゼロを狙ったが、Safari の SW 更新チェックが
  * `LocalFileContent` 由来の条件付きリクエスト応答に依存していて、自作再実装は実機で
- * 「更新バーが出ない」回帰を起こした（教訓: plan-p5 §6）。
+ * 「更新バーが出ない」回帰を起こした（教訓: `doc/kb-serve.md` §3）。
  * Ktor は **JVM の実行ツール専用の依存**で、アプリの klib には一度も載らない
  * （「ライブラリは coroutines を引かない」は klib の約束・ここは適用外）。
  * `app.konpeto.konpetolin:konpetolin-serve` として配り、

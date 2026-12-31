@@ -39,4 +39,22 @@ class SemverTest {
     fun `toString はバージョン源に書く文字列そのもの`() {
         assertEquals("0.9.0", Semver(0, 9, 0).toString())
     }
+
+    @Test
+    fun `Int を越える桁数は例外でなく null（ゲートがクラッシュせず政策で弾く境界）`() {
+        // 正規表現は桁数に上限を設けないが、値が Int を越えれば semver として扱えない。
+        // 例外が素抜けすると resolveGate が Rejected でなく落ちる（2026-12-31 境界調査で発見）
+        assertNull("2147483648.0.0".asSemverOrNull()) // Int.MAX_VALUE + 1
+        assertNull("99999999999999.0.0".asSemverOrNull())
+        assertNull("0.99999999999999.0".asSemverOrNull())
+        assertNull("1.0.99999999999999".asSemverOrNull())
+        // Int の範囲内の最大値は正当な値として通る（桁数の上限は無いという契約の側）
+        assertEquals(Semver(2147483647, 0, 0), "2147483647.0.0".asSemverOrNull())
+    }
+
+    @Test
+    fun `ゲートは Int 越えの値も Rejected で弾く（例外で落ちない）`() {
+        assertTrue(resolveGate("99999999999999.0.0", "1.0.0") is GateOutcome.Rejected)
+        assertTrue(resolveGate("1.1.0", "99999999999999.0.0") is GateOutcome.Rejected)
+    }
 }

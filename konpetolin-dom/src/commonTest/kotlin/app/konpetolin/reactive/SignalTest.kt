@@ -245,4 +245,105 @@ class SignalTest {
         source.value = 10
         assertEquals(listOf(31, 40), seen)
     }
+
+    /**
+     * 入れ子上限（100 段）の**境界そのもの**：99 派生+effect=100 段は通り、
+     * 100 派生+effect=101 段は例外。上限の 1 ずれが実アプリの深い鎖を殺さないことの固定。
+     */
+    @Test
+    fun reactionDepthLimitIsExactlyOneHundred() {
+        fun chain(derivedCount: Int): Pair<MutableSignal<Int>, () -> Unit> {
+            val source = signalOf(0)
+            var last: ReadSignal<Int> = source
+            repeat(derivedCount) {
+                val previous = last
+                last = derivedOf { previous.value + 1 }
+            }
+            val current = last
+            val stop = effectOf { current.value }
+            return Pair(source, stop)
+        }
+
+        // ちょうど 100 段（99 派生 + effect）は許容範囲
+        val (edgeSource, edgeStop) = chain(99)
+        edgeSource.value = 1
+        edgeStop()
+
+        // 101 段は例外で止まる（黙って打ち切らない）
+        val (overSource, overStop) = chain(100)
+        assertFails { overSource.value = 1 }
+        overStop()
+
+        // 例外で止まったあとも入れ子段は復帰している（以後の反応が生きている）
+        val flag = signalOf(false)
+        val seen = mutableListOf<Boolean>()
+        effectOf { seen.add(flag.value) }
+        flag.value = true
+        assertEquals(listOf(false, true), seen)
+    }
+
+    /**
+     * 通知の最中に**兄弟 effect が破棄されたら、破棄された側は走らない**。
+     *
+     * 購読者リストは写しで回すので、走り終わった後に破棄された反応を呼んでしまう口がある
+     * （`Observers.notifyObservers` の `if (react in reactions)` ガード）。ガードが外れると
+     * 「画面を閉じたはずの effect が最新の値で resurrection する」事故になる
+     */
+    @Test
+    fun effectDisposedBySiblingDuringNotifyDoesNotRun() {
+        val count = signalOf(0)
+        val firstSeen = mutableListOf<Int>()
+        val secondSeen = mutableListOf<Int>()
+        lateinit var stopSecond: Dispose
+
+        effectOf {
+            val v = count.value
+            firstSeen.add(v)
+            if (v == 1) stopSecond() // 通知の最中に兄弟を破棄する（DOM 画面の切り替え相当）
+        }
+        stopSecond = effectOf { secondSeen.add(count.value) }
+
+        count.value = 1
+        assertEquals(listOf(0, 1), firstSeen)
+        // 2 番目は作られた瞬間の 1 回だけ。通知中に破棄されたので走り直していない
+        assertEquals(listOf(0), secondSeen)
+    }
+
+    /** やめる口を 2 回呼んでも後始末は 1 回だけ（画面の多重 unmount で二重 dispose しても壊れない）。 */
+    @Test
+    fun disposeTwiceRunsCleanupsOnlyOnce() {
+        val count = signalOf(0)
+        var runs = 0
+        var cleans = 0
+        val stop =
+            effectOf {
+                count.value
+                runs++
+                onCleanup { cleans++ }
+            }
+
+        stop()
+        stop()
+        count.value = 1
+        assertEquals(1, runs)
+        assertEquals(1, cleans)
+    }
+
+    /** [untracked] の**入れ子**を抜けても読み手は復元される（外側の読みは普通に依存に載る）。 */
+    @Test
+    fun nestedUntrackedRestoresSubscriptionAfterUnwrapping() {
+        val shown = signalOf(true)
+        val hidden = signalOf("a")
+        val seen = mutableListOf<String>()
+        effectOf {
+            val hiddenNow = untracked { untracked { hidden.value } }
+            seen.add("$hiddenNow/${shown.value}") // untracked を抜けた後の読みは依存に載る
+        }
+
+        assertEquals(listOf("a/true"), seen)
+        hidden.value = "b"
+        assertEquals(listOf("a/true"), seen) // 内側で読んだ hidden は非依存のまま
+        shown.value = false
+        assertEquals(listOf("a/true", "b/false"), seen) // shown で走り直し、その時今の hidden を読む
+    }
 }
