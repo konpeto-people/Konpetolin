@@ -97,14 +97,19 @@ val audit by tasks.registering(Exec::class) {
     val scanRoot = layout.projectDirectory.asFile
     val scannerConfig = File(scanRoot, "osv-scanner.toml")
     val lockfiles = listOf(
-        // ルート（buildTooling 解決分）と module と別ビルド（pwa-gradle / serve-gradle）。
-        // 無いと監査が素通りするので explicit に並べる
+        // ルート（buildTooling 解決分）と module と別ビルド。
+        // 無いと監査が素通りするので explicit に並べる。
+        // **module / 別ビルドを足したらここにも足す** ―― 実体スキャンは `--recursive` で拾うが、
+        // この一覧は「無いと赤にする」番人なので、載っていない module のロックが消えると素通りする
         File(scanRoot, "gradle.lockfile"),
         File(scanRoot, "konpetolin-shell/gradle.lockfile"),
         File(scanRoot, "konpetolin-ui/gradle.lockfile"),
+        File(scanRoot, "konpetolin-dom/gradle.lockfile"),
         File(scanRoot, "konpetolin-serve/gradle.lockfile"),
         File(scanRoot, "pwa-gradle/gradle.lockfile"),
         File(scanRoot, "serve-gradle/gradle.lockfile"),
+        File(scanRoot, "embed-gradle/gradle.lockfile"),
+        File(scanRoot, "icon-gradle/gradle.lockfile"),
         File(scanRoot, "release-gradle/gradle.lockfile"),
     )
     // osv-scanner の候補: PATH → Homebrew → ~/.local/bin。PATH は設定時に読む（設定キャッシュが
