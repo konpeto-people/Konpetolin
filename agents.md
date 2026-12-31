@@ -84,7 +84,9 @@
 - **アプリの型を知らない**のが境界（ドメイン・保存・`.konpe` を呼ばない）。
 - package は `app.konpetolin.*`（決定 D-U1=C・rename 前提の新層命名）。
 - 純ロジックは `commonMain` に置き **jvmTest で緑を出す**（wasm にテスト実行の口が無い・D-12）。
-  wasmJs の browser test は無効化し続ける。
+  wasmJs の browser test は**既定は無効**のまま（build/CI は Chrome 不要）。実ブラウザ挙動
+  （`location.hash`/`hashchange`）が射程の部品だけ明示 opt-in で走らせる:
+  `./gradlew :konpetolin-ui:wasmJsBrowserTest -Pkonpetolin.browserTests=true`（kb-wasm-bridge §B-20）。
 - ktlint ルール値は**ルートの `extra` と `.editorconfig` の 2 箇所**（揃える。編集時の手順:
   ルート `build.gradle.kts` のコメント）。
 - **バンドルも minify もしない**（CSS は `<link>` の素ファイル・SW はテンプレ＋生成 1 行差し替え）。

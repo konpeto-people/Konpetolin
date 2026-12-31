@@ -47,11 +47,16 @@ dependencyLocking {
 }
 
 kotlin {
-    // wasm にはテスト実行の口が無い（D-12 と同じ型）。純ロジックの緑は jvm に出す
+    /*
+     * target 構成は wasm-dom と同じ wasmJs + jvm。既定は browser test 無効のまま（D-12 の型を維持・
+     * 通常の build/CI は Chrome 不要）。`location.hash` / `hashchange` のような**実ブラウザ挙動が
+     * 射程の部品（HashRouter）だけ**、明示実行で走らせる:
+     * `./gradlew :konpetolin-ui:wasmJsBrowserTest -Pkonpetolin.browserTests=true`（要 Chrome）
+     */
     wasmJs {
         browser {
             testTask {
-                enabled = false
+                enabled = providers.gradleProperty("konpetolin.browserTests").orNull?.toBoolean() ?: false
             }
         }
         // ライブラリ。`binaries.executable()` は呼ばない

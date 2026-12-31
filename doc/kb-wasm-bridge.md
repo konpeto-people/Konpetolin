@@ -261,3 +261,29 @@ React 移植で `form.style.display = "block"`（非表示 `"none"`）を出し�
   アプリ固有型の住処としてそのまま）。条目本文の旧 package 表記は**歴史事実として書き換えない**。
 - 改名はソース移動 + import 一括置換のみ（API の増減なし）。バージョンは 0.2.0 → **0.2.1**
   （読む側 KP / KM と同じ日に上げる・`serve-gradle` の既定バージョンも対）。
+
+---
+
+## B-20. **ブラウザテストの口は明示 opt-in。「実ブラウザ挙動」の部品だけ走らせる**（2026-12-31 実測）
+
+D-12 の実態は「wasm にテスト実行の口が無い」でなく「**Karma + Chrome を毎 build で走らせない**」
+だった。口自体は普通に動く: `location.hash` / `hashchange` にしか触れない konpetolin-ui の
+`HashRouter` を `wasmJsBrowserTest` の opt-in で実 ChromeHeadless 159 に走らせ、6 件緑を出した。
+
+- **opt-in の形**: `wasmJs { browser { testTask { enabled = プロパティ } } }`。既定 false のまま
+  （build / CI は Chrome 無しで緑・D-12 の意図は維持）、明示実行だけ
+  `-Pkonpetolin.browserTests=true`。毎 build に Chrome を要求しないのが要点
+- **何を testing し/しないか**: ブラウザが非同期に配信する hashchange 自体は KBR の仕事。
+  `js()` で `new HashChangeEvent('hashchange')` を自前に発火して購読口を**同期に**起こし、
+  1 JS ターンで observable な契約（起動時 hash・`#` 正規化・同一場所の描き直し回避・
+  未購読なら動かない）だけを固める。テストに coroutines も Promise 待ちも要らない
+- **歯の確認**: `sync()` を空実装にする mutation → `dispatchedHashChangeSyncsRoute` だけが赤。
+  テストが飾りでないことを実測で確認（単一 JS ターン内なので非同期イベントに汚染されない）
+- **道具コスト**: node/yarn/karma は Kotlin/Wasm tooling が自前で用意（システム node 不要・
+  初回のみネットワーク）。Gradle lockfile とコミット済み yarn.lock は**漂移ゼロ**
+  （`browser {}` 宣言時点で解決済みだった）
+- **開く条件**: 実ブラウザ挙動が射程の部品を持つモジュールだけ。`reactive` / `geom` のような
+  純ロジックは jvmTest のまま（B-9）。便乗で commonTest もブラウザで走るのは無害
+- 環境: `CHROME_BIN` は macOS の既定インストールパスなら明示無くても可（実測では指定した）
+
+出典タスク: browser test opt-in（2026-12-31・konpetolin-ui `HashRouter`・branch `add/test`）
