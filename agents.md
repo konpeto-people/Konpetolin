@@ -34,6 +34,8 @@
   ./gradlew publishToMavenLocal --write-locks                          # POM 書き換えが解決する runtime 網
   ```
   すべての `gradle.lockfile`（ルートと module）を必ずコミットする。
+  **module / 別ビルドを足したら `build.gradle.kts` の `audit` の `lockfiles` 一覧にも足す**
+  （一覧は「無いと赤にする」番人。載っていない module のロックが消えると監査が素通りする・教訓 B-3）。
 - 脆弱性が出たら 1 件ずつ**konpetolin の使い方で到達するか**を確認し、除外は
   `osv-scanner.toml` に理由 + `effectiveUntil` 付きで書く。
 

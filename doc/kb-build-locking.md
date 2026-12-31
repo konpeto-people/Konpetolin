@@ -24,3 +24,19 @@
 
 - `clean` と `build` を 1 行で繋ぐと spotless が `NoClassDefFoundError`（wasm-dom 実測・継承）。
 - osv-scanner は `.gitignore` を従うので `build/` を ignore したままにする（wasm-dom 実測・継承）。
+
+## B-3 `audit` のロックファイル番人リストは module 追加時に漂移する
+
+出典タスク: chore/audit-scan-coverage（2026-12-31 実測）。
+
+- **症状**: `audit` タスクの explicit な `lockfiles` 一覧が、後から増えた
+  `konpetolin-dom` / `embed-gradle` / `icon-gradle` を知らないままだった。
+  実体スキャンは `osv-scanner scan source --recursive` が全 `gradle.lockfile` を拾うので
+  **監査結果は正しいまま、番人だけが空洞化**していた（該当ロックが消えても「無い」と気づけない）。
+- **教訓**: 一覧は「無いと赤にする」番人なので、**module / 別ビルドを足したら
+  `build.gradle.kts` の `lockfiles` にも足す**（再発防止はコード内コメント + `agents.md` 規約）。
+  glob 導出にすると「そもそも無い」を検出できないので explicit のままが正しい。
+- **負荷確認のやり方**（コミット済みロックを汚さない）: リポジトリ内に未追跡の
+  `.load-check/gradle.lockfile` を作り（`log4j-core:2.14.1`）、`./gradlew audit` が
+  GHSA-jfh8-c2jp-5v3q（CVSS 10.0）と日本語案内で赤になるのを見て `rm -rf` する。
+  2026-12-31 実測で検出・片付け（`git status` clean）確認済
