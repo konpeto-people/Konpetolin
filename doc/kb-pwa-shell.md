@@ -38,6 +38,8 @@ inline style フォールバックで、konpetolin CSS 有無どちらでも自�
 - **黙ってバージョンなしを配らない**: マーカー欠落 / dist 不在・空 / `index.html` 不在は check で落とす。
 - **sw-client.js は走査の前に dist へコピー** → precache 一覧とバージョンの材料に入る（後コピーだと一覧外）。
 - バージョンは「URL+ハッシュ一覧」の SHA-256 の 12 桁切り（Safari の表示で読める長さ・衝突は実用上無視）。
+- テンプレの navigation 無条件 shell 書き戻しは**マルチページ化したら content-type で絞る**
+  （KP の ponytail 注記そのまま・単一 index.html の間は不要）。
 
 ## 5. kotlin-dsl / 設定キャッシュ実測メモ（pwa-gradle）
 
@@ -87,7 +89,7 @@ index.html は `<script src="./sw-client.js" defer></script>` 1 行だけ。inli
   ログ系列 `/sw.js → / → precache 19 本 → /（リロード）→ /sw.js（変化なし）` を目視。
   JDK 自作サーバは正式に退役（plan-p5 §6）。
 
-## 7. 更新バーは「旧ページの CSS 文脈」で描かれる（P10 派生 FB・2026-12-30）
+## 8. 更新バーは「旧ページの CSS 文脈」で描かれる（P10 派生 FB・2026-12-30）
 
 - **事実**: 更新バーは定義上**更新前の（古い）ページ**に出現する。バーの inline style の
   `var(--kl-*)` は**そのページの古い tokens.css** で解決される。

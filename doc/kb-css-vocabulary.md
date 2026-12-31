@@ -9,6 +9,10 @@ P4 以降、アプリの inline 部品をこの語彙へ置換してゆく**基�
 KP 実 DOM 版（DOM-3/4 の skiko 1:1 翻訳）が持つ部品を正書として取り込んだ。
 クラス名は**変えない方向**で集約する（アプリの Kotlin を動かさないため）。
 
+**読む順の約束**（P3・cascade 事故防止）: `tokens.css → base.css → components.css → (overlays.css) → アプリ styles.css`。
+konpetolin の素ファイルは**常にアプリ styles.css より前**に `<link>` する（アプリ固有の上書きが最後に勝つ。
+バンドル禁止・素ファイルのまま）。
+
 | クラス | 出典 | 備考 |
 |---|---|---|
 | `button-primary` / `button-ghost` / `wide` | KM・KP 共通 | primary=黄緑地・枠線タン・文字茶（kb-theme-palette 変更2/3） |

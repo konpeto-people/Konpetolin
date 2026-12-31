@@ -58,3 +58,16 @@ konpetolinEmbed {
 - **E-3 dist の sourcemap**: Kotlin/Wasm の dist には `web.js.map` が出る。ホストが同梱しない
   ファイルは `excludes` に明示しないと check が「余剰」で落ちる（仕様と照合のズレを plugins 側で
   黙って吸収しない設計）
+
+## 判断記録（P8・2026-12-29）
+
+- **`serveEmbeddedDev`（ブラウザ計測用の簡易配信）は当面足さない**: konpetools は
+  lt-check/CDP と `--lt-serve --lt-webroot` で計測済。必要と言うアプリが現れた日に P7 宿題行き
+- SOURCE.txt の git rev 載せ（来歴の厳密化）は未実施。タイムスタンプは決定的ビルドの diff を
+  壊さないよう **SOURCE.txt 側にだけ**載る設計（check は SOURCE.txt 除外）
+- **Konpetolin private 維持で全経路成立**（配給 mavenLocal + includeBuild のローカル経のみ・
+  GitHub をビルドが見ない）。CI 配給（P7）実施時も private+PAT 構成が可能。
+  副次教訓: private リポジトリ名/URL は public 側（wasm-dom README 退役宣言）に漏らさず
+  テキスト表記にする（404 で存在がバレる・wasm-dom `f5d2bb9`）
+- 座標差替の成果物 diff は wasm ハッシュのみ・**-1411B**（`app.konpetolin.*` 文字列が旧
+  `app.konpeto.konpetomoide.webapp.*` より短い＝実体同一の傍証）

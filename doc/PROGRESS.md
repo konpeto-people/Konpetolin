@@ -31,6 +31,12 @@
 - doc/kb-build-locking.md（依存ロックと publish の落とし穴・P1）
 - doc/kb-pwa-shell.md（PWA の殻の統合判断と教訓・P2）
 - doc/kb-css-vocabulary.md（クラス語彙辞書と KP→KL 写像・P3）
+- doc/kb-wasm-bridge.md（wasm/JS 橋の穴と教訓 B-x・P6 以降）
+- doc/kb-serve.md（dev/prod 配信サーバの契約と教訓・P5）
+- doc/kb-geom-gesture.md（座標写像・ジェスチャ数学の共通化判断・P6.8/P6.9）
+- doc/kb-pwa-shell.md の隣: doc/kb-embed-mode.md（内蔵配り方の契約・P8）/ doc/kb-present-bridge-parity.md（橋パリティ突合・P8-②）
+- doc/kb-css-authoring.md（CSS 正書の書き方教訓・P9〜P11）
+- doc/plan-p9-km-loader-components.md（P9 の後続バッチ c/d・P9 行に紐づく計画）
 
 ## 状態記号
 
