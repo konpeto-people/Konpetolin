@@ -90,6 +90,8 @@ class ServeTest {
     @Test
     fun unknownExtensionIsNull() {
         assertNull(mimeFor("konpe"))
+        // 拡張子なしパス（`substringAfterLast('.', "")` の空）も既定テーブルに聞かず null
+        assertNull(mimeFor(""))
     }
 
     // ---- resolveWithin: 這い上がりを通さない ----
@@ -103,6 +105,17 @@ class ServeTest {
         assertNull(resolveWithin(base, "/a/../../secret"))
         // 兄弟ディレクトリ（`dist-backup`）は startsWith を文字列接頭辞でなく要素で比べる
         assertNull(resolveWithin(base, "/../dist-backup/x.js"))
+    }
+
+    @Test
+    fun resolveWithinRootItselfAndAbsoluteLookalike() {
+        val base = Paths.get("/srv/dist")
+        // ルート指定 `/` と `.` は base 自身に留まる（存在チェックは呼ぶ側）
+        assertEquals(base, resolveWithin(base, "/"))
+        assertEquals(base, resolveWithin(base, "/."))
+        // 二重スラッシュは絶対パス解決（`/etc` がそのまま出る形）→ base 外なので通さない
+        assertNull(resolveWithin(base, "//etc/passwd"))
+        assertNull(resolveWithin(base, "/a/../../"))
     }
 
     // ---- html 注入と __BUILD__ ----

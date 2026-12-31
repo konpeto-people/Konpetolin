@@ -155,6 +155,46 @@ class GestureMathTest {
         assertEquals(30.0, lx, 1e-9)
         assertEquals(-12.0, ly, 1e-9)
         assertNull(rotatedPointToLocal(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+        // 負 scale も 0 と同じガード（`<= 0`）。反転相似を黙って通さない
+        assertNull(rotatedPointToLocal(0.0, 0.0, 0.0, 0.0, 0.0, -1.0))
+    }
+
+    @Test
+    fun rotatedRectContainsEdgesAreInclusive() {
+        // 境界は「中」（閉区間）。軸揃いなら halfW/halfH ちょうど = 内、一歩外 = 外。
+        // 選択ハンドルのヒット判定で境界の 1 ずれが「掴めない・二重ヒット」になる
+        assertTrue(rotatedRectContains(120.0, 100.0, 100.0, 100.0, 20.0, 10.0, 0.0, 1.0))
+        assertTrue(!rotatedRectContains(120.5, 100.0, 100.0, 100.0, 20.0, 10.0, 0.0, 1.0))
+        assertTrue(rotatedRectContains(80.0, 100.0, 100.0, 100.0, 20.0, 10.0, 0.0, 1.0)) // 左端 -halfW
+        assertTrue(rotatedRectContains(100.0, 90.0, 100.0, 100.0, 20.0, 10.0, 0.0, 1.0)) // 上端 -halfH
+        assertTrue(!rotatedRectContains(100.0, 89.5, 100.0, 100.0, 20.0, 10.0, 0.0, 1.0))
+    }
+
+    @Test
+    fun pivotGuardsNegativeScaleLikeZero() {
+        // ガードは `> 0`。負 scale は解が反転して爆発するので 0 と同じく新アンカーを返す
+        val (x, y) = pivotTranslateAfterPinch(0.0, 0.0, -2.0, 0.0, 5.0, 6.0, 2.0, 0.0, 9.0, 8.0)
+        assertEquals(9.0, x, EPS)
+        assertEquals(8.0, y, EPS)
+    }
+
+    @Test
+    fun normalizeDeg180NegativeSideBoundaries() {
+        // 決め手 [-180, 180) の負側。-180 は内側（不変）、+180 は -180 へ畳む（既存の正側と対）
+        assertEquals(-180.0, normalizeDeg180(-180.0), EPS)
+        assertEquals(-180.0, normalizeDeg180(540.0), EPS)
+        assertEquals(0.0, normalizeDeg180(-360.0), EPS)
+        assertEquals(-179.0, normalizeDeg180(-539.0), EPS)
+    }
+
+    @Test
+    fun pinchFrameAcceptsTinyButPositiveDistance() {
+        // 除外境界は `<= 0` のみ。ほぼ重なる（ε 距離）フレームは割り算が成立するので通す。
+        // 距離 0 拒否を `< 1e-3` など閾値に変えると、実際のピンチ終端フレームが黙って消える
+        val ok = sampleTwoFinger(0.0, 0.0, 100.0, 0.0)
+        val tiny = sampleTwoFinger(0.0, 0.0, 1e-6, 0.0)
+        val f = pinchFrame(ok, tiny)!!
+        assertEquals(1e-8, f.zoom, 1e-15) // 生 ratio そのまま（潰すかは呼び出し側の方針）
     }
 
     // ---- helpers ----

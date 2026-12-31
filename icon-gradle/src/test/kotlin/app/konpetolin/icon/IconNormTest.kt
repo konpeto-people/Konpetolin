@@ -90,4 +90,24 @@ class IconNormTest {
         assertFailsWith<IllegalArgumentException> { IconNorm.parseFiles("icon-96.png:96") }
         assertFailsWith<IllegalArgumentException> { IconNorm.parseFiles("icon-2048.png:2048") }
     }
+
+    @Test
+    fun `下限境界は 179 で弾いて 180 は通す（1px 差の契約）`() {
+        // 「ちょうど 180 は通る」だけでは境界の 1 ずれ（`>` vs `>=`）を固定できない
+        assertFailsWith<IllegalArgumentException> { IconNorm.squareSide(179, 1000) }
+        assertEquals(180, IconNorm.squareSide(180, 1000))
+    }
+
+    @Test
+    fun `files の px は 180 と 1024 の両端が通り 1025 は弾く（閉区間）`() {
+        assertEquals(listOf(IconFile("a.png", 180)), IconNorm.parseFiles("a.png:180"))
+        assertEquals(listOf(IconFile("a.png", 1024)), IconNorm.parseFiles("a.png:1024"))
+        assertFailsWith<IllegalArgumentException> { IconNorm.parseFiles("a.png:1025") }
+    }
+
+    @Test
+    fun `末尾カンマの空項目は書式違反（黙って 1 枚減らさない）`() {
+        assertFailsWith<IllegalArgumentException> { IconNorm.parseFiles("a.png:192,") }
+        assertFailsWith<IllegalArgumentException> { IconNorm.parseFiles(",a.png:192") }
+    }
 }

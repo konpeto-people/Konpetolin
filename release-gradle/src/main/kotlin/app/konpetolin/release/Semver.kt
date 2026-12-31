@@ -34,8 +34,11 @@ private val STRICT_SEMVER = Regex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9]
  */
 public fun String.asSemverOrNull(): Semver? {
     val match = STRICT_SEMVER.matchEntire(trim()) ?: return null
-    val (major, minor, patch) = match.destructured
-    return Semver(major.toInt(), minor.toInt(), patch.toInt())
+    // 形式は通っても値が Int を越える採番（10 桁超）は semver として読めない。
+    // `toInt()` の例外が素抜けすると resolveGate が Rejected でなくクラッシュするので
+    // **非厳密として null** に潰す（ゲートが政策として弾ける形にする）
+    val parts = match.destructured.toList().map { it.toIntOrNull() ?: return null }
+    return Semver(parts[0], parts[1], parts[2])
 }
 
 /**

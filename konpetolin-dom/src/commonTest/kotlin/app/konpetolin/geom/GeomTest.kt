@@ -87,4 +87,58 @@ class GeomTest {
         val full = alphaBounds(3, 2) { _, _ -> true }!!
         assertEquals(IntRect(0, 0, 3, 2), full)
     }
+
+    @Test
+    fun affineMapToClientGuardsNonPositiveScale() {
+        // toClient も同じガード（`>0` でなければ 1.0 扱い）。toModel 側は既存テスト済みで、
+        // 逆方向だけ割ってしまう漂移を止める
+        val (x, y) = AffineMap(10.0, 20.0, 0.0, -2.0).toClient(5.0, 3.0)
+        assertEquals(15.0, x, EPS)
+        assertEquals(23.0, y, EPS)
+    }
+
+    @Test
+    fun affineMapPassesNegativeModelCoordsBothWays() {
+        // rect の外（パンで画面外に出た点）はモデル側が負になる。クランプも絶対値化しないこと、
+        // 往復しても同じ負の値が出ること（キャンバス外描画・オーバーレイ配置の前提）
+        val m = AffineMap(100.0, 20.0, 400.0, 500.0)
+        val (nx, ny) = m.toModel(0.0, 0.0)
+        assertEquals(-0.25, nx, EPS)
+        assertEquals(-0.04, ny, EPS)
+        val (cx, cy) = m.toClient(nx, ny)
+        assertEquals(0.0, cx, EPS)
+        assertEquals(0.0, cy, EPS)
+    }
+
+    @Test
+    fun constrainSizeAtExactLimitsDoesNotShrink() {
+        // ちょうど上限は縮小しない（`>` 判定）。`>=` に変わると上限ぴったりの画像が毎回 1px 削れる
+        val edge = constrainSize(2048.0, 1000.0, maxEdge = 2048.0)
+        assertEquals(2048.0, edge.width, EPS)
+        assertEquals(1000.0, edge.height, EPS)
+        val area = constrainSize(2000.0, 1500.0, maxAreaPx = 3_000_000.0)
+        assertEquals(2000.0, area.width, EPS)
+        assertEquals(1500.0, area.height, EPS)
+        // 正方形で長辺・面積が同時に張る境界（引き算ゼロで ratio 1.0）
+        val square = constrainSize(3000.0, 3000.0, maxEdge = 1500.0, maxAreaPx = 2_250_000.0)
+        assertEquals(1500.0, square.width, EPS)
+        assertEquals(1500.0, square.height, EPS)
+        // 非正は高さ側でもそのまま（幅側は既存テスト済み）
+        val neg = constrainSize(100.0, -50.0, maxEdge = 10.0)
+        assertEquals(-50.0, neg.height, EPS)
+    }
+
+    @Test
+    fun alphaBoundsSinglePixelAndCorners() {
+        // 1 ピクセルだけ不透明 → 幅 1 高さ 1 の bbox（right/bottom は排他で +1）
+        assertEquals(IntRect(2, 2, 3, 3), alphaBounds(5, 5) { x, y -> x == 2 && y == 2 })
+        // 対角の隅 2 点 → 面いっぱいの矩形（0 と width/height の端まで寄る）
+        val corners = alphaBounds(4, 3) { x, y -> (x == 0 && y == 0) || (x == 3 && y == 2) }!!
+        assertEquals(IntRect(0, 0, 4, 3), corners)
+        // 1x1 はそのままで bbox
+        assertEquals(IntRect(0, 0, 1, 1), alphaBounds(1, 1) { _, _ -> true })
+        // 負の寸法も 0 と同様に null（ループに入らない）
+        assertNull(alphaBounds(-1, 5) { _, _ -> true })
+        assertNull(alphaBounds(5, -1) { _, _ -> true })
+    }
 }

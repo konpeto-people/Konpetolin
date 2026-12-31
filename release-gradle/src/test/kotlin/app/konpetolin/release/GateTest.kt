@@ -35,4 +35,12 @@ class GateTest {
         assertTrue(resolveGate("1.1.0", "1.0") is GateOutcome.Rejected)
         assertTrue(resolveGate("v1.1.0", "1.0.0") is GateOutcome.Rejected)
     }
+
+    @Test
+    fun `現値と解決値の差が patch 1 の上がりは Bump（等値境界の上がり側）`() {
+        // 等値（Unchanged）の直上。`<` の境界が 1 個ずれると最小 bump が消える
+        assertEquals(GateOutcome.Bump(Semver(1, 0, 1)), resolveGate("1.0.1", "1.0.0"))
+        // 等値の直下は最下位でも Reject（1.0.0 → 0.999.999 は上がりではない）
+        assertTrue(resolveGate("0.999.999", "1.0.0") is GateOutcome.Rejected)
+    }
 }
