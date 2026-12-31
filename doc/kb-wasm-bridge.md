@@ -312,3 +312,21 @@ konpetolin-serve は dist 1 ルート前提なので、KM に **`syncWebDist`**�
 dev→通知は `/__changed`（1 秒ポーリング・自動リロードなし）。再取得が「rebuild 後に通知」で
 continuous compile 見張りより一手増えるが、サーバ 1 本・挙動統一の方が値打ち上。
 運用が重ければ watch タスク化は事後判断（入れていない）。ポート慣行は `doc/kb-serve.md` §2
+
+## 出典: konpetolin P14（2026-12-31）— フレーム束ね `effectOfFrame`（§B-23）
+
+### B-23. **既定の即時 scheduler は `schedule()` の内側で task を走らせる** ―― 走り済み予約 handle を載せ戻すと以後の予約が止まる
+
+フレーム束ね（`FrameEffect.kt`）は「予約中は再予約しない」を `frameTask = scheduler.schedule(task)` の
+代入で持たせていた。rAF なら task は後で走るのでこれで正しく、予約は tick 開始で外れる。
+だが**既定の scheduler は即時実行**（未インストールで `effectOfFrame` = `effectOf` と等価にする設計）で、
+`schedule()` が**返る前に task を走り切る**。走り切った `runFrameBatch` が予約を解いた**あとに**
+代入が走り済み handle を予約状態へ載せ戻すので、次の書き込みから `frameTask != null` が嘘になって
+**永遠に予約されない**（effect がフレーム待ちのまま沈黙）。
+
+- 対策: 予約に**身分 token** を持たせ、`schedule()` から返ったあと `frameTask === token` が
+  偽なら「内側で走り済み」とみなして handle を捨てる（`FrameEffect.kt scheduleFrameBatch`）。
+- `commonTest` の `effectOfFrameIsImmediateWithDefaultScheduler` がこの口を固定
+  （既定 scheduler で tick という概念無く同期版と同じ動き）。
+- 教訓の核: **「予約する側」と「走る側」が同じコールフレームに入り得る scheduler を許すなら、
+  予約状態の解除が予約側の代入より後に必ず来るとは限らない**。

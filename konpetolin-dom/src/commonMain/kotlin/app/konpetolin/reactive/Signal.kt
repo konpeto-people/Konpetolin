@@ -11,9 +11,12 @@ package app.konpetolin.reactive
  *
  * ## 入れていないもの（要るものだけ足す）
  *
- * - `batch`（1 フレームにまとめて流す）: 代わりに**代入 1 回（1 流れ）で同じ反応は 1 回しか走らない**
- *   （[flush]）。画面の多重実行は編集画面で指 1 本に反応が 2 回出る形で出るので、ここで止める
- * - マイクロタスクへの予約: **同期的に走る**方が DOM の見えと合って楽
+ * - フレームへの束ねを**同期経路には入れていない**: 同期 `effectOf` はこれからも同期的に走る
+ *   （DOM の見えと合って楽）。ここでの dedup（[flush] / `claimFlush`）は**代入 1 回内の多重実行**しか
+ *   止めない ―― 画面の多重実行は編集画面で指 1 本に反応が 2 回出る形で出るので、それで足りる。
+ *   「ジェスチャ中はフレームより細かく書く」束ねはオプトインで `FrameEffect.kt` の [effectOfFrame]
+ *   （走り直しをキューしてフレーム tick で 1 回 flush）
+ * - マイクロタスクへの予約: 入れない（フレーム束ねは上の [effectOfFrame] が担う）
  * - 例外の扱い: 反応の中で出た例外を画面に出すのは呼び出し側の責務
  *
  * **純 Kotlin**（DOM を触らない）。なので `jvmTest` が緑に出る ―― **テストの走らない
@@ -405,19 +408,12 @@ internal class Effect(
     private val scope = EffectScope()
 
     init {
-        runBody()
+        runScopedBody(scope, body)
     }
 
     override fun reRun() {
         if (!claimFlush()) return
-        guarded { runBody() }
-    }
-
-    /** 後始末 → 依存を離す → 走り直し、の順（順番を入れ替えると**自分の書いた依存を自分で離す**）。 */
-    private fun runBody() {
-        scope.runCleanups()
-        dropDependencies()
-        track { body(scope) }
+        guarded { runScopedBody(scope, body) }
     }
 
     /** 反応をやめる（後始末を走らせてから依存を全部離す）。 */
@@ -425,4 +421,17 @@ internal class Effect(
         scope.runCleanups()
         dropDependencies()
     }
+}
+
+/**
+ * 副作用の本体を**後始末 → 依存を離す → 走り直し**の順で走らせる
+ * （[Effect] とフレーム effect `FrameEffect` が同じ順序の単一ソース。順序を入れ替えると**自分の書いた依存を自分で離す**）。
+ *
+ * @param scope 後始末の登録口
+ * @param body 副作用の本体
+ */
+internal fun Reaction.runScopedBody(scope: EffectScope, body: EffectScope.() -> Unit) {
+    scope.runCleanups()
+    dropDependencies()
+    track { body(scope) }
 }
