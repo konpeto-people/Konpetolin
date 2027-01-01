@@ -64,18 +64,29 @@ private fun dismiss() { close(); onClose?.invoke() }  // L42/L48 のハンドラ
    ツマミ 1 操作でも設定が 400% 行きに飛ばない（表示は 510% を見せ続ける）」
 4. Konpetomoide: スライダー行の実需なし → 触らない
 
-## 3. 決定待ち（ユーザー）
+## 3. 決定（2027-01-01 回答済）
 
-1. **バージョン**: AGENTS 既定どおり 0.3.1 まま上書き配給か、public API 追加の区切りで 0.3.2 へ
-   か。**推奨: 上書き**（決定 2026-12-30 の convention が既定）
-2. **ブラウザテスト**: onClose（ボタン/scrim で発火・programmatic で非発火）と sync ガードは
-   実ブラウザ挙動が射程。BT-1 方針どおり `-Pkonpetolin.browserTests=true` opt-in で
-   `BottomSheetBrowserTest` / `LabeledSliderBrowserTest` を追加してよいか。
-   **推奨: 追加**（「閉じたのに復活」は目視ゲートだけで一度見逃した実バグ）。
-   純ロジック（sync の書否決定）は jvmTest に別途出す
+1. **バージョン**: → **0.3.1 まま上書き配給**（ユーザー決定）。`gradle.properties` は触らない
+2. **ブラウザテスト**: → **追加**（plan 推奨どおり。「閉じたのに復活」は目視ゲートだけで一度見逃した実バグ）。
+   `BottomSheetBrowserTest` 4 件 + `LabeledSliderBrowserTest` 4 件（既定無効の opt-in・BT-1 方針）
 
 ## 4. ゲート
 
 - `./gradlew clean` → `./gradlew build` 緑（spotless + jvmTest）
 - `./gradlew :konpetolin-ui:wasmJsBrowserTest -Pkonpetolin.browserTests=true` 緑（決定②が可なら）
 - Konpainter 移行 + ユーザー実機 OK で ✅（PROGRESS 更新・Issue #9 はクローズ参照込み）
+
+## 5. 実施記録（2027-01-01・実装 + 自動ゲート緑、**ユーザー実機確認待ち**）
+
+- `BottomSheet.onClose` + `dismiss()` 集約（§2.1 どおり）。`close`/`setOpen` の KDoc に
+  「onClose 発火なし」契約を明記
+- `LabeledSlider`（wasmJsMain・public）+ `SliderGuard.kt`（commonMain 純ロジック・
+  `sliderWriteDecision`）。library 化で**行クラス既定を `slider-row`/`slider-label` に変更**
+  （KP 内部品の既定 `tool-slider*` はアプリ CSS 語彙なのでライブラリに持ち込まない。
+  KP 移行時は既定を消して自前クラスを明示引数で渡す）
+- テスト: `SliderGuardTest` 6 件（jvm 緑）+ opt-in ブラウザ 8 件緑（実 Chrome。
+  step 格子 10+5k へ 237 を書くと読み戻し 235 のスナップ実挙動を固定。
+  範囲外 510→range 400・表示 510% 不変）。既存 HashRouter 6 件も緑のまま
+- 追記実測: **bump 反復赤が main（v0.3.1）で再発** — bump commit `0bc3302` が
+  `BuildInfo.kt` EOF 空行を再導入（CH-1 で直った修正 9cfd215 を含まないピンが原因と
+  PROGRESS に既知）。本 PR で 1 行除去を先行コミット（抜本策=修正済タグへのピン切替は P13 の計画中ステップ）
