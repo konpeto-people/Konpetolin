@@ -48,8 +48,8 @@ internal val JPEG_MAGIC = listOf(0xFF, 0xD8)
  *
  * @receiver 画像バイト列（未検証の生バイト可。12 バイト未満は false）
  */
-internal fun ByteArray.isBmff(): Boolean =
-    size >= 12 && ascii4(4) == "ftyp"
+internal val ByteArray.isBmff: Boolean
+    get() = size >= 12 && ascii4(4) == "ftyp"
 
 /** 先頭 magic による形式判定（`injectExif` の分岐と `parseExif` の dispatch 共通） */
 internal fun imageFormatOf(
@@ -58,7 +58,7 @@ internal fun imageFormatOf(
     when {
         bytes.startsWithBytes(PNG_MAGIC) -> ImageFormat.PNG
         bytes.startsWithBytes(JPEG_MAGIC) -> ImageFormat.JPEG
-        bytes.isBmff() -> ImageFormat.HEIF
+        bytes.isBmff -> ImageFormat.HEIF
         else -> null
     }
 

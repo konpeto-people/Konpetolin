@@ -41,7 +41,7 @@ private class IlocItem(
 internal fun findHeifExifTiff(
     file: ByteArray,
 ): ByteArray? {
-    if (!file.isBmff()) return null
+    if (!file.isBmff) return null
     val top = walkBoxes(file, 0, file.size.toLong()) ?: return null
     val meta = top.firstOrNull { it.type == "meta" } ?: return null
     val children = walkBoxes(file, meta.start + 12, meta.end.toLong()) ?: return null
