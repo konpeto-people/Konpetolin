@@ -11,7 +11,7 @@ KP 実 DOM 版（DOM-3/4 の skiko 1:1 翻訳）が持つ部品を正書とし�
 クラス名は**変えない方向**で集約する（アプリの Kotlin を動かさないため）。
 
 **読む順の約束**（P3・cascade 事故防止）: `tokens.css → base.css → fields.css → components.css → (overlays.css) → アプリ styles.css`
-（fields.css は P9-b 新設・KM 実 link 順で確認済 2027-01-01。overlay 系 `overlays.css` はアプリ本体の後・`touch.css` の前）。
+（fields.css は P9-b 新設・KM の実測 link 順で確認済 2027-01-01。overlay 系 `overlays.css` はアプリ本体の後・`touch.css` の前）。
 konpetolin の素ファイルは**常にアプリ styles.css より前**に `<link>` する（アプリ固有の上書きが最後に勝つ。
 バンドル禁止・素ファイルのまま）。
 

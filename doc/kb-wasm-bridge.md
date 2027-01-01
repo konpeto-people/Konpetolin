@@ -327,7 +327,7 @@ continuous compile 見張りより一手増えるが、サーバ 1 本・挙動�
 
 ## 出典: konpetolin P9-c（2026-12-30）— ローダ統一 `.booting`/`.boot-error`（§B-24）
 
-### B-24. **起動行を常備すると「#root 空」ガードが死ぬ。付録マウントは clearChildren を通らない**
+### B-24. **起動行を常備すると「#root 空」ガードが死ぬ。append 型のマウントは clearChildren を通らない**
 
 プレゼン（konpetools）に `<p class="booting">` 起動行を常備したときの実罠 2 つ:
 

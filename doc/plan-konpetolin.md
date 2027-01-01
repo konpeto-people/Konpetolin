@@ -1,7 +1,7 @@
 # plan-konpetolin — Kotlin/Wasm WPA フレームワーク化 親計画
 
 作成: 2026-12-29。ステータス: **確定（Phase ごとの子計画 md は各着手前に書く・PROGRESS.md にfileName 予約済）**。
-現状実測（INV-0・2026-12-29）は棚卸し役目完了につき md 廃棄（git 履歴）。進捗は `doc/PROGRESS.md` のみで管理する。
+現状実測（INV-0・2026-12-29）は棚卸しの役目完了につき md 廃棄（git 履歴）。進捗は `doc/PROGRESS.md` のみで管理する。
 
 ## 1. 目的
 

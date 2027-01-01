@@ -31,7 +31,7 @@ Konpainter issue #54（B2）／Konpetomoide issue #24（B3）。
   `visibility`/`display` は blur を往復してピッカーが壊れる。生存機構は「透過 + 100ms poll・
   外側タップ=決定・Escape=キャンセル」。**プレビュー帯と画面上端 live 帯は撤去着地**
   （KM 実機 FB 2027-01-01・シートは「全幅ピッカー+☆」「お気に入り→履歴チップ」「操作行」の 3 行。
-  色が変わる見せ場は live 適用の実物が担う）
+  色が変わるフィードバックの役目は live 適用の**編集中の実物**が担う）
 - 永続化キーは**アプリ所有**: KP は既存 2 キー（`kp.palette.favorites` / `kp.palette.recents`）流用、
   KM は新設（`LocalStorageGlue` 使用）
 
