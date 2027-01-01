@@ -92,19 +92,31 @@ fun encodePaletteCsv(colors: List<Long>): String =
 /**
  * CSV を読んで色の並びに戻す。
  *
- * 読めない項目は理由なしで捨てる（壊れた設定でアプリを落ちさせない）。重複は除去し並び順は保つ。
+ * 読めない項目は捨てる（壊れた設定でアプリを落ちさせない — PAL-2 からの契約）。重複は除去し
+ * 並び順は保つ。読めなかった項目は例外ではなく**生トークンのまま** [onGarbage] に渡す
+ * （失敗は全部同じ `NumberFormatException` なので、診断に要るのは元の文字列のほう）。
+ * ゼロ除算のような事故ではなく「壊れを検知するフック」なので、既定は何もしない。
  *
  * @param raw localStorage から読んだ文字列（未登録は null）
+ * @param onGarbage 読めなかった項目があったとき**最後に 1 回**呼ぶ（正常時は非発火）。
+ *                  カンマだけの空項目は「壊れ」でなく余白なので数えない
  * @return 復元できた色（0xAARRGGBB）
  */
-fun decodePaletteCsv(raw: String?): List<Long> {
+fun decodePaletteCsv(
+    raw: String?,
+    onGarbage: (List<String>) -> Unit = {},
+): List<Long> {
     if (raw.isNullOrEmpty()) return emptyList()
     val seen = LinkedHashSet<Long>()
+    val garbage = mutableListOf<String>()
     raw.split(',').forEach { token ->
-        runCatching { token.trim().toUInt(16) }
+        val trimmed = token.trim()
+        if (trimmed.isEmpty()) return@forEach
+        runCatching { trimmed.toUInt(16) }
             .onSuccess { rgba -> seen.add(rgba.rgbaPackingToArgb()) }
-            .onFailure { /* 読めない項目は黙って捨てる（壊れた設定で起動を止めない） */ }
+            .onFailure { garbage.add(token) }
     }
+    if (garbage.isNotEmpty()) onGarbage(garbage)
     return seen.toList()
 }
 

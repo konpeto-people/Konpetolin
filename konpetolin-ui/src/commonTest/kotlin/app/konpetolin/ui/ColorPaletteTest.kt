@@ -80,6 +80,21 @@ class ColorPaletteTest {
     }
 
     @Test
+    fun `onGarbage は読めなかった生トークンを最後に 1 回だけ受ける`() {
+        val reported = mutableListOf<List<String>>()
+        val restored = decodePaletteCsv("ff0000ff,zzz,, 00ff00ff ,") { reported.add(it) }
+        assertEquals(listOf(red, green), restored)
+        assertEquals(listOf(listOf("zzz")), reported, "空項目は余白で非報告・報告は 1 回")
+    }
+
+    @Test
+    fun `正常な CSV では onGarbage は発火しない`() {
+        var fired = false
+        decodePaletteCsv(encodePaletteCsv(listOf(ink))) { fired = true }
+        assertFalse(fired)
+    }
+
+    @Test
     fun `hasColorFill は alpha のみで判定する`() {
         assertTrue(ink.hasColorFill)
         assertFalse(none.hasColorFill)
