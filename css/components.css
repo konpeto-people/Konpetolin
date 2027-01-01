@@ -240,3 +240,73 @@
 .dot.down {
     background: var(--kl-danger);
 }
+
+/* ---- 色 UI（P15 色指定統一・plan-p15-unified-color-ui.md） ----
+   KP の PAL-2 肌（`.palette-*`・`.color-swatch`）と KM のピッカー行（`.color-picker`）を
+   1 本の正書へ昇格（2027-01-01）。シート内プレビュー/live 帯（`.color-preview` /
+   `.color-live`）は B3 で部品とともに昇格する。アプリ側の局所定義は追随バッチで削除 */
+
+/* ピッカー行: ネイティブ input が横幅いっぱい、☆ が同列右（D-P15e・ユーザー sketch） */
+.color-pick-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.color-pick-row .color-picker {
+    flex: 1 1 auto;
+    width: auto;
+}
+
+/* ネイティブカラーピッカー。**タップできる大きさのまま**置く（iOS は `showPicker()` が
+   color で効かず、要素をタップ/focus することで開く。隠してボタンから叩く手筋は効かない）。
+   色面はブラウザ既定の描画に任せる */
+.color-picker {
+    width: 100%;
+    height: 44px;
+    padding: 4px;
+    border: 1px solid var(--kl-ink);
+    border-radius: 10px;
+    background: transparent;
+}
+
+/* 現在色をお気に入りに登録 / 解除（☆ / ★） */
+.palette-fav {
+    min-width: 40px;
+    padding: 4px 10px;
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* 色パレット chip 行（お気に入り → 最近）。chip は丸色見本、タップで現在色に */
+.palette-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.palette-chip {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--kl-ink);
+    cursor: pointer;
+}
+
+.palette-chip.is-active {
+    border-color: var(--kl-accent);
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.2);
+}
+
+/* お気に入り chip の徽標（右下に小さな星） */
+.palette-chip.is-fav::after {
+    content: "★";
+    position: absolute;
+    right: -3px;
+    bottom: -5px;
+    font-size: 10px;
+    color: var(--kl-accent);
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+}

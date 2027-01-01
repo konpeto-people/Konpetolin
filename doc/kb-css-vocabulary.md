@@ -24,11 +24,13 @@ konpetolin の素ファイルは**常にアプリ styles.css より前**に `<li
 | `slider` | KP | `--slider-accent` で行ごと色を上書き可 |
 | `booting` / `boot-error` | KP（KM は `state-error`） | 起動中/失敗の 1 行（base.css） |
 | `is-active` / `is-hidden` | KM / KP | 状態接頭辞は `is-*` で統一 |
+| `color-pick-row` / `color-picker` / `palette-fav` / `palette-row` / `palette-chip`（`is-active` / `is-fav`） | KM / KP（P15・2027-01-01） | 色ピッカー行（全幅 input + ☆）とお気に入り/履歴 chip（`components.css`） |
 
 未集約（P4 で語彙化する）: KM の `pill-group` / `choice-sheet` / `color-sheet` / `text-sheet` /
 `done-dialog` / `page-surface` / `insert-menu` / `item-menu` / `trim-layer` / `paste-catcher`・
-KP の `tool-bar` / `palette-row` / `palette-chip` / `color-swatch` / `history-row` / `import-row` /
-`project-row` / `sel-actions-btns`・キャンバス幾何（`zoom-layer` / `preview-*` / `*-overlay` 等）。
+KP の `tool-bar` / `color-swatch`（B2 で `color-picker` へリネーム） / `history-row` / `import-row` /
+`project-row` / `sel-actions-btns`・キャンバス幾何（`zoom-layer` / `preview-*` / `*-overlay` 等）・
+KM シート内色プレビュー（`color-preview` / `color-live`。B3 で部品とともに昇格）。
 
 ## 2. KP→KL 変数写像（P3 手術で使った対応・**foreground と surface を混同しない**）
 
