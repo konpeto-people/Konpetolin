@@ -123,22 +123,40 @@ private fun findExifItemId(
  *
  * version 0（ファイル相対・index なし）/ 1・2（construction・index あり）に対応。
  * extent が複数分割されていても (offset, length) の列としてそのまま返す。
+ *
+ * sizes  blok は仕様（ISO 14496-12・3 バイト = 後続 nibble 含む）と iPhone 実写
+ * （2 バイト = offset|length nibble + base のみ・2027-01-01 実測）の 2 形があり、
+ * 3 バイト形から順に試す。判別は「全 item を読んで末尾がちょうど box 終端」の
+ * 厳密検査（誤った形では消費幅が 1 バイトずれて必ず落ちる）。
  */
 private fun readIlocItem(
     file: ByteArray,
     iloc: Box,
     itemId: Int,
 ): IlocItem? {
-    if (iloc.start + 12 > iloc.end) return null
+    for (sizesLen in intArrayOf(3, 2)) {
+        readIlocItemStrict(file, iloc, itemId, sizesLen)?.let { return it }
+    }
+    return null
+}
+
+private fun readIlocItemStrict(
+    file: ByteArray,
+    iloc: Box,
+    itemId: Int,
+    sizesLen: Int,
+): IlocItem? {
+    if (iloc.start + 8 + sizesLen + 2 > iloc.end) return null
     var p = iloc.start + 8
     val version = file.u8At(p)
     if (version > 2) return null
     p += 4
-    val offsetSize = file.u8At(p)
-    val lengthSize = file.u8At(p + 1)
-    val baseSize = file.u8At(p + 2)
-    val indexSize = if (version >= 1) file.u8At(p + 3) else 0
-    p += 4
+    val nibbles = file.u8At(p)
+    val offsetSize = nibbles ushr 4
+    val lengthSize = nibbles and 0x0F
+    val baseSize = file.u8At(p + 1)
+    val indexSize = if (sizesLen == 3 && version >= 1) file.u8At(p + 2) ushr 4 else 0
+    p += sizesLen
     if (offsetSize == 0 || offsetSize !in SIZE_BYTE_COUNTS) return null
     if (lengthSize !in SIZE_BYTE_COUNTS) return null
     if (baseSize != 0 && baseSize !in SIZE_BYTE_COUNTS) return null
@@ -154,6 +172,7 @@ private fun readIlocItem(
         }
     if (itemCount < 0 || itemCount > 1_000_000) return null
 
+    var found: IlocItem? = null
     for (n in 0 until itemCount) {
         if (!need(2)) return null
         val id =
@@ -193,9 +212,11 @@ private fun readIlocItem(
             p += lengthSize
             extents.add(base + off to len)
         }
-        if (id == itemId) return IlocItem(construction, extents)
+        if (id == itemId) found = IlocItem(construction, extents)
     }
-    return null
+    // 全 item を読み終えてちょうど box 終端に着地すること（sizes 形の見間違いはここで落ちる）
+    if (p != iloc.end) return null
+    return found
 }
 
 /** extent 列を 1 バイト列に継ぐ（source 範囲外の extent は null＝壊れ） */

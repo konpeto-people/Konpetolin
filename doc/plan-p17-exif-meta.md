@@ -81,6 +81,10 @@ fun injectExif(bytes: ByteArray, meta: ExifMeta): ByteArray?  // magic 分岐 PN
    sips で作った実 JPEG（183KB）へ注入→自前往復一致→macOS インポータが日時・GPS を読めた
 2. 外部ツールが書いた EXIF 実ファイルの読み側検証は exiftool が必要 →
    不足なら**ユーザーに `brew install exiftool` の可否を確認**して行う（勝手に入れない）
+   → **2027-01-01 解決**: exiftool 不要で通った。ユーザー提供の実写 HEIC（3.6 MB・
+   iPhone burst/grid）を `parseExif` が読み、`mdimport -t -d3` と日時・GPS 一致。
+   この実写で **`iloc` sizes の 2 バイト実写形**（仕様どおり 3 バイト形の次の分岐）が発覚し、
+   両形トライ＋終端着地の厳密検査で修正（実測記録: `doc/kb-exif-image-meta.md` §4）
 3. 実 HEIC は `sips -s format heic` で作れるが sips は EXIF を載せないため、
    HEIC 実ファイルゲートは 2 の exiftool 導入が決まってから（合成 fixture だけで着手する）
 
@@ -120,5 +124,8 @@ fun injectExif(bytes: ByteArray, meta: ExifMeta): ByteArray?  // magic 分岐 PN
 - 実装バグ 3 を再現テスト付きで修正（LE u32 語順・APP1 payload 境界・`iinf` 子箱起点）→ 教訓化:
   `doc/kb-exif-image-meta.md` §2
 - §4-1 実機リファレンスゲート通過（`mdimport -t -d3`・kb §1 実測値）
+- **§4-2 実写 HEIC 最終審通過**（ユーザー提供実写・exiftool 不要）: burst/grid・mdat largeness・
+  construction 0 で読取成功→`mdimport` と突合一致。発覚した `iloc` 2 バイト実写形を両形対応に修正し、
+  合成 fixture にも両形のテストを追加（HeifExifTest 7 件）→ kb §4
 - 同 PR に既知の bump 反復赤修正を先行コミット（`BuildInfo.kt` EOF 空行・CH-1 既知の再発）
-- 残=実写 HEIC 最終審（exiftool 導入の可否待ち・§4-2）→ KM #25 実機（§8）
+- 残=KM #25 実機（§8）のみ

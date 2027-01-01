@@ -112,6 +112,7 @@ internal fun fullbox(
  * @param splitExtents EXIF ペイロード（4B indicator + TIFF）を 2 extent に割る
  * @param largenessMdat mdat を 64bit largeness ヘッダ（size==1）で置く
  * @param indicator TIFF までの先頭 4 バイト BE オフセット
+ * @param appleTwoByteSizes iloc sizes を iPhone 実写の 2 バイト形にする（仕様は 3 バイト・実測 2027-01-01）
  */
 internal fun heifWithExif(
     tiff: ByteArray,
@@ -119,6 +120,7 @@ internal fun heifWithExif(
     splitExtents: Boolean = false,
     largenessMdat: Boolean = false,
     indicator: Int = 0,
+    appleTwoByteSizes: Boolean = false,
 ): ByteArray {
     val exifPayload = u32be(indicator.toLong()) + ByteArray(indicator) + tiff
     val ftyp = box("ftyp", "mif1".encodeToByteArray(), u32be(0), "mif1heic".encodeToByteArray())
@@ -147,7 +149,9 @@ internal fun heifWithExif(
                 u16be(constructionMethod) + u16be(0) + // construction・data_reference_index
                 u16be(extents.size) +
                 concatBytes(extents.map { (off, len) -> u64be(base + off) + u32be(len) })
-        return fullbox("iloc", 1, byteArrayOf(8, 4, 0, 0), u16be(1), item)
+        // sizes: (offset_size<<4|length_size) + base(+index/resv)。extent は 8B offset + 4B length
+        val sizes = if (appleTwoByteSizes) byteArrayOf(0x84.toByte(), 0) else byteArrayOf(0x84.toByte(), 0, 0)
+        return fullbox("iloc", 1, sizes, u16be(1), item)
     }
 
     val metaWithoutIloc = box("meta", byteArrayOf(0, 0, 0, 0), iinf)

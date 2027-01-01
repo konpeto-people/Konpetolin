@@ -32,3 +32,20 @@
   （`createImageBitmap` は日時を出さない・`canvas.toBlob` はメタデータを載せない）ので非衝突。
 - 整合条件として**注入 EXIF に Orientation を焼かない**（canvas 出力はピクセルが既に表示向き、
   焼いたら二重適用）。詳細論証は `plan-p17-exif-meta.md` §0。
+
+## 4. 実写 HEIC 最終審（出典 P17・2027-01-01・ユーザー提供実写 3.6MB burst/grid）
+
+- **`iloc` の sizes blok に iPhone 実写形がある**: 仕様（ISO 14496-12）は
+  `offset|length nibble / base / index|reserved` の **3 バイト**だが、実写は
+  `44 00` の **2 バイト**（index/reserved バイト無し）+ item_count。
+  box size 1920 = 8+4+2+2+119×16 の arithmetic で確定。**両形を試して、
+  「全 item を読んで消費がちょうど box 終端に着地」した方を採用**する実装にした
+  （誤形では消費が 1 バイトずれて必ず落ちる）。
+- **合成 fixture は生産コードと同じ誤解を焼き付けていた**（4 バイト u8 形）。
+  合成テスト全緑のまま実写で全滅 = plan §7 の予言どおり。バイト仕様は実写が命。
+- 実写で通った構造: `meta`(v0) 子 8 個・`iinf`(v0・infe v2×120)・EXIF item id=120・
+  `iloc`(v1・offset/length 4B)・**mdat が 64bit largeness**・EXIF は construction 0（mdat 絶対）。
+  meta 内 `idat` は別 item（mime）のもので indicator が idat 範囲外 → 誤読しなかった。
+- 突合（`mdimport -t -d3`）: our パース `2026:12:12 10:09:42` = Spotlight
+  `2026-12-12 01:09:42 +0000`（JST→UTC 変換込みで一致）。GPS は緯度一致・
+  経度差 5.6e-7°（≒0.06 m・RATIONAL 変換精度差）で一致。

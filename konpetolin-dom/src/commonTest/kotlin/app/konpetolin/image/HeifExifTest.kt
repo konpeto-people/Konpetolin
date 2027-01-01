@@ -47,13 +47,19 @@ class HeifExifTest {
     }
 
     @Test
+    fun `iPhone 実写形の 2 バイト sizes iloc でも読める（実測由来の分岐・2027-01-01）`() {
+        val parsed = assertNotNull(parseExif(heifWithExif(tiff, appleTwoByteSizes = true, constructionMethod = 1)))
+        assertEquals(SAMPLE_META.dateTimeOriginal, parsed.dateTimeOriginal)
+    }
+
+    @Test
     fun `Exif item が無い BMFF・壊れた BMFF は null`() {
         // Exif item なし（infe を削除した iinf）
         val noExifItem = box(
             "ftyp",
             "mif1".encodeToByteArray(),
             u32be(0),
-        ) + fullbox("meta", 0, fullbox("iinf", 0, u16be(0)), fullbox("iloc", 1, byteArrayOf(8, 4, 0, 0), u16be(0)))
+        ) + fullbox("meta", 0, fullbox("iinf", 0, u16be(0)), fullbox("iloc", 1, byteArrayOf(0x84.toByte(), 0, 0), u16be(0)))
         assertNull(parseExif(noExifItem))
         // ftyp の後ろが壊れている（box size がファイル長超）
         val broken = byteArrayOf(0, 0, 0, 8) + "ftyp".encodeToByteArray() +

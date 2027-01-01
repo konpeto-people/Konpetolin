@@ -16,3 +16,6 @@ kotlin-js-store/
 # macOS
 .DS_Store
 preview/
+
+# 実写写真のゲート用ファイル（P17・ プライベートデータ。テストは一時テストで読み、repo に載せない）
+exifTest.HEIC
