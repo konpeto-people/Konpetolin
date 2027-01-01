@@ -243,12 +243,6 @@ React 移植で `form.style.display = "block"`（非表示 `"none"`）を出し�
   （画面とメモリ運用）
 - **2026-11-26**: 同 **§1-3（自作シグナルで踏んだ多重実行）と §1-2 の API 設計の穴**を移設
   → §B-8〜§B-13
-- **未移設（アプリ側の `doc/kb-kmp-webview.md` に残っている橋の穴）**: §1（interop の形 /
-  kotlinx-browser の宣言範囲）、§2（canvas・画像）、§4（IndexedDB を wasm から叩く口）、
-  §6（visualViewport・pinch）、§12（`createElementNS` / CSS 変数 / `NodeList` 不在）、
-  §13（klib 宣言の穴・リスナ lambda の同一性）、§14（`org.w3c.files`）、§16（`querySelectorAll`）、
-  §18（`ByteArray`↔`Blob` 橋・Base64・`Blob.size`）。**この文書の番号は append-only なので、
-  移設は B-14 以降に足す**
 
 
 ---

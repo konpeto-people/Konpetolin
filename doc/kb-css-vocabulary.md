@@ -5,11 +5,13 @@ P4 以降、アプリの inline 部品をこの語彙へ置換してゆく**基�
 
 ## 1. 語彙の由来
 
-`doc/kb-inventory-3repos.md` D7 で実測した両アプリ共通語彙（9 個）を出発点に、
+INV-0 で実測した両アプリ共通語彙（9 個: button-primary / button-ghost / sheet / sheet-actions /
+sheet-title / is-selected / is-active / layer-row / kt）を出発点に、
 KP 実 DOM 版（DOM-3/4 の skiko 1:1 翻訳）が持つ部品を正書として取り込んだ。
 クラス名は**変えない方向**で集約する（アプリの Kotlin を動かさないため）。
 
-**読む順の約束**（P3・cascade 事故防止）: `tokens.css → base.css → components.css → (overlays.css) → アプリ styles.css`。
+**読む順の約束**（P3・cascade 事故防止）: `tokens.css → base.css → fields.css → components.css → (overlays.css) → アプリ styles.css`
+（fields.css は P9-b 新設・KM 実 link 順で確認済 2027-01-01。overlay 系 `overlays.css` はアプリ本体の後・`touch.css` の前）。
 konpetolin の素ファイルは**常にアプリ styles.css より前**に `<link>` する（アプリ固有の上書きが最後に勝つ。
 バンドル禁止・素ファイルのまま）。
 
@@ -22,7 +24,7 @@ konpetolin の素ファイルは**常にアプリ styles.css より前**に `<li
 | `toggle-row` / `toggle-thumb` / `toggle` / `is-selected` | KP（SegmentedToggle・DOM-9） | ピルが動くセグメント |
 | `layer-row` / `layer-name` / `layer-chip` | KM・KP 共通（`layer-row` は共通 9 語彙のひとつ） | 選択は ink 縁 + 黄緑地 |
 | `slider` | KP | `--slider-accent` で行ごと色を上書き可 |
-| `booting` / `boot-error` | KP（KM は `state-error`） | 起動中/失敗の 1 行（base.css） |
+| `booting` / `boot-error` | KP/KM 共通（P9-c 2026-12-30・両 index.html の起動行が `.booting` 正書） | 起動中/失敗の 1 行（base.css） |
 | `is-active` / `is-hidden` | KM / KP | 状態接頭辞は `is-*` で統一 |
 | `color-pick-row` / `color-picker` / `palette-fav` / `palette-row` / `palette-chip`（`is-active` / `is-fav`） | KM / KP（P15・2027-01-01） | 色ピッカー行（全幅 input + ☆）とお気に入り/履歴 chip（`components.css`） |
 
@@ -30,11 +32,12 @@ konpetolin の素ファイルは**常にアプリ styles.css より前**に `<li
 縦リスト行）とは別物。KM 側が display/padding/border/地/角丸を全部打ち消して正書 base は実質
 不活性（CDP 回帰確認済み）。同名語彙を「共通」安心で流し込まないこと。
 
-未集約（P4 で語彙化する）: KM の `pill-group` / `choice-sheet` / `color-sheet` / `text-sheet` /
+未集約（現況 2027-01-01）: KM の `pill-group` / `choice-sheet` / `color-sheet` / `text-sheet` /
 `done-dialog` / `page-surface` / `insert-menu` / `item-menu` / `trim-layer` / `paste-catcher`・
-KP の `tool-bar` / `color-swatch`（B2 で `color-picker` へリネーム） / `history-row` / `import-row` /
-`project-row` / `sel-actions-btns`・キャンバス幾何（`zoom-layer` / `preview-*` / `*-overlay` 等）・
-KM シート内色プレビュー（`color-preview` / `color-live`。B3 で部品とともに昇格）。
+KP の `tool-bar` / `history-row` / `import-row` / `project-row` / `sel-actions-btns`・キャンバス幾何
+（`zoom-layer` / `preview-*` / `*-overlay` 等）。消えたもの: `color-swatch` は B2 で `.color-picker` へ
+リネーム済。シート内プレビュー/live 帯（`.color-preview` / `.color-live`）は正書へ昇格せず
+**KM 実機 FB で撤去着地**（2027-01-01・`doc/kb-color-ui.md`）。
 
 ## 2. KP→KL 変数写像（P3 手術で使った対応・**foreground と surface を混同しない**）
 
@@ -48,17 +51,14 @@ KM シート内色プレビュー（`color-preview` / `color-live`。B3 で部�
 | `--kp-ink`（地。dialog-card の background のみ） | `var(--kl-surface)` | |
 | `rgba(23,33,38,α)` / `rgba(16,22,24,α)` | `rgba(0,0,0,α)`（影・shade）または scrim トークン | 影は黒由来で統一 |
 
-**温存した変数（色ではない）**: `--kp-top-card-h`（JS が計測高さを流す幾何変数・P4 で `--kl-` へ rename）、
+**温存した変数（色ではない）**: `--kp-top-card-h`（JS が計測高さを流す幾何変数。**`--kp-` のまま
+KP ローカルで生存**・2027-01-01 実測。rename 予定は取り消し）、
 `--slider-accent`（パラメータごとの機能色・Kotlin がセット）。
 
-## 3. 既知の弱点（実機目視で確認する項目）
+## 3. 現行の制約（残っているもの）
 
-- `--kl-accent`（黄緑）は**白地でのコントラストが低い**。文字色・選択枠など「情報を出す色」として
-  使う箇所（`layer-frame` 破線枠・`palette-chip.is-active`・`tool-label`・spinner）は実機で確認し、
-  見づらければ**機能用トークン**（例: 境界は ink、強調は `--kl-danger`）を P4 で追加する。
 - `--kl-danger` 白地 約 3.6:1（AA 4.5:1 未達）→ 枠・アイコン・大文字専用。本文文字に使わない。
-- シマ（checkerboard）は空色由来 `rgba(168,216,248,α)` に寄せたが、紙 artwork の色確認の基準になる
-  ため**無彩色に戻すか**は P4 の判断（KP の用途は線画処理）。
+  （黄緑地上の文字は `--kl-on-accent` 茶・太字専用。市松は `.checker` 着地・§4 末尾）
 
 ## 4. P3 実機レビューの反映（2026-12-29・ユーザー指摘）
 

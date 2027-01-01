@@ -28,8 +28,10 @@ Konpainter issue #54（B2）／Konpetomoide issue #24（B3）。
 - **壊れた localStorage で起動を止めない**（KP PAL-2 からの契約）: 読めない項目は黙って捨て、
   生トークンは `decodePaletteCsv(raw, onGarbage)` の診断フックで最後に 1 回受け取れる（既定無動作）
 - **ピッカー表示中のオーバーレイ隠しは `opacity:0` のみ**（KM K24/#22 実測・出典 Konpetomoide #22）。
-  `visibility`/`display` は blur を往復してピッカーが壊れる。シート側の機構（画面上端 live 帯 +
-  100ms poll・外側タップ=決定・Escape=キャンセル）は**書き直さずそのまま継承**する
+  `visibility`/`display` は blur を往復してピッカーが壊れる。生存機構は「透過 + 100ms poll・
+  外側タップ=決定・Escape=キャンセル」。**プレビュー帯と画面上端 live 帯は撤去着地**
+  （KM 実機 FB 2027-01-01・シートは「全幅ピッカー+☆」「お気に入り→履歴チップ」「操作行」の 3 行。
+  色が変わる見せ場は live 適用の実物が担う）
 - 永続化キーは**アプリ所有**: KP は既存 2 キー（`kp.palette.favorites` / `kp.palette.recents`）流用、
   KM は新設（`LocalStorageGlue` 使用）
 
