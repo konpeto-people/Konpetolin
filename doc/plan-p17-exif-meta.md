@@ -76,6 +76,9 @@ fun injectExif(bytes: ByteArray, meta: ExifMeta): ByteArray?  // magic 分岐 PN
 1. 代替のリファレンスパーサ=macOS Spotlight インポータ `mdls`
    （`kMDItemContentCreationDate` / `kMDItemLatitude` / `kMDItemLongitude`）で、
    **注入済み JPEG の DateTimeOriginal/GPS 生存**を確認（仕様の正しさを第三者リーダで検証）
+   → **2027-01-01 実測通った**。ただし素の `mdls` は EXIF インポータを走らせないので
+   `mdimport -t -d3` を使う（手順と実測値は `doc/kb-exif-image-meta.md` §1）。
+   sips で作った実 JPEG（183KB）へ注入→自前往復一致→macOS インポータが日時・GPS を読めた
 2. 外部ツールが書いた EXIF 実ファイルの読み側検証は exiftool が必要 →
    不足なら**ユーザーに `brew install exiftool` の可否を確認**して行う（勝手に入れない）
 3. 実 HEIC は `sips -s format heic` で作れるが sips は EXIF を載せないため、
@@ -109,3 +112,13 @@ fun injectExif(bytes: ByteArray, meta: ExifMeta): ByteArray?  // magic 分岐 PN
 - `./gradlew build` 緑（spotless + jvmTest・`konpetolin-dom` の新規テスト含む）
 - §4-1 の注入→mdls 読返し実測を本 plan に追記
 - KM #25 での実機（別セッション）で ✅
+
+## 9. 実施記録（2027-01-01・実装 + 自動ゲート緑、**ユーザー確認待ち**）
+
+- 本番 8 ファイル（`Exif.kt`/`TiffParse.kt`/`TiffBuild.kt`/`JpegExif.kt`/`PngExif.kt`/
+  `HeifExif.kt`/`Crc32.kt`/`ByteBits.kt`）＋テスト 3 ファイル 26 件（jvm 緑）＋fixture ビルダー
+- 実装バグ 3 を再現テスト付きで修正（LE u32 語順・APP1 payload 境界・`iinf` 子箱起点）→ 教訓化:
+  `doc/kb-exif-image-meta.md` §2
+- §4-1 実機リファレンスゲート通過（`mdimport -t -d3`・kb §1 実測値）
+- 同 PR に既知の bump 反復赤修正を先行コミット（`BuildInfo.kt` EOF 空行・CH-1 既知の再発）
+- 残=実写 HEIC 最終審（exiftool 導入の可否待ち・§4-2）→ KM #25 実機（§8）
