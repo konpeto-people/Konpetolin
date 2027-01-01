@@ -1,7 +1,7 @@
 package app.konpetolin.ui
 
 /*
- * 色パレット（お気に入り + 最近使った）の純ロジック（P15・`doc/plan-p15-unified-color-ui.md`）。
+ * 色パレット（お気に入り + 最近使った）の純ロジック（P15・`doc/kb-color-ui.md`）。
  *
  * Konpainter の PAL-1 純ロジック（`ColorPalette.kt`）を正書に昇格し、Konpetomoide の色シートと
  * 1 本に揃える。色は **0xAARRGGBB の `Long`**（D-P15c。RGBA packing を使うアプリは境界で変換して

@@ -49,7 +49,7 @@ inline style フォールバックで、konpetolin CSS 有無どちらでも自�
   クロージャでタスクの `logger` を掴むと設定キャッシュのserialize対象に引っかかる懸念があるため
   （ドキュメント化された CC 安全パターン）。
 
-## 6. 配線（アプリ側の最小設定・実装済み実例: Konpainter `feat/konpetolin-pwa-shell`）
+## 6. 配線（アプリ側の最小設定・実装済み実例: Konpainter main・P2 マージ済）
 
 ```kotlin
 // settings.gradle.kts

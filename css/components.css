@@ -241,10 +241,11 @@
     background: var(--kl-danger);
 }
 
-/* ---- 色 UI（P15 色指定統一・plan-p15-unified-color-ui.md） ----
-   KP の PAL-2 肌（`.palette-*`・`.color-swatch`）と KM のピッカー行（`.color-picker`）を
-   1 本の正書へ昇格（2027-01-01）。シート内プレビュー/live 帯（`.color-preview` /
-   `.color-live`）は B3 で部品とともに昇格する。アプリ側の局所定義は追随バッチで削除 */
+/* ---- 色 UI（P15 色指定統一・doc/kb-color-ui.md） ----
+   KP の PAL-2 肌（`.palette-*`）とピッカー行（`.color-picker` 全幅 + ☆）を 1 本の正書へ昇格
+   （2027-01-01）。シート内プレビュー/live 帯（`.color-preview` / `.color-live`）は正書に**持たない**
+   — B3 部品化は中止、帯自体も KM 実機 FB で撤去着地（色が変わるフィードバックの役目は
+   live 適用の編集中の実物が担う） */
 
 /* ピッカー行: ネイティブ input が横幅いっぱい、☆ が同列右（D-P15e・ユーザー sketch） */
 .color-pick-row {
