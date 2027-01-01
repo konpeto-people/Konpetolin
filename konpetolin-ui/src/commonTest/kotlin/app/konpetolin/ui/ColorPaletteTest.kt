@@ -6,7 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * 色パレット純ロジックの検証（P15・`doc/plan-p15-unified-color-ui.md`）。
+ * 色パレット純ロジックの検証（P15・`doc/kb-color-ui.md`）。
  *
  * LRU（重複除去・上限）とお気に入りトグル、alpha 0 除外、localStorage CSV の往復と
  * **Konpainter disk 互換フォーマット固定**を見る。色は 0xAARRGGBB の `Long`。
