@@ -10,8 +10,8 @@ package app.konpetolin.image
  * 注入自体は決行する＝plan §7「除去せず前面挿入」の保守的運用。
  */
 
-/** SOI（Start Of Image）*/
-private val JPEG_MAGIC = listOf(0xFF, 0xD8)
+/** SOI（Start Of Image）は `Exif.kt` の `JPEG_MAGIC`。APP1 ペイロード先頭の EXIF 標識 */
+private val EXIF_HEADER = byteArrayOf('E'.code.toByte(), 'x'.code.toByte(), 'i'.code.toByte(), 'f'.code.toByte(), 0, 0)
 
 /**
  * JPEG バイト列から EXIF TIFF を切り出す（先頭の `Exif\0\0` APP1）。
@@ -45,7 +45,7 @@ internal fun injectJpegExif(
     app1.add(0xFF.toByte())
     app1.add(0xE1.toByte())
     app1.appendU16(payloadSize + 2, bigEndian = true)
-    "Exif\u0000\u0000".forEach { app1.add(it.code.toByte()) }
+    EXIF_HEADER.forEach { app1.add(it) }
     tiff.forEach { app1.add(it) }
 
     // SOI（2 バイト）+ 新 APP1 + 残り（既知の旧 APP1 範囲を除去）
@@ -116,11 +116,9 @@ private fun scanJpegApp1(
     return JpegScan(firstTiff, drops)
 }
 
-/** APP1 ペイロード先頭の `Exif\u0000\u0000`（XMP 等の他 APP1 との区別） */
+/** APP1 ペイロード先頭の `Exif\u0000\u0000`（注入と同一の `EXIF_HEADER` を照合。XMP 等の他 APP1 との区別） */
 private fun isExifHeader(
     jpeg: ByteArray,
     index: Int,
 ): Boolean =
-    jpeg.u8At(index) == 0x45 && jpeg.u8At(index + 1) == 0x78 &&
-        jpeg.u8At(index + 2) == 0x69 && jpeg.u8At(index + 3) == 0x66 &&
-        jpeg.u8At(index + 4) == 0x00 && jpeg.u8At(index + 5) == 0x00
+    EXIF_HEADER.indices.all { i -> jpeg.u8At(index + i) == EXIF_HEADER[i].toInt() and 0xFF }

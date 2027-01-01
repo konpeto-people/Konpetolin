@@ -69,8 +69,8 @@ internal fun buildTiff(
         buf.appendIfdEntry(0x9003, type = 2, count = dateTimeBytes.size.toLong(), valueOrOffset = dateTimePtr, bigEndian)
         buf.appendU32(0, bigEndian)
     }
-    lat?.let { buf.appendAscii(if (it < 0.0) "S" else "N", nulTerminate = true) }
-    lon?.let { buf.appendAscii(if (it < 0.0) "W" else "E", nulTerminate = true) }
+    lat?.let { buf.appendAscii(latRefString(it), nulTerminate = true) }
+    lon?.let { buf.appendAscii(lonRefString(it), nulTerminate = true) }
     lat?.let { buf.appendDegrees(it, bigEndian) }
     lon?.let { buf.appendDegrees(it, bigEndian) }
     if (gpsIfdPtr >= 0) {

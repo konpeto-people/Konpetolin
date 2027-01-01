@@ -37,14 +37,28 @@ internal enum class ImageFormat {
     HEIF,
 }
 
+/** PNG シグネチャ 8 バイト（唯一ソース。`PngExif.kt` の walk 開始位置とも共用） */
+internal val PNG_MAGIC = listOf(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+
+/** JPEG の SOI マーカー（唯一ソース。`JpegExif.kt` の walk 入口とも共用） */
+internal val JPEG_MAGIC = listOf(0xFF, 0xD8)
+
+/**
+ * 先頭が ISO-BMFF の印（4 文字目から `ftyp`）か。読み射程は HEIF/AVIF。
+ *
+ * @receiver 画像バイト列（未検証の生バイト可。12 バイト未満は false）
+ */
+internal fun ByteArray.isBmff(): Boolean =
+    size >= 12 && ascii4(4) == "ftyp"
+
 /** 先頭 magic による形式判定（`injectExif` の分岐と `parseExif` の dispatch 共通） */
 internal fun imageFormatOf(
     bytes: ByteArray,
 ): ImageFormat? =
     when {
-        bytes.startsWithBytes(listOf(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)) -> ImageFormat.PNG
-        bytes.startsWithBytes(listOf(0xFF, 0xD8)) -> ImageFormat.JPEG
-        bytes.size >= 12 && bytes.ascii4(4) == "ftyp" -> ImageFormat.HEIF
+        bytes.startsWithBytes(PNG_MAGIC) -> ImageFormat.PNG
+        bytes.startsWithBytes(JPEG_MAGIC) -> ImageFormat.JPEG
+        bytes.isBmff() -> ImageFormat.HEIF
         else -> null
     }
 

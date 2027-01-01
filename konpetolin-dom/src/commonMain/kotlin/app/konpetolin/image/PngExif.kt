@@ -9,10 +9,7 @@ package app.konpetolin.image
  * 実環境もここを読む）。既存 `eXIf` は除去して 1 個に揃える。
  */
 
-/** PNG シグネチャ 8 バイト */
-private val PNG_MAGIC = listOf(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
-
-/** chunk 種別の位置（先頭から）と data 開始のオフセット */
+/** PNG の chunk 構造（`PngExif.kt` 冒頭コメント）。magic は `Exif.kt` の `PNG_MAGIC` */
 private const val PNG_CHUNK_TYPE_AT = 4
 private const val PNG_CHUNK_DATA_AT = 8
 

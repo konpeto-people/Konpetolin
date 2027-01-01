@@ -41,7 +41,7 @@ private class IlocItem(
 internal fun findHeifExifTiff(
     file: ByteArray,
 ): ByteArray? {
-    if (file.size < 12 || file.ascii4(4) != "ftyp") return null
+    if (!file.isBmff()) return null
     val top = walkBoxes(file, 0, file.size.toLong()) ?: return null
     val meta = top.firstOrNull { it.type == "meta" } ?: return null
     val children = walkBoxes(file, meta.start + 12, meta.end.toLong()) ?: return null
@@ -124,7 +124,7 @@ private fun findExifItemId(
  * version 0（ファイル相対・index なし）/ 1・2（construction・index あり）に対応。
  * extent が複数分割されていても (offset, length) の列としてそのまま返す。
  *
- * sizes  blok は仕様（ISO 14496-12・3 バイト = 後続 nibble 含む）と iPhone 実写
+ * sizes blok は仕様（ISO 14496-12・3 バイト = 後続 nibble 含む）と iPhone 実写
  * （2 バイト = offset|length nibble + base のみ・2027-01-01 実測）の 2 形があり、
  * 3 バイト形から順に試す。判別は「全 item を読んで末尾がちょうど box 終端」の
  * 厳密検査（誤った形では消費幅が 1 バイトずれて必ず落ちる）。
