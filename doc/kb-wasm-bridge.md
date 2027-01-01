@@ -330,3 +330,20 @@ continuous compile 見張りより一手増えるが、サーバ 1 本・挙動�
   （既定 scheduler で tick という概念無く同期版と同じ動き）。
 - 教訓の核: **「予約する側」と「走る側」が同じコールフレームに入り得る scheduler を許すなら、
   予約状態の解除が予約側の代入より後に必ず来るとは限らない**。
+
+## 出典: konpetolin P9-c（2026-12-30）— ローダ統一 `.booting`/`.boot-error`（§B-24）
+
+### B-24. **起動行を常備すると「#root 空」ガードが死ぬ。付録マウントは clearChildren を通らない**
+
+プレゼン（konpetools）に `<p class="booting">` 起動行を常備したときの実罠 2 つ:
+
+1. **`__konpeFail` は「#root 空」を条件に失敗行を出すガード**だった。index.html に booting 行を
+   常備すると #root が二度と空にならず、**失敗行が一度も発火しない**。→ 「booting 行のみなら
+   差し替え、それ以外には触らない」に修正
+2. **`noPage`（404 画面）だけが append 型**で、4 mount 共通の `clearChildren()` を通らなかった。
+   → 404 画面に「読み込み中…」が居座る。→ clearChildren を先行させてから append する順に修正
+
+教訓の核: **起動状態の表示は「初期 HTML の常備要素」を入れると、空を条件にするガードと
+クリア機構の両方を壊す**。常備するなら「自分の後継（失敗行・本画面）が必ず自分の居場所を
+奪う」契約を先に作る。検査は check-browser の契約 §5 ソースレベル 4 件
+（`<script nomodule>` / `__konpeFail`+10 秒旗 / `p.no-wasmgc` 文言凍結 / `.booting` 行の存在）。

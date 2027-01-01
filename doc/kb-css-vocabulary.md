@@ -26,6 +26,10 @@ konpetolin の素ファイルは**常にアプリ styles.css より前**に `<li
 | `is-active` / `is-hidden` | KM / KP | 状態接頭辞は `is-*` で統一 |
 | `color-pick-row` / `color-picker` / `palette-fav` / `palette-row` / `palette-chip`（`is-active` / `is-fav`） | KM / KP（P15・2027-01-01） | 色ピッカー行（全幅 input + ☆）とお気に入り/履歴 chip（`components.css`） |
 
+注: `layer-row` は**同名で別物の危険株**（P9-d 実測）。KM のはドラッグ行（横線）で正書（KP 由来の
+縦リスト行）とは別物。KM 側が display/padding/border/地/角丸を全部打ち消して正書 base は実質
+不活性（CDP 回帰確認済み）。同名語彙を「共通」安心で流し込まないこと。
+
 未集約（P4 で語彙化する）: KM の `pill-group` / `choice-sheet` / `color-sheet` / `text-sheet` /
 `done-dialog` / `page-surface` / `insert-menu` / `item-menu` / `trim-layer` / `paste-catcher`・
 KP の `tool-bar` / `color-swatch`（B2 で `color-picker` へリネーム） / `history-row` / `import-row` /
