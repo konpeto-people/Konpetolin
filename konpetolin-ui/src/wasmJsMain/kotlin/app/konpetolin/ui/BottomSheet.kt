@@ -36,16 +36,25 @@ public class BottomSheet(
 
     private var actionsRow: HTMLElement? = null
 
+    /**
+     * **ユーザー操作**（閉じるボタン / スクリムタップ）で閉じたときの回调。既定は null。
+     *
+     * 状態同期から叩く [close] / [setOpen] では**発火しない**（Issue #9 の契約）。
+     * モーダル編集の「閉じる＝取り消し」をここ 1 箇所で結べないと、状態同期側が
+     * `setOpen(true)` を毎フレーム呼んで「閉じたのにタブ切替で復活する」（KP 2026-12-31 実バグ）。
+     */
+    public var onClose: (() -> Unit)? = null
+
     init {
         val header = sheet.appendHeader("sheet-header")
         header.appendHeading("sheet-title").textContent = title
-        header.appendButton(closeLabel, "button-ghost").addEventListener("click", { close() })
+        header.appendButton(closeLabel, "button-ghost").addEventListener("click", { dismiss() })
         if (hint != null) {
             sheet.appendParagraph("sheet-hint").textContent = hint
         }
         // シート本体のタップはスクリムの閉じる操作に透さない / スクリムタップで閉じる
         sheet.addEventListener("click", { it.stopPropagation() })
-        scrim.addEventListener("click", { close() })
+        scrim.addEventListener("click", { dismiss() })
     }
 
     /** 下部ボタン列（`sheet-actions`）にボタンを 1 個足す。列は最初の呼び出しで遅延生成される。 */
@@ -57,18 +66,28 @@ public class BottomSheet(
         return row.appendButton(label, className)
     }
 
+    /** シートを開く（`is-open` 付与）。 */
     public fun open() {
         scrim.classList.add("is-open")
     }
 
+    /**
+     * プログラミックな閉じ（[onClose] は発火しない）。ユーザー操作の閉じは内部で [dismiss] を通る。
+     */
     public fun close() {
         scrim.classList.remove("is-open")
     }
 
-    /** 状態同期から叩く開閉（`classList.toggle` の 2 値版）。 */
+    /** 状態同期から叩く開閉（`classList.toggle` の 2 値版・[onClose] は発火しない）。 */
     public fun setOpen(
         open: Boolean,
     ) {
         scrim.classList.toggle("is-open", open)
+    }
+
+    /** ユーザー操作ハンドラ（閉じるボタン / スクリム）の共通結末。閉じてから [onClose] を叩く。 */
+    private fun dismiss() {
+        close()
+        onClose?.invoke()
     }
 }
