@@ -35,7 +35,7 @@
 
 ## 4. 実写 HEIC 最終審（出典 P17・2027-01-01・ユーザー提供実写 3.6MB burst/grid）
 
-- **`iloc` の sizes blok に iPhone 実写形がある**: 仕様（ISO 14496-12）は
+- **`iloc` の sizes block に iPhone 実写形がある**: 仕様（ISO 14496-12）は
   `offset|length nibble / base / index|reserved` の **3 バイト**だが、実写は
   `44 00` の **2 バイト**（index/reserved バイト無し）+ item_count。
   box size 1920 = 8+4+2+2+119×16 の arithmetic で確定。**両形を試して、

@@ -11,7 +11,7 @@ package app.konpetolin.image
  * public API は little-endian 固定。`bigEndian` 引数はテスト（BE パーサ検証）専用。
  */
 
-/** 秒の RATIONAL 分解精度（1/1000 秒。度への往復誤差は 3e-7° ≒ 3cm で実用上無損） */
+/** 秒の RATIONAL 分解精度（1/1000 秒。度への往復誤差は 3e-7° ≒ 3cm で実用上問題なし） */
 private const val SEC_SCALE = 1000L
 
 /**
