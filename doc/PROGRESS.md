@@ -24,6 +24,7 @@
 | P14 | reactive フレーム束ね（`effectOfFrame`・rAF で 1 フレーム 1 走り直し・オプトイン） | 🚧 | doc/plan-reactive-frame-batch.md | Konpainter `?dbg` 実測（フレームより細かい pointermove で effect 本体がイベントごとに同期実行）が背景。同期 `effectOf` は無変更。落とし穴実測: doc/kb-wasm-bridge.md §B-23 |
 | P15 | 色指定 UI 統一（ピッカー + お気に入り/履歴・色値は iOS 標準ピッカーへ委託） | ✅（2027-01-01 ユーザー実機確認 OK） | 知見: doc/kb-color-ui.md | 2027-01-01 起票（ユーザー方針）。決定 D-P15a–f 確定（RGB 数値入力撤去・KM プリセットは favorites シード・色表現 Long ARGB 統一・ピッカー行=全幅+☆）。B1=palette 純ロジック+jvmTest+CSS 語彙を konpetolin 昇格（v0.4.0）。B2=KP 載せ替え（Konpainter issue #54）・B3=KM 載せ替え（Konpetomoide issue #24・**部品化中止・シートは KM 所有のまま**）ともマージ・実機 OK → **P15 ✅**。詳細: doc/kb-color-ui.md |
 | P16 | オーバーレイ部品昇格（LabeledSlider + BottomSheet.onClose・Issue #9） | 🚧（PR・ユーザー実機確認待ち） | doc/plan-p16-ui-parts-promotion.md | 2027-01-01 plan 起票→実装済。Issue 妥当性判断済（事実は現行コードで成立）。決定: ①0.3.1 上書き配給（ユーザー）②ブラウザテスト追加（plan 推奨）。sync ガードは coerceIn+lastWritten で根治（`SliderGuard.kt`）。ゲート: build 緑・SliderGuardTest 6 件緑・opt-in ブラウザ 8 件緑（実 Chrome）。0.3.1 上書き publishToMavenLocal 済。次=KP 移行（konpeto-people/Konpainter issue 参照）→実機 |
+| P17 | EXIF バイト交換（読む・作る・注入する）純 Kotlin 画像メタデータ package（Issue #13） | 🚧（実装済・ユーザー確認待ち） | doc/plan-p17-exif-meta.md | 置き所=`:konpetolin-dom` 新 package `app.konpetolin.image`（モジュール分割しない・橋不増設）。jvmTest 27 緑・build 緑・注入 JPEG と実写 HEIC とも第三者突合一致（PR #16）。残=KM #25 実機。詳細: doc/kb-exif-image-meta.md |
 | CH-1 | audit 番人リスト補強（後発 module 3 本）+ bump 反復赤（BuildInfo EOF 空行）解消 | ✅（2026-12-31 PR #8 マージ済） | 知見: doc/kb-build-locking.md §B-3 | 番人リスト補完＋規約行を agents.md へ（負荷検出の実測手順も §B-3 に）。EOF 空行漂移は P13 ピン由来の反復 bug で、v0.4.0 でも再発→PR #12 で正規化。抜本策=修正済タグへのピン切替（P13 の計画中ステップ） |
 | BT-1 | browser test opt-in の口（実ブラウザ挙動の部品のみ・HashRouter から） | ✅（2026-12-31 ユーザー確認 OK） | 知見: doc/kb-wasm-bridge.md §B-20 | 2026-12-31 ユーザー指示「ブラウザテスト追加すべきところを調べつつ追加を進めてよい」の調査結果: 候補は wasmJsMain のうち実ブラウザ挙動が射程の `HashRouter` のみ（純ロジックは jvmTest のまま=B-9・Dialog 等は目視ゲート維持が妥当）。形=既定無効維持（D-12・build/CI は Chrome 不要）+ `-Pkonpetolin.browserTests=true` の明示 opt-in（konpetolin-ui）。HashRouterBrowserTest 6 件 ChromeHeadless 159 緑・sync() 空実装 mutation で該当テスト赤の歯の確認済・lockfile/yarn.lock 漂移ゼロ。js() で HashChangeEvent 同期発火のため coroutines 不要 |
 
@@ -40,6 +41,7 @@
 - doc/kb-pwa-shell.md の隣: doc/kb-embed-mode.md（内蔵配り方の契約・P8）
 - doc/kb-css-authoring.md（CSS 正書の書き方教訓・P9〜P11）
 - doc/kb-color-ui.md（色指定 UI 統一の決定と落とし穴・P15）
+- doc/kb-exif-image-meta.md（EXIF バイト交換の実測教訓・P17）
 - doc/plan-reactive-frame-batch.md（reactive のフレーム束ね effectOfFrame・P14）
 
 ## 状態記号
