@@ -80,7 +80,13 @@ internal fun checkBuildInfoDrift(
     }
 }
 
-/** 生成されるソースそのもの（KDoc は kotlin-code-style 準拠で意図を書く） */
+/**
+ * 生成されるソースそのもの（KDoc は kotlin-code-style 準拠で意図を書く）。
+ *
+ * 末尾は `trimEnd()` で **1 改行に正規化**する。テンプレ文字列内に空行が混入しても
+ * EOF 空行を出さない（`release-v1` タグの旧テンプレが bump ごとに EOF 空行を再導入した実測教訓・
+ * 親 plan §11-9）。
+ */
 internal fun buildInfoSource(
     packageName: String,
     className: String,
@@ -101,4 +107,4 @@ internal fun buildInfoSource(
         /** 厳密 semver 文字列（bump はゲートを通るため生成時点では非厳密値は入らない） */
         public const val APP_VERSION: String = "$version"
     }
-    """.trimIndent() + "\n"
+    """.trimIndent().trimEnd() + "\n"
