@@ -9,7 +9,9 @@ import org.w3c.dom.HTMLDivElement
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.HTMLImageElement
 import org.w3c.dom.HTMLInputElement
+import org.w3c.dom.HTMLOptionElement
 import org.w3c.dom.HTMLPreElement
+import org.w3c.dom.HTMLSelectElement
 import org.w3c.dom.HTMLTextAreaElement
 import org.w3c.dom.ParentNode
 import kotlin.js.JsAny
@@ -329,6 +331,39 @@ fun HTMLElement.appendInput(
     if (value.isNotEmpty()) input.value = value
     if (placeholder.isNotEmpty()) input.placeholder = placeholder
     return input
+}
+
+/**
+ * 子に `select` を足す（ドロップダウン。iOS ならネイティブピッカー、他ブラウザでも 1 行で済む）。
+ *
+ * 契約は [appendDiv] / [appendImg] と同じ「**作って appendChild して返す**」。
+ * select だけ手組みになると append を忘れる事故が実際に起きた（Issue #17・Konpetomoide `21f8441`）。
+ * **既定選択は option を足し終えてから `selectedIndex` で決める**
+ * （挿入前に `option.selected` を立てるのはブラウザにより揺れる）。
+ * `disabled` も `HTMLSelectElement` のプロパティ代入で扱う。
+ * 見た目の矢印（caret）は土台の CSS にしない（明暗トークンに追随できないため・アプリ側 markup）。
+ *
+ * @param className 付けたいクラス名（無ければ空）
+ * @receiver 足す先
+ * @return 作った要素
+ */
+fun HTMLElement.appendSelect(className: String = ""): HTMLSelectElement =
+    createElement("select", className).unsafeCast<HTMLSelectElement>()
+
+/**
+ * 子に `option` を足す（テキストだけ。既定選択は親 select 側で `selectedIndex` を後から決める）。
+ *
+ * `createElement` 直組みで **select に append しない**と選択肢が何も出ない（Issue #17 の穴 1）。
+ * ここで必ず親に付けたうえで返す。
+ *
+ * @param label option に出る文字
+ * @receiver 足す先（select）
+ * @return 作った要素
+ */
+fun HTMLSelectElement.appendOption(label: String): HTMLOptionElement {
+    val option = createElement("option", "").unsafeCast<HTMLOptionElement>()
+    option.textContent = label
+    return option
 }
 
 /**

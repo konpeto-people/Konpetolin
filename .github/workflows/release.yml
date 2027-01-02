@@ -30,11 +30,14 @@ jobs:
   release:
     # ピン必須（親 plan §9-6: `@main` 引用禁止・ピン先=konpetolin の Release タグ・更新は
     # Publish 済み新タグへ各リポが 1 行 PR + 再生成）
-    uses: konpeto-people/Konpetolin/.github/workflows/release-lib.yml@release-v1
+    uses: konpeto-people/Konpetolin/.github/workflows/release-lib.yml@v0.5.0
     with:
       version-source: "gradleProperty:version"
       # BuildInfo 生成（チェックイン生成物・親 plan §11-3）。無しは空文字 = ステップスキップ
       buildinfo-dir: "konpetolin-shell/src/commonMain/kotlin"
       buildinfo-package: "app.konpetolin.shell"
+      # tool ツリーの checkout ref（§11-4: reusable ピンと同値を渡す — さもないと legacy 既定に
+      # 落ち、CI が古い生成器を実行し続ける・§11-8/§11-9）
+      tool-ref: "v0.5.0"
       # push 発火は本運用、workflow_dispatch は明示 dry-run（既定 true で事故防止）
       dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}

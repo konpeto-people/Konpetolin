@@ -55,6 +55,13 @@ class CallerYmlTest {
     }
 
     @Test
+    fun `tool-ref は reusable ピンと同値で描画される（legacy 既定に落とさない・plan §11-9）`() {
+        val yml = renderCallerReleaseYml(config + ("konpetolinRef" to "v0.5.0")).getOrThrow()
+        assertTrue(yml.contains("uses: konpeto-people/Konpetolin/.github/workflows/release-lib.yml@v0.5.0"))
+        assertTrue(yml.contains("tool-ref: \"v0.5.0\""))
+    }
+
+    @Test
     fun `必須キー欠けは既定を入れない（失敗で合図）`() {
         assertTrue(renderCallerReleaseYml(config - "konpetolinRef").isFailure)
         assertTrue(renderCallerReleaseYml(config + ("konpetolinRef" to "  ")).isFailure)

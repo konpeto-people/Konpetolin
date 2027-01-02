@@ -431,3 +431,36 @@ konpetolin 側に実体はもう存在する（この節はその実値の写し
   副次効果: `uses:` リテラルが 1 本減り、pin 対象が「konpetolin の Release タグ 1 個」に収束
 - 教訓: **仕様は推測せず actionlint/公式許可表で確かめてから本番配線に置く**
   （今回これを怠れば「全リポの全リリースが壊れる」変更をそのまま merge するところだった）
+
+### 11-9. 実施記録 — ピンを固定 Release タグへ切替 + tool-ref 実描画 + EOF 正規化（2027-01-02・ブランチ `feat/issue-17-dom-append-select`）
+
+CH-1 の計画中ステップ「抜本策=修正済タグへのピン切替」をここで実施。v0.5.0 の bump commit が
+また `BuildInfo.kt` に EOF 空行を再導入したことが引き金。
+
+**根本原因（実測）**: konpetolin 自身の caller は `uses: …@release-v1` + `tool-ref` 未描画
+（reusable 既定の legacy `release-v1`）。`release-v1` タグ（918110a 固定・P13 当時）の
+`buildInfoSource()` テンプレは raw 文字列の `}` の後に空行を含んでいて、`trimIndent()` が
+それを残すため生成物末尾が `}\n\n` になり → bump ごとに EOF 空行が復活していた。
+main / v0.5.0 のツリーのテンプレは修正済（9cfd215 系）だが、ピンが動かない限り CI は
+旧生成器を実行し続ける（§11-8 の予言どおり）。
+
+**実施 3 点**:
+
+1. **生成器ハードニング**（release-gradle）: `buildInfoSource()` の末尾を
+   `.trimEnd() + "\n"` の正規化に変更 — テンプレに再び空行が混入しても EOF 空行は出ない。
+   回帰テスト: `BuildInfoSourceTest` に末尾 1 改行のみ（`}\n` の後に空行なし）を検査する 1 件
+2. **テンプレ実描画**（release-gradle）: `caller-release.yml.tmpl` の `with:` に
+   `tool-ref: "{{konpetolinRef}}"` を追加（§11-4 の原則「reusable ピンと同値」の配線漏れを塞ぐ）。
+   reusable workflow の `tool-ref` 既定 `release-v1` は legacy callers 互換のため温存。
+   テンプレ変更は**ピンを上げて再生成した caller から**効く（他リポの committed yml は無変更・
+   `releaseYmlCheck` は CI 配線無いので誤検知なし）
+3. **konpetolin 自身のピン切替**: `konpetolin-release.yml` の `konpetolinRef:
+   release-v1 → v0.5.0`（修正済テンプレを含む最も新しい Release タグ）。
+   `releaseYmlRender` で `release.yml` 再生成（`@v0.5.0` + `tool-ref: "v0.5.0"` の 2 行になる）
+
+**ゲート**: `./gradlew -p release-gradle build` 緑（新テスト含む）/ `releaseYmlRender`→
+`releaseYmlCheck` diff ゼロ / ルート `build` 緑。**実機観察点**: この PR マージ後の次回 bump
+（v0.5.1）が `chore(release): v* [skip ci]` に EOF 空行を**入れない**こと。
+
+**やらないこと**: `release-v1` タグ自体の張り直し（公開済み ref の書き換えは禁止・§4）。
+legacy タグは不変のまま残す（§11-5）。

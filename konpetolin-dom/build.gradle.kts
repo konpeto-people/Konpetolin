@@ -57,13 +57,16 @@ dependencyLocking {
 
 kotlin {
     /*
-     * target 構成は wasm-dom と同じ wasmJs + jvm。wasm にはテスト実行の口が無いので
-     * browser test を明示的に無効化し、純 Kotlin の緑は `jvm` に出す（D-12 と同じ型）。
+     * target 構成は wasm-dom と同じ wasmJs + jvm。既定は browser test 無効のまま（D-12 の型を維持・
+     * 通常の build/CI は Chrome 不要）。`konpetolin-ui` の BT-1 と同じ opt-in で、**実ブラウザ挙動が
+     * 射程の部品だけ**明示実行で走らせる:
+     * `./gradlew :konpetolin-dom:wasmJsBrowserTest -Pkonpetolin.browserTests=true`（要 Chrome）。
+     * 純 Kotlin の緑は `jvm` に出す（同じ判断）。
      */
     wasmJs {
         browser {
             testTask {
-                enabled = false
+                enabled = providers.gradleProperty("konpetolin.browserTests").orNull?.toBoolean() ?: false
             }
         }
         // **ライブラリ**。`binaries.executable()` を呼ぶのは読む側（アプリ）1 個だけ（wasm-dom の約束を継承）
