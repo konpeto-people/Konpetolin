@@ -10,7 +10,7 @@ import java.awt.image.BufferedImage
  * 純 Kotlin で読み、回転・反転をピクセル写像で適用する。
  *
  * P17 の注入側（`doc/plan-p17-exif-meta.md` §0「注入 EXIF に Orientation を焼かない」）とは
- * **逆方向**（这里是読む・向ける）で、ブラウザ委譲の境界とも衝突しない。
+ * **逆方向**（ここでは読む・向ける）で、ブラウザ委譲の境界とも衝突しない。
  */
 object ExifOrientation {
     /** IFD0 のエントリタグ番号（`0x0112`）。値として Orientation コード 1..8 を持つ（2=左右反転〜8=反時計 90°、[apply] 参照） */

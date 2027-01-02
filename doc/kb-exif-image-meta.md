@@ -59,7 +59,7 @@ P17 の本体外（`icon-gradle` の JVM 標準 ImageIO 経路）の実測。ブ
   （`ExifOrientation`・追加依存なし。壊れ/非対応は null で描画を続けられる）
 - **向き通説の方向検証（exiftool 不在）**:*向き不明なピクセル検査では通説（6=時計 90° で直す・
   chromium/Android 準拠）をバイトだけでは証明できない。実測手順: 白地に**赤バンドを上部へ描いた
-  JPEG** を作り、SOI の直後に APP1（Orientation=6）を注入 → 插件を走らせ、出力 PNG の
+  JPEG** を作り、SOI の直後に APP1（Orientation=6）を注入 → プラグインを走らせ、出力 PNG の
   上端/右端の赤ピクセル数を数える（右に赤が寄れば時計 90°適用済み）。
   実測 `redTop=58 redRight=192` → 時計 90° 適用を確認
 - **APP1 注入は任意の実 JPEG に効く**:ImageIO が実際にデコードできるファイルが要るとき、

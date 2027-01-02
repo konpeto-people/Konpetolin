@@ -1,7 +1,7 @@
 # plan: P19 app.konpetolin.icon 改善（Issue #19・2027-01-02 起票→着手）
 
 出典: konpeto-people/Konpetolin#19（Konpetomoide アイコン差し替え作業 2027-01-02 で出た挙動）。
-対象は `icon-gradle/`（`app.konpetolin.icon`・P13 app-icon の插件）のみ。
+対象は `icon-gradle/`（`app.konpetolin.icon`・P13 app-icon のプラグイン）のみ。
 対応範囲はユーザー確認済: **① dist 複数指定 ② 出力残骸の混入防止 ③ EXIF Orientation 適用** の 3 個とも。
 
 ## 1. 目的と方針
@@ -16,13 +16,13 @@
 
 ### ② 実験残骸の dist 混入防止（出力ディレクトリが空にされない）
 
-二重に塞ぐ（Issue の「ほしい形」両方を入れる。いずれも小改动）:
+二重に塞ぐ（Issue の「ほしい形」両方を入れる。いずれも小修正）:
 
 - **描画前に outRoot（`build/konpetolin/icon/`）を削除**してから書き直す
   （`generateKonpetolinIcon` のアクション冒頭。`files` 仕様変前の残骸が生き残らない）
 - **`installKonpetolinIcons` は `files` 仕様 names のコピーに限定**（従来は outRoot 全コピー）。
   生成直後で無く UP-TO-DATE 再実行でも、仕様に無いファイルが dist へ渡らない。
-  仕様が無い名前は dist 側に残っても「插件が足さない」＝混入源を断つ
+  仕様が無い名前は dist 側に残っても「プラグインが足さない」＝混入源を断つ
 
 ### ③ EXIF Orientation を読んで回転適用（参考項目→ユーザー同意で採用）
 
@@ -33,7 +33,7 @@
   （`getRGB`/`setRGB` の IntArray 写像。Graphics2D 補間不要で可逆）。向き適用後の寸法で
   `IconNorm.squareSide` を通す（短い辺下限の判定も正しい向きで走る）。
 - 委譲境界との整合: P17 の「注入 EXIF に Orientation を焼かない」（`doc/kb-geom-gesture.md` §2・
-  `doc/plan-p17-exif-meta.md` §0）とは**逆方向**（这里是読む・向ける）で衝突しない。
+  `doc/plan-p17-exif-meta.md` §0）とは**逆方向**（ここでは読む・向ける）で衝突しない。
 
 ## 2. 手順
 
@@ -62,7 +62,7 @@
 - **dist 複数指定のログ・失敗意味**: 1 個目の dist が読めても 2 個目が書けないとコピー途中停止に
   なる（mkdirs 失敗は例外で落ちる＝仕様として可。途中で片方だけ焼ける状態はビルド失敗として可視）
 - **残骸削除の副作用**: outRoot を plugin 専用ディレクトリとみなす（`build/konpetolin/icon/` を
-  他所が書く運用は無い前提）。dist 側からのファイル削除はしない（插件は足すだけ、従来不変）
+  他所が書く運用は無い前提）。dist 側からのファイル削除はしない（プラグインは足すだけ、従来不変）
 - 新依存ゼロなので **lockfile 漂移なし**。読む側（KM/KP/プレゼン）は `--refresh-dependencies`
   再ビルドで取り込み（バージョンは上げない・2026-12-30 決定）
 
