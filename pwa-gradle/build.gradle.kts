@@ -31,3 +31,13 @@ gradlePlugin {
         }
     }
 }
+
+// 純ロジック（NameBake・P20）の単体テスト。icon-gradle と同じ配線（ビルドツール自身のテストは
+// この別ビルドの中に置く）
+dependencies {
+    testImplementation(kotlin("test"))
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
+}

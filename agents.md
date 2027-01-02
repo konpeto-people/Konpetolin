@@ -105,6 +105,15 @@
 ## PWA の殻（アプリ接続・`app.konpetolin.pwa`）
 
 - 統合 SW テンプレは `pwa/sw/sw.js.template`（1 本）。**アプリに SW 焼きコード・テンプレのコピペを復活させない**。
+- **アプリ名・ページタイトル焼き（P20）**は Project Property で登録する（`name` が無ければ完全に無動作）:
+  ```properties
+  konpetolin.pwa.name=Konpetomoide          # dist の <title> + manifest name を書き換える（iOS ホーム画面ラベルは <title> 由来）
+  konpetolin.pwa.short-name=konpe           # 任意。省略時 short_name は name に追随
+  konpetolin.pwa.name.dist=build/devDist    # 任意。カンマ区切り。**追加** dist（既定は konpetolinPwa.distDir）
+  konpetolin.pwa.name.tasks=syncDevDist     # 任意。追加 dist を組むタスク名の finalizer 結線
+  ```
+  本番 dist は `generateServiceWorker` のハッシュ走査直前に焼く（名前変更は必ず SW バージョンに乗る）。
+  書き換えは 1 箇所置換で、該当 0・複数箇所はビルドを落とす（黙って名前なしを配らない・`NameBake`）。
 - アプリ配線と焼きの約束は `doc/kb-pwa-shell.md` §4/§6（実装済み実例: Konpainter `feat/konpetolin-pwa-shell`）。
 - 触ったら `pwa-gradle` 単体でも緑を確認: `./gradlew -p pwa-gradle build`（別ビルド。konpetolin の `build` では組まれない）。
 - ページ側は `pwa/shell/sw-client.js` 1 本。**自動 reload しない**（KP 12-28 実バグ）を崩す変更は禁止。
