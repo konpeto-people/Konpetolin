@@ -62,6 +62,33 @@ class IconNormTest {
     }
 
     @Test
+    fun `parseList は trim と空要素除去まで（重複除去は上位の裁量）`() {
+        assertEquals(listOf("a", "b"), IconNorm.parseList(" a , ,b "))
+        assertEquals(listOf("a", "a"), IconNorm.parseList("a,a")) // この層は重複を保つ
+        assertEquals(emptyList(), IconNorm.parseList(null))
+        assertEquals(emptyList(), IconNorm.parseList(" , , "))
+    }
+
+    @Test
+    fun `dist 複数指定はカンマ区切りを trim して順に読む`() {
+        assertEquals(
+            listOf("app/dist", "build/devDist"),
+            IconNorm.parseDists("app/dist, build/devDist"),
+        )
+    }
+
+    @Test
+    fun `dist 指定の空要素と重複は落ちる（同じ dist へ二重焼きしない）`() {
+        assertEquals(listOf("app/dist"), IconNorm.parseDists("app/dist,,app/dist, "))
+    }
+
+    @Test
+    fun `dist 指定の無いは空一覧（プラグイン側でビルド失敗に裁く）`() {
+        assertEquals(emptyList(), IconNorm.parseDists(null))
+        assertEquals(emptyList(), IconNorm.parseDists("   "))
+    }
+
+    @Test
     fun `files 指定の無いは既定の 3 枚`() {
         assertEquals(
             listOf(

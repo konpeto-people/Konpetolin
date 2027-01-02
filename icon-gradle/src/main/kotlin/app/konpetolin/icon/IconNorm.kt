@@ -48,13 +48,39 @@ object IconNorm {
     fun cropX(
         srcW: Int,
         side: Int,
-    ): Int = (srcW - side) / 2
+    ): Int =
+        (srcW - side) / 2
 
     /** [squareSide] の切り出し正方形の左上 y（中央配置）。 */
     fun cropY(
         srcH: Int,
         side: Int,
-    ): Int = (srcH - side) / 2
+    ): Int =
+        (srcH - side) / 2
+
+    /**
+     * カンマ区切り一覧プロパティの読み方共通部（trim・空要素除去まで。重複はここで削らない）。
+     *
+     * `konpetolin.icon.dist` / `konpetolin.icon.tasks` など「`,` 区切りの素朴な一覧」の共通文法。
+     * 要素ごとの意味解釈（dist の重複除去・タスク名の集合化など）は呼び出し側の責務。
+     *
+     * @param spec プロパティ生の値。空白のみの/null は空一覧
+     * @return 要素の一覧（trim・空要素除去済み。出現順と重複は保つ）
+     */
+    fun parseList(spec: String?): List<String> =
+        spec.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
+    /**
+     * `konpetolin.icon.dist` プロパティの値を解析する（**カンマ区切りで dist 複数指定**・Issue #19-①）。
+     *
+     * 書式は `,` 区切りの dist ディレクトリ（例 `app/dist,build/devDist`）。相対の解釈
+     * （プロジェクトディレクトリ基準）は呼び出し側（プラグイン）の責務。
+     *
+     * @param spec プロパティ生の値。空白のみの/null は空一覧（プラグイン側でビルド失敗に裁く）
+     * @return dist パスの一覧（[parseList] 共通部に加え、重複は最初の 1 回だけ残す）
+     */
+    fun parseDists(spec: String?): List<String> =
+        parseList(spec).distinct()
 
     /**
      * `konpetolin.icon.files` プロパティの値を解析する（既定仕様からの逸脱用・省略可）。
