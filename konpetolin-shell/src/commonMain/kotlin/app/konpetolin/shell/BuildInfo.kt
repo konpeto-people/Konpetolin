@@ -12,4 +12,3 @@ public object BuildInfo {
     /** 厳密 semver 文字列（bump はゲートを通るため生成時点では非厳密値は入らない） */
     public const val APP_VERSION: String = "0.5.0"
 }
-
