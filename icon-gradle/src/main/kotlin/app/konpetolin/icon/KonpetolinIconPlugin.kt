@@ -61,8 +61,9 @@ class KonpetolinIconPlugin : Plugin<Project> {
                 )
             }
         val filesProp = target.providers.gradleProperty("konpetolin.icon.files")
-        val extraTasks = target.providers.gradleProperty("konpetolin.icon.tasks")
-            .orNull.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        val extraTasks = IconNorm
+            .parseList(target.providers.gradleProperty("konpetolin.icon.tasks").orNull)
+            .toSet()
         val logLabel = target.path
 
         // タスクアクションが Project を掴むと設定キャッシュが壊れる（pwa-gradle と同じ実測教訓）。
@@ -162,16 +163,8 @@ class KonpetolinIconPlugin : Plugin<Project> {
         } else {
             decoded
         }
-        val side = runCatching { IconNorm.squareSide(source.width, source.height) }
-            .fold(
-                onSuccess = { it },
-                onFailure = { e -> throw GradleException("$logLabel: ${e.message}", e) },
-            )
-        val files = runCatching { IconNorm.parseFiles(filesSpec) }
-            .fold(
-                onSuccess = { it },
-                onFailure = { e -> throw GradleException("$logLabel: ${e.message}", e) },
-            )
+        val side = orBuildFail(logLabel) { IconNorm.squareSide(source.width, source.height) }
+        val files = orBuildFail(logLabel) { IconNorm.parseFiles(filesSpec) }
         outRoot.mkdirs()
         val cropX = IconNorm.cropX(source.width, side)
         val cropY = IconNorm.cropY(source.height, side)
@@ -195,4 +188,23 @@ class KonpetolinIconPlugin : Plugin<Project> {
                 "（元 ${source.width}x${source.height}・clip ${side}px）",
         )
     }
+
+    /**
+     * 純ロジック（[IconNorm] の `require`）の失敗を、ビルドログ用ラベルを付けたビルド失敗へ変換する。
+     *
+     * `squareSide`（元画像サイズ）と `parseFiles`（files 仕様）で同じ失敗の形に揃える。
+     *
+     * @param logLabel 失敗メッセージ先頭に付けるアプリパス
+     * @param block 純ロジックの呼び出し（失敗は `IllegalArgumentException` を投げる前提）
+     * @return `block` の成功値
+     * @throws GradleException `block` が失敗した場合（元例外を cause に保持）
+     */
+    private fun <T> orBuildFail(
+        logLabel: String,
+        block: () -> T,
+    ): T =
+        runCatching(block).fold(
+            onSuccess = { it },
+            onFailure = { e -> throw GradleException("$logLabel: ${e.message}", e) },
+        )
 }

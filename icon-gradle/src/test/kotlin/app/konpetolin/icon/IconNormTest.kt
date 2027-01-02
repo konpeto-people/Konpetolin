@@ -62,6 +62,14 @@ class IconNormTest {
     }
 
     @Test
+    fun `parseList は trim と空要素除去まで（重複除去は上位の裁量）`() {
+        assertEquals(listOf("a", "b"), IconNorm.parseList(" a , ,b "))
+        assertEquals(listOf("a", "a"), IconNorm.parseList("a,a")) // この層は重複を保つ
+        assertEquals(emptyList(), IconNorm.parseList(null))
+        assertEquals(emptyList(), IconNorm.parseList(" , , "))
+    }
+
+    @Test
     fun `dist 複数指定はカンマ区切りを trim して順に読む`() {
         assertEquals(
             listOf("app/dist", "build/devDist"),

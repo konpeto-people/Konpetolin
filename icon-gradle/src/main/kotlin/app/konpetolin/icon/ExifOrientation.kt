@@ -132,12 +132,11 @@ object ExifOrientation {
     private fun pngTiff(bytes: ByteArray): ByteArray? {
         var i = 8 // シグネチャ 8 バイトの直後から
         while (i + 8 <= bytes.size) {
-            val len = u32be(bytes, i)
+            val len = u32(bytes, i, little = false) // チャンク長は常に big-endian
             if (len < 0) return null
-            val type = String(bytes, i + 4, 4, Charsets.ISO_8859_1)
             if (i + 12 + len > bytes.size) return null
-            if (type == "eXIf") return bytes.copyOfRange(i + 8, i + 8 + len)
-            if (type == "IDAT" || type == "IEND") return null // メタは画像データの前に書くもの
+            if (asciiEquals(bytes, i + 4, "eXIf")) return bytes.copyOfRange(i + 8, i + 8 + len)
+            if (asciiEquals(bytes, i + 4, "IDAT") || asciiEquals(bytes, i + 4, "IEND")) return null // メタは画像データの前に書くもの
             i += 12 + len // len + 型(4) + CRC(4)
         }
         return null
@@ -185,31 +184,42 @@ object ExifOrientation {
         b: ByteArray,
         at: Int,
         little: Boolean,
-    ): Int {
-        val x = b[at].toInt() and 0xFF
-        val y = b[at + 1].toInt() and 0xFF
-        return if (little) x or (y shl 8) else (x shl 8) or y
-    }
-
-    /** PNG チャンク長は常に big-endian */
-    private fun u32be(
-        b: ByteArray,
-        at: Int,
     ): Int =
-        (b[at].toInt() and 0xFF shl 24) or
-            (b[at + 1].toInt() and 0xFF shl 16) or
-            (b[at + 2].toInt() and 0xFF shl 8) or
-            (b[at + 3].toInt() and 0xFF)
+        uint(b, at, 2, little)
 
+    /** 4 バイト整数（endianness 指定。PNG チャンク長は常に big-endian） */
     private fun u32(
         b: ByteArray,
         at: Int,
         little: Boolean,
+    ): Int =
+        uint(b, at, 4, little)
+
+    /**
+     * `at` 位置から `size`（2 または 4）バイトを整数として読む（endianness 分岐の共通部）。
+     *
+     * @param size 読むバイト数。4 のとき最上位ビットが立つと負の Int になる（PNG 長は `len < 0` で弾く）
+     * @param little true で little-endian（TIFF の II）、false で big-endian
+     */
+    private fun uint(
+        b: ByteArray,
+        at: Int,
+        size: Int,
+        little: Boolean,
     ): Int {
-        val a0 = b[at].toInt() and 0xFF
-        val a1 = b[at + 1].toInt() and 0xFF
-        val a2 = b[at + 2].toInt() and 0xFF
-        val a3 = b[at + 3].toInt() and 0xFF
-        return if (little) a0 or (a1 shl 8) or (a2 shl 16) or (a3 shl 24) else (a0 shl 24) or (a1 shl 16) or (a2 shl 8) or a3
+        var v = 0
+        for (k in 0 until size) {
+            val byte = b[at + k].toInt() and 0xFF
+            v = if (little) v or (byte shl (8 * k)) else (v shl 8) or byte
+        }
+        return v
     }
+
+    /** 位置 `at` の ASCII 列が `ascii` と一致するか（チャンク型など大文字小文字重視の比較・`startsWith` と同じ読み方） */
+    private fun asciiEquals(
+        bytes: ByteArray,
+        at: Int,
+        ascii: String,
+    ): Boolean =
+        startsWith(bytes, at, *ascii.map { it.code }.toIntArray())
 }
