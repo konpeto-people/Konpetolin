@@ -35,18 +35,19 @@ extra["ktlintVersion"] = ktlintVersion
 
 spotless {
     kotlin {
-        // `pwa-gradle` / `serve-gradle` / `embed-gradle` / `release-gradle` は別ビルドなのでkonpetolinのspotlessが整形を引き取る（ビルドは `-p` で個別）
+        // `pwa-gradle` / `serve-gradle` / `embed-gradle` / `release-gradle` / `icon-gradle` は別ビルドなのでkonpetolinのspotlessが整形を引き取る（ビルドは `-p` で個別）
         target(
             "pwa-gradle/src/**/*.kt",
             "serve-gradle/src/**/*.kt",
             "embed-gradle/src/**/*.kt",
             "release-gradle/src/**/*.kt",
+            "icon-gradle/src/**/*.kt",
         )
         ktlint(ktlintVersion).editorConfigOverride(ktlintRules)
     }
 
     kotlinGradle {
-        target("*.gradle.kts", "pwa-gradle/*.gradle.kts", "serve-gradle/*.gradle.kts", "embed-gradle/*.gradle.kts", "release-gradle/*.gradle.kts")
+        target("*.gradle.kts", "pwa-gradle/*.gradle.kts", "serve-gradle/*.gradle.kts", "embed-gradle/*.gradle.kts", "release-gradle/*.gradle.kts", "icon-gradle/*.gradle.kts")
         ktlint(ktlintVersion).editorConfigOverride(ktlintRules)
     }
 }

@@ -40,3 +40,12 @@
   `.load-check/gradle.lockfile` を作り（`log4j-core:2.14.1`）、`./gradlew audit` が
   GHSA-jfh8-c2jp-5v3q（CVSS 10.0）と日本語案内で赤になるのを見て `rm -rf` する。
   2026-12-31 実測で検出・片付け（`git status` clean）確認済
+
+## B-4 spotless の「別ビルド整形引き取り」target も同じく漂移する（出典 P19・2027-01-02 実測）
+
+- `icon-gradle` は `build.gradle.kts` のコメントで「整形はルート spotless が引き取る」と
+  宣言していたが、ルートの `kotlin`/`kotlinGradle` target に icon-gradle が**載っていなかった**
+  （pwa/serve/embed/release の 4 本のみ）。載っていない間、icon-gradle の src はどの ktlint も
+  通っていない状態だった（B-3 と同じ「explicit 一覧の追加漏れ」病）。
+- P19 で target に `icon-gradle/src/**/*.kt` と `icon-gradle/*.gradle.kts` を追加。
+  **別ビルドを足したら audit の lockfiles と spotless target の両方**に載せる（agents.md 規約）。

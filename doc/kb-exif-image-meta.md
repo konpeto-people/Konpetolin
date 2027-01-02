@@ -49,3 +49,21 @@
 - 突合（`mdimport -t -d3`）: our パース `2026:12:12 10:09:42` = Spotlight
   `2026-12-12 01:09:42 +0000`（JST→UTC 変換込みで一致）。GPS は緯度一致・
   経度差 5.6e-7°（≒0.06 m・RATIONAL 変換精度差）で一致。
+
+## 5. ImageIO は EXIF Orientation を無視する（icon-gradle・JVM ビルド側・出典 P19・2027-01-02 実測）
+
+P17 の本体外（`icon-gradle` の JVM 標準 ImageIO 経路）の実測。ブラウザ側 `app.konpetolin.image` とは別物。
+
+- **Java ImageIO の `read` は Orientation を適用しない**（スマホ JPEG をそのまま焼くと回転したまま）。
+  Issue #19-③ で APP1（JPEG）/ eXIf（PNG）の IFD0 `0x0112` を純 Kotlin で読む自前実装にした
+  （`ExifOrientation`・追加依存なし。壊れ/非対応は null で描画を続けられる）
+- **向き通説の方向検証（exiftool 不在）**:*向き不明なピクセル検査では通説（6=時計 90° で直す・
+  chromium/Android 準拠）をバイトだけでは証明できない。実測手順: 白地に**赤バンドを上部へ描いた
+  JPEG** を作り、SOI の直後に APP1（Orientation=6）を注入 → 插件を走らせ、出力 PNG の
+  上端/右端の赤ピクセル数を数える（右に赤が寄れば時計 90°適用済み）。
+  実測 `redTop=58 redRight=192` → 時計 90° 適用を確認
+- **APP1 注入は任意の実 JPEG に効く**:ImageIO が実際にデコードできるファイルが要るとき、
+  sips/Pillow/exiftool なしで `SOI + APP1("Exif\0\0"+TIFF) + 残り` の連結だけで
+  Orientation 付きテスト画像が作れる（本 kb §1 の tmp 罠とは無関係に読める）
+- 向きは**正規化（センター クリップ）より前**に適用する。5..8 は幅高さが入れ替わるため、
+  適用後寸法で `IconNorm.squareSide`（短い辺下限 180）を判定するのが正しい順序

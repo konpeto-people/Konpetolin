@@ -72,13 +72,15 @@
 
 - **Project Property で登録する**（アプリ内に設定画面は作らない・P13）。読む側の `gradle.properties`:
   ```properties
-  konpetolin.icon=app/icon-src.png   # 元画像（相対はプロジェクトディレクトリ基準）
-  konpetolin.icon.dist=app/dist      # dist ディレクトリ
+  konpetolin.icon=app/icon-src.png   # 元画像（相対はプロジェクトディレクトリ基準・EXIF Orientation は焼く前に適用）
+  konpetolin.icon.dist=app/dist      # dist ディレクトリ（カンマ区切りで複数指定可・全 dist へ同じ枚を焼く）
   ```
   プロパティが無ければ完全に無動作（焼き置きアイコン維持）。あれば dist 組み立てタスク
   （既定で `syncDist` / `wasmJsBrowserDistribution`）の finalizer で `generateKonpetolinIcon` →
   `installKonpetolinIcons` が走り、**センター クリップ正方形**の 180/192/512 を dist へ焼く
-  （SW 焼きの直前に順序を寄せるのでバージョンにも乗る）。短い辺 180px 未満の元画像はビルド失敗
+  （SW 焼きの直前に順序を寄せるのでバージョンにも乗る）。短い辺 180px 未満の元画像はビルド失敗。
+  出力ディレクトリは描画前に空に再構成し、dist へは `files` 仕様 names だけをコピーする
+  （実験残骸が dist・SW precache hash に混入しない契約・P19）
 - 出力差分が欲しいアプリ（プレゼン=web icon のみ等）は `konpetolin.icon.files=名前:px,...` と
   `konpetolin.icon.tasks=<dist task 名>` を使う
 - 単体ゲート: `./gradlew -p icon-gradle build`（別ビルド。純ロジック `IconNorm` の jvm テスト同梱）。
